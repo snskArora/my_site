@@ -1,0 +1,68 @@
+---
+import { getEntry, render } from 'astro:content';
+import '../../../styles/prose.css';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Tree from '../../../components/Tree.astro';
+import Base from '../../../layouts/Base.astro';
+import { allSeries, countPosts, loadSite, type Series } from '../../../lib/content';
+import { plural } from '../../../lib/format';
+
+export function getStaticPaths() {
+  return allSeries(loadSite().root).map((series) => ({
+    params: { path: series.slugs.join('/') },
+    props: { keyPath: series.segments.join('/') },
+  }));
+}
+
+const site = loadSite();
+const series = site.seriesByPath.get(Astro.props.keyPath) as Series;
+const entry = series.landing ? await getEntry('notes', series.landing) : undefined;
+const landing = entry ? await render(entry) : undefined;
+const total = countPosts(series);
+---
+
+<Base title={series.title} description={`${series.title}: a series of ${plural(total, 'post')} by Sanskar Arora.`}>
+  <div class="container narrow page">
+    <header class="head">
+      <Breadcrumbs series={series} includeSelf={false} />
+      <p class="eyebrow">Series · {plural(total, 'post')}</p>
+      <h1>{series.title}</h1>
+    </header>
+    {
+      landing && (
+        <div class="prose landing">
+          <landing.Content />
+        </div>
+      )
+    }
+    <section aria-label="Posts in this series" class="posts">
+      <Tree series={series} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(1.5rem, 5vw, 3rem) 1rem;
+  }
+
+  .head h1 {
+    margin: 0.2rem 0 1.4rem;
+    font-size: clamp(1.8rem, 1.3rem + 2.2vw, 2.6rem);
+  }
+
+  .head .eyebrow {
+    margin: 1rem 0 0;
+  }
+
+  .landing {
+    margin-bottom: 2rem;
+  }
+
+  .posts {
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+</style>

@@ -1,0 +1,184 @@
+---
+import { getEntry, render } from 'astro:content';
+import '../../styles/prose.css';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Toc from '../../components/Toc.astro';
+import Base from '../../layouts/Base.astro';
+import { config } from '../../lib/config';
+import { loadSite, neighbours, type Note } from '../../lib/content';
+import { slugify } from '../../lib/obsidian';
+import { formatDate, readingMinutes, sameDay } from '../../lib/format';
+
+export function getStaticPaths() {
+  return loadSite().notes.map((note) => ({ params: { slug: `${note.slug}-${note.id}` }, props: { key: note.key } }));
+}
+
+const site = loadSite();
+const note = site.byKey.get(Astro.props.key) as Note;
+const entry = await getEntry('notes', note.key);
+if (!entry) throw new Error(`Missing content entry for ${note.key}`);
+const { Content } = await render(entry);
+const series = note.folder.length ? site.seriesByPath.get(note.folder.join('/')) : undefined;
+const { prev, next } = neighbours(site, note);
+const showUpdated = !sameDay(note.published, note.updated);
+---
+
+<Base
+  title={note.title}
+  description={note.description}
+  type="article"
+  image={`/og/${note.slug}-${note.id}.png`}
+  published={note.published}
+  updated={note.updated}
+  tags={note.tags}
+>
+  <div class="container layout">
+    <article class="post" data-pagefind-body>
+      <header class="post-head">
+        <Breadcrumbs series={series} />
+        <h1 data-pagefind-meta="title">{note.title}</h1>
+        <p class="meta" data-pagefind-ignore>
+          <time datetime={note.published.toISOString()}>{formatDate(note.published)}</time>
+          {
+            showUpdated && (
+              <span>
+                · updated <time datetime={note.updated.toISOString()}>{formatDate(note.updated)}</time>
+              </span>
+            )
+          }
+          <span>· {readingMinutes(note.words)} min read</span>
+        </p>
+        {
+          note.tags.length > 0 && (
+            <ul class="chips" role="list" data-pagefind-ignore>
+              {note.tags.map((tag) => (
+                <li>
+                  <a class="chip" href={`${config.basePath}/tags/${slugify(tag) || tag}`}>
+                    #{tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </header>
+      <Toc headings={note.headings} />
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        (prev || next) && (
+          <nav class="series-nav" aria-label="More in this series" data-pagefind-ignore>
+            {prev ? (
+              <a class="prev" href={prev.url}>
+                <span class="eyebrow">Previous</span>
+                <span>{prev.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <a class="next" href={next.url}>
+                <span class="eyebrow">Next</span>
+                <span>{next.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </article>
+    <aside class="side">
+      <Toc headings={note.headings} />
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--content));
+    justify-content: center;
+    gap: 3rem;
+    padding-block: clamp(1.5rem, 5vw, 3rem) 1rem;
+  }
+
+  .side {
+    display: none;
+  }
+
+  .post :global(.toc-side) {
+    display: none;
+  }
+
+  .side :global(.toc-inline) {
+    display: none;
+  }
+
+  @media (min-width: 75rem) {
+    .layout {
+      grid-template-columns: minmax(0, var(--content)) 15rem;
+    }
+
+    .side {
+      display: block;
+    }
+  }
+
+  .post-head {
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    margin: 0.8rem 0 0.6rem;
+    font-size: clamp(1.8rem, 1.3rem + 2.2vw, 2.6rem);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .series-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .series-nav a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+
+  .series-nav a:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .series-nav .next {
+    text-align: right;
+    grid-column: 2;
+  }
+
+  @media (max-width: 36rem) {
+    .series-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .series-nav .next {
+      grid-column: 1;
+    }
+  }
+</style>

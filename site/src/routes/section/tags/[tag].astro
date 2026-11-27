@@ -1,0 +1,45 @@
+---
+import PostList from '../../../components/PostList.astro';
+import Base from '../../../layouts/Base.astro';
+import { config } from '../../../lib/config';
+import { loadSite, type Tag } from '../../../lib/content';
+import { plural } from '../../../lib/format';
+
+export function getStaticPaths() {
+  return loadSite().tags.map((tag) => ({ params: { tag: tag.slug }, props: { slug: tag.slug } }));
+}
+
+const tag = loadSite().tags.find((t) => t.slug === Astro.props.slug) as Tag;
+---
+
+<Base title={`#${tag.name}`} description={`Posts tagged #${tag.name} by Sanskar Arora.`}>
+  <div class="container narrow page">
+    <header>
+      <nav aria-label="Breadcrumb" class="crumb"><a href={config.basePath}>{config.sectionTitle}</a></nav>
+      <p class="eyebrow">Tag · {plural(tag.notes.length, 'post')}</p>
+      <h1>#{tag.name}</h1>
+    </header>
+    <PostList notes={tag.notes} describe />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(1.5rem, 5vw, 3rem) 1rem;
+  }
+
+  .crumb a {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .eyebrow {
+    margin: 1rem 0 0;
+  }
+
+  h1 {
+    margin: 0.2rem 0 1.5rem;
+    font-size: clamp(1.8rem, 1.3rem + 2.2vw, 2.6rem);
+  }
+</style>

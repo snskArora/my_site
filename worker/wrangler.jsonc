@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sanskararora-fallback",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "sanskararora.in/*", "zone_name": "sanskararora.in" }],
+  "vars": {
+    "DEVTO_URL": "https://dev.to/snskarora/",
+    "HASHNODE_URL": "https://sunny-snskarora.hashnode.dev/"
+  },
+  "observability": { "enabled": true }
+}

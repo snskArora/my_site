@@ -1,0 +1,106 @@
+---
+import type { Heading } from '../lib/content';
+
+interface Props {
+  headings: Heading[];
+}
+
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length >= 3 && (
+    <>
+      <details class="toc toc-inline" data-pagefind-ignore>
+        <summary>On this page</summary>
+        <ol role="list">
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.id}`}>{h.display}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <nav class="toc toc-side" aria-label="On this page" data-pagefind-ignore>
+        <p class="eyebrow">On this page</p>
+        <ol role="list">
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.id}`}>{h.display}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
+  )
+}
+
+<style>
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc li {
+    margin: 0.2rem 0;
+    line-height: 1.4;
+  }
+
+  .toc .d3 {
+    padding-left: 0.85rem;
+  }
+
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.86rem;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+  }
+
+  .toc-inline {
+    margin: 0 0 2rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+  }
+
+  .toc-inline summary {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .toc-inline ol {
+    margin-top: 0.6rem;
+  }
+
+  .toc-side {
+    display: none;
+  }
+
+  @media (min-width: 75rem) {
+    .toc-inline {
+      display: none;
+    }
+
+    .toc-side {
+      display: block;
+      position: sticky;
+      top: 5rem;
+      max-height: calc(100dvh - 6rem);
+      overflow-y: auto;
+      padding-left: 1rem;
+      border-left: 1px solid var(--border);
+    }
+
+    .toc-side .eyebrow {
+      margin: 0 0 0.6rem;
+    }
+  }
+</style>

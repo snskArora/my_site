@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { config } from '../lib/config';
+---
+
+<Base title="Not found" description="This page does not exist.">
+  <section class="container narrow nf">
+    <p class="eyebrow">404</p>
+    <h1>This page wandered off.</h1>
+    <p class="muted">The link may be old, or the post may have moved. Try the blog index or search.</p>
+    <p class="links">
+      <a href={config.basePath}>Go to {config.sectionTitle}</a>
+      <a href="/">Home</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(3rem, 10vw, 7rem);
+  }
+
+  h1 {
+    margin: 0.3rem 0 0.8rem;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
+  }
+
+  .links {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 1.6rem;
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+import type { Note } from '../lib/content';
+import { formatDate, readingMinutes } from '../lib/format';
+
+interface Props {
+  notes: Note[];
+  describe?: boolean;
+}
+
+const { notes, describe = false } = Astro.props;
+---
+
+<ol class="post-list" role="list">
+  {
+    notes.map((note) => (
+      <li>
+        <a href={note.url} class="title">{note.title}</a>
+        <p class="meta">
+          <time datetime={note.published.toISOString()}>{formatDate(note.published)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingMinutes(note.words)} min read</span>
+        </p>
+        {describe && note.description && <p class="description">{note.description}</p>}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .post-list {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 0.85rem 1rem;
+    margin-inline: -1rem;
+    border-radius: var(--radius);
+    transition: background 0.15s;
+  }
+
+  li:hover {
+    background: var(--bg-soft);
+  }
+
+  .title {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-decoration: none;
+    line-height: 1.4;
+  }
+
+  .title:hover {
+    color: var(--accent);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .description {
+    margin: 0.35rem 0 0;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+</style>

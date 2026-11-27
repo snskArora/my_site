@@ -1,0 +1,48 @@
+---
+import { config } from '../lib/config';
+import type { Series } from '../lib/content';
+
+interface Props {
+  series?: Series;
+  includeSelf?: boolean;
+}
+
+const { series, includeSelf = true } = Astro.props;
+const chain: Series[] = [];
+for (let s = series; s && s.segments.length; s = s.parent) chain.unshift(s);
+const crumbs = includeSelf ? chain : chain.slice(0, -1);
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol role="list">
+    <li><a href={config.basePath}>{config.sectionTitle}</a></li>
+    {crumbs.map((s) => <li><a href={s.url}>{s.title}</a></li>)}
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+  }
+
+  li + li::before {
+    content: '/';
+    margin-right: 0.3rem;
+    color: var(--muted);
+  }
+
+  a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+</style>

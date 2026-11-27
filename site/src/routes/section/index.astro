@@ -1,0 +1,141 @@
+---
+import PostList from '../../components/PostList.astro';
+import Tree from '../../components/Tree.astro';
+import Base from '../../layouts/Base.astro';
+import { config } from '../../lib/config';
+import { latest, loadSite } from '../../lib/content';
+
+const site = loadSite();
+const recent = latest(site, 10);
+---
+
+<Base title={config.sectionTitle} description="Homelab war stories, design notes and deep dives by Sanskar Arora.">
+  <div class="container narrow page">
+    <header class="intro">
+      <p class="eyebrow">Writing</p>
+      <h1>{config.sectionTitle}</h1>
+      <p class="lede">
+        Long-form write-ups from my desk and my homelab: things I built, things that broke, and what I learned fixing them. Most posts are also on{' '}
+        <a href={config.links.devto}>dev.to</a> and <a href={config.links.hashnode}>Hashnode</a>.
+      </p>
+    </header>
+
+    <section aria-labelledby="latest-heading">
+      <h2 id="latest-heading" class="section-title">Latest</h2>
+      <PostList notes={recent} describe />
+    </section>
+
+    <section aria-label="All posts" class="block">
+      <details class="fold">
+        <summary>
+          <span>All posts</span>
+          <span class="count">{site.notes.length}</span>
+        </summary>
+        <div class="fold-body">
+          <Tree series={site.root} />
+        </div>
+      </details>
+    </section>
+
+    <section aria-label="Tags" class="block">
+      <details class="fold">
+        <summary>
+          <span>Tags</span>
+          <span class="count">{site.tags.length}</span>
+        </summary>
+        <div class="fold-body">
+          <ul class="chips" role="list">
+            {
+              site.tags.map((tag) => (
+                <li>
+                  <a class="chip" href={tag.url}>
+                    #{tag.name} <span class="muted">&nbsp;{tag.notes.length}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </details>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(2rem, 6vw, 4rem) 1rem;
+  }
+
+  .intro h1 {
+    margin: 0.2rem 0 0.8rem;
+    font-size: clamp(2rem, 1.4rem + 2.5vw, 2.9rem);
+  }
+
+  .lede {
+    margin: 0 0 2.5rem;
+    color: var(--text-soft);
+    font-size: 1.1rem;
+  }
+
+  .section-title {
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .block {
+    margin-top: 1.25rem;
+  }
+
+  .fold {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 650;
+    font-size: 1.05rem;
+  }
+
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fold > summary::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+  }
+
+  .fold[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  .fold > summary .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .fold-body {
+    padding: 0 1.1rem 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.8rem;
+  }
+</style>

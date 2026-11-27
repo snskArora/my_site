@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "source": {
+    "commit": "fixture"
+  },
+  "folders": [
+    "posts"
+  ],
+  "files": {
+    "posts/🧭 Standalone Post.md": {
+      "id": "aaaaaa",
+      "published": "2026-11-05T10:00:00+05:30",
+      "updated": "2026-11-06T10:00:00+05:30"
+    },
+    "posts/Series One/Episode 1 - First.md": {
+      "id": "bbbbbb",
+      "published": "2026-10-01T10:00:00+05:30",
+      "updated": "2026-10-01T10:00:00+05:30"
+    },
+    "posts/Series One/Episode 2 - Second.md": {
+      "id": "cccccc",
+      "published": "2026-10-01T10:00:00+05:30",
+      "updated": "2026-10-01T10:00:00+05:30"
+    },
+    "posts/Series One/Episode 10 - Tenth.md": {
+      "id": "dddddd",
+      "published": "2026-10-01T10:00:00+05:30",
+      "updated": "2026-10-01T10:00:00+05:30"
+    },
+    "posts/Series One/Sub B/Beta Post.md": {
+      "id": "eeeeee",
+      "published": "2026-09-01T10:00:00+05:30",
+      "updated": "2026-09-01T10:00:00+05:30"
+    },
+    "posts/Series One/Sub A/Alpha Post.md": {
+      "id": "ffffff",
+      "published": "2026-09-02T10:00:00+05:30",
+      "updated": "2026-09-02T10:00:00+05:30"
+    },
+    "posts/Series One/_landing.md": {
+      "id": "111111",
+      "published": "2026-09-01T10:00:00+05:30",
+      "updated": "2026-09-01T10:00:00+05:30"
+    }
+  }
+}
