@@ -4,13 +4,17 @@ import expressiveCode from 'astro-expressive-code';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
 import { config } from './src/lib/config';
+import { closeMermaid } from './src/lib/mermaid';
 import { rehypeExtras } from './src/plugins/rehype-extras';
+import { remarkCallouts } from './src/plugins/remark-callouts';
+import { remarkMermaid } from './src/plugins/remark-mermaid';
 import { remarkObsidian } from './src/plugins/remark-obsidian';
 
 const sectionRoutes: AstroIntegration = {
   name: 'section-routes',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
+      if (config.basePath) injectRoute({ pattern: '/', entrypoint: './src/routes/home.astro' });
       const routes: [string, string][] = [
         ['', 'index.astro'],
         ['/[slug]', '[slug].astro'],
@@ -19,9 +23,17 @@ const sectionRoutes: AstroIntegration = {
         ['/rss.xml', 'rss.xml.ts'],
       ];
       for (const [pattern, entry] of routes) {
-        injectRoute({ pattern: `${config.basePath}${pattern}`, entrypoint: `./src/routes/section/${entry}` });
+        injectRoute({ pattern: `${config.basePath}${pattern}` || '/', entrypoint: `./src/routes/section/${entry}` });
       }
     },
+  },
+};
+
+const mermaidBrowser: AstroIntegration = {
+  name: 'mermaid-browser',
+  hooks: {
+    'astro:build:done': closeMermaid,
+    'astro:server:done': closeMermaid,
   },
 };
 
@@ -39,12 +51,13 @@ export default defineConfig({
     processor: unified({
       gfm: true,
       smartypants: false,
-      remarkPlugins: [remarkObsidian],
+      remarkPlugins: [remarkObsidian, remarkCallouts, remarkMermaid],
       rehypePlugins: [rehypeExtras],
     }),
   },
   integrations: [
     sectionRoutes,
+    mermaidBrowser,
     expressiveCode({
       themes: ['github-dark-dimmed', 'github-light'],
       themeCssSelector: (theme) => `[data-theme='${theme.type}']`,

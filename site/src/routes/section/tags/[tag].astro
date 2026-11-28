@@ -1,9 +1,10 @@
 ---
 import PostList from '../../../components/PostList.astro';
+import SortControl from '../../../components/SortControl.astro';
 import Base from '../../../layouts/Base.astro';
 import { config } from '../../../lib/config';
 import { loadSite, type Tag } from '../../../lib/content';
-import { plural } from '../../../lib/format';
+import { capitalize, plural } from '../../../lib/format';
 
 export function getStaticPaths() {
   return loadSite().tags.map((tag) => ({ params: { tag: tag.slug }, props: { slug: tag.slug } }));
@@ -12,14 +13,15 @@ export function getStaticPaths() {
 const tag = loadSite().tags.find((t) => t.slug === Astro.props.slug) as Tag;
 ---
 
-<Base title={`#${tag.name}`} description={`Posts tagged #${tag.name} by Sanskar Arora.`}>
+<Base title={`#${tag.name}`} description={`${capitalize(config.noun)}s tagged #${tag.name} by Sanskar Arora.`}>
   <div class="container narrow page">
     <header>
-      <nav aria-label="Breadcrumb" class="crumb"><a href={config.basePath}>{config.sectionTitle}</a></nav>
-      <p class="eyebrow">Tag · {plural(tag.notes.length, 'post')}</p>
+      <nav aria-label="Breadcrumb" class="crumb"><a href={config.sectionHome}>{config.sectionTitle}</a></nav>
+      <p class="eyebrow">Tag · {plural(tag.notes.length, config.noun)}</p>
       <h1>#{tag.name}</h1>
     </header>
-    <PostList notes={tag.notes} describe />
+    <SortControl />
+    <PostList notes={tag.notes} describe sortable />
   </div>
 </Base>
 

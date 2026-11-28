@@ -104,6 +104,16 @@ describe('content index', () => {
     expect(content.resolveNote(site, 'Hidden', from)).toBeUndefined();
   });
 
+  it('leaves callout markers and titles out of descriptions', () => {
+    const { description } = content.analyse('> [!abstract] What this covers\n> Everything on the data side of a GPS recorder, built up from first principles.');
+    expect(description).toBe('Everything on the data side of a GPS recorder, built up from first principles.');
+  });
+
+  it('resolves links to a series landing page to the series page', () => {
+    expect(content.resolveNote(site, '_landing', 'Series One/Episode 1 - First.md')?.url).toBe('/blogs/series/series-one');
+    expect(content.resolveNote(site, '_landing', 'Series One/Sub A/Alpha Post.md')?.url).toBe('/blogs/series/series-one');
+  });
+
   it('matches heading fragments with Obsidian normalisation', () => {
     const note = site.byKey.get('Series One/Episode 2 - Second.md')!;
     expect(content.findHeading(note, ['Lab 1: Health Check'])?.id).toBe('lab-1-health-check');

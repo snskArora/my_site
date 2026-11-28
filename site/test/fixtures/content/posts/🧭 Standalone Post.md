@@ -19,3 +19,16 @@ Unsafe: [click](javascript:alert(1)) and <script>alert(1)</script> inline <leade
 ```
 
 Inline `[[also not a link]]` stays.
+
+## Callouts and diagrams
+
+> [!tip] Read the [[Episode 1 - First|first episode]] **first**
+> Callouts keep their title and body.
+
+> [!warning]- Folded by default
+> Hidden until opened.
+
+```mermaid
+flowchart LR
+  vault[Vault] --> sync[Sync] --> site[Site]
+```

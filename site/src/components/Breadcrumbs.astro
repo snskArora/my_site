@@ -15,7 +15,7 @@ const crumbs = includeSelf ? chain : chain.slice(0, -1);
 
 <nav class="crumbs" aria-label="Breadcrumb">
   <ol role="list">
-    <li><a href={config.basePath}>{config.sectionTitle}</a></li>
+    <li><a href={config.sectionHome}>{config.sectionTitle}</a></li>
     {crumbs.map((s) => <li><a href={s.url}>{s.title}</a></li>)}
   </ol>
 </nav>

@@ -1,0 +1,26 @@
+{
+  "main_site": {
+    "siteUrl": "https://sanskararora.in",
+    "section": "posts",
+    "base": "/blogs",
+    "title": "Blogs",
+    "noun": "post",
+    "eyebrow": "Writing",
+    "description": "Homelab war stories, design notes and deep dives by Sanskar Arora.",
+    "lede": "Long-form write-ups from my desk and my homelab: things I built, things that broke, and what I learned fixing them.",
+    "crossposted": true,
+    "order": "date"
+  },
+  "notes_site": {
+    "siteUrl": "https://notes.sanskararora.in",
+    "section": "learningDocs",
+    "base": "/",
+    "title": "Notes",
+    "noun": "note",
+    "eyebrow": "Learning",
+    "description": "Working notes by Sanskar Arora on the tools and systems I am learning.",
+    "lede": "My working notes on the tools and systems I am learning: how the pieces fit together, what the docs leave out, and the diagrams I drew along the way.",
+    "crossposted": false,
+    "order": "title"
+  }
+}

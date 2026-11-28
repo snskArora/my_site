@@ -128,6 +128,7 @@ export function extractLandingTitle(source: string): string | undefined {
 const COMMENTS = /<!--[\s\S]*?(?:-->|$)|%%[\s\S]*?(?:%%|$)/g;
 
 const always: Resolves = () => true;
+const CALLOUT_LINE = /^\s*\[![^\]\s]+\][+-]?[^\n]*(?:\n|$)/;
 
 export function headingText(node: Nodes, resolves: Resolves = always): string {
   if (node.type === 'html') return node.value.replace(COMMENTS, '');
@@ -156,12 +157,14 @@ export function analyse(body: string, resolves: Resolves = always): { headings: 
   let description = '';
   let fallback = '';
   let words = 0;
-  visit(tree, (node) => {
+  visit(tree, (node, index, parent) => {
     if (node.type === 'heading') {
       const text = headingText(node, resolves).trim();
       headings.push({ depth: node.depth, text, display: display(node, resolves), id: slug(text) });
     } else if (node.type === 'paragraph' && !description) {
-      const text = display(node, resolves);
+      const raw = displayText(node, resolves);
+      const calloutHead = parent?.type === 'blockquote' && index === 0 ? raw.replace(CALLOUT_LINE, '') : raw;
+      const text = calloutHead.replace(/\s+/g, ' ').trim();
       if (!fallback && text) fallback = text;
       if (text.length >= 60) description = text;
     }
@@ -233,7 +236,7 @@ function build(found: Walk): Site {
     notes: [],
     byKey: new Map(),
     landings: new Map(),
-    root: { name: '', title: config.sectionTitle, segments: [], slugs: [], url: config.basePath, children: [], posts: [] },
+    root: { name: '', title: config.sectionTitle, segments: [], slugs: [], url: config.sectionHome, children: [], posts: [] },
     seriesByPath: new Map(),
     tags: [],
     assets: found.assets,
@@ -334,7 +337,7 @@ function build(found: Walk): Site {
     }
   }
   site.tags = [...tags.values()].sort((a, b) => naturalCompare(a.name, b.name));
-  for (const tag of site.tags) tag.notes.sort(newestFirst);
+  for (const tag of site.tags) tag.notes.sort(config.order === 'title' ? byTitle : newestFirst);
   return site;
 }
 
@@ -376,9 +379,17 @@ export function newestFirst(a: Note, b: Note): number {
   return -oldestFirst(a, b);
 }
 
+export function titleKey(title: string): string {
+  return title.replace(/^[^\p{L}\p{N}]+/u, '') || title;
+}
+
+export function byTitle(a: Note, b: Note): number {
+  return naturalCompare(titleKey(a.title), titleKey(b.title)) || naturalCompare(a.name, b.name);
+}
+
 function sortSeries(site: Site, series: Series) {
-  series.posts.sort(oldestFirst);
-  series.children.sort((a, b) => naturalCompare(a.title, b.title));
+  series.posts.sort(config.order === 'title' ? byTitle : oldestFirst);
+  series.children.sort((a, b) => naturalCompare(titleKey(a.title), titleKey(b.title)) || naturalCompare(a.title, b.title));
   for (const child of series.children) sortSeries(site, child);
 }
 
@@ -419,11 +430,12 @@ export function resolveNote(site: Site, target: string, fromKey: string): Note |
     wanted.startsWith(`${config.section}/`) ? wanted.slice(config.section.length + 1) : '',
   ].filter((c) => c && !c.startsWith('..'));
   for (const candidate of candidates) {
-    const hit = site.byKey.get(`${candidate}.md`) ?? findCaseInsensitive(site, `${candidate}.md`);
+    const hit = site.byKey.get(`${candidate}.md`) ?? site.landings.get(`${candidate}.md`) ?? findCaseInsensitive(site, `${candidate}.md`);
     if (hit) return hit;
   }
   const base = path.posix.basename(wanted).toLowerCase();
   const matches = site.notes.filter((n) => n.name.toLowerCase() === base);
+  if (!matches.length && base === '_landing') matches.push(...site.landings.values());
   return nearest(matches, fromDir, (n) => n.key);
 }
 

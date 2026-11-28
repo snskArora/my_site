@@ -2,7 +2,7 @@
 import { config, pagePath } from '../lib/config';
 
 const path = pagePath(Astro.url.pathname);
-const inSection = path === config.basePath || path.startsWith(`${config.basePath}/`);
+const inSection = path === config.sectionHome || path.startsWith(`${config.basePath}/`);
 ---
 
 <header class="site-header">
@@ -12,10 +12,16 @@ const inSection = path === config.basePath || path.startsWith(`${config.basePath
       <span class="name">{config.siteName}</span>
     </a>
     <nav aria-label="Main">
-      <a href={config.basePath} aria-current={inSection ? 'page' : undefined}>{config.sectionTitle}</a>
+      {
+        config.sites.map((site) => (
+          <a href={site.href} aria-current={site.key === config.site && inSection ? 'page' : undefined}>
+            {site.title}
+          </a>
+        ))
+      }
     </nav>
     <div class="actions">
-      <button type="button" class="icon-btn" data-search-open aria-label="Search posts" title="Search ( / )">
+      <button type="button" class="icon-btn" data-search-open aria-label={`Search ${config.noun}s`} title="Search ( / )">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
       </button>
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">

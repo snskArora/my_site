@@ -21,11 +21,14 @@ function resolveTarget(urlPath) {
   return undefined;
 }
 
+const TAG = /<[a-zA-Z][^\s>/]*(?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*\s*\/?>/g;
+const tagsOf = (html) => [...html.matchAll(TAG)].map((m) => m[0]).join('\n');
+
 const idsCache = new Map();
 function ids(file) {
   if (!idsCache.has(file)) {
     const html = pages.get(file) ?? fs.readFileSync(file, 'utf8');
-    idsCache.set(file, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
+    idsCache.set(file, new Set([...tagsOf(html).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
   }
   return idsCache.get(file);
 }
@@ -35,8 +38,9 @@ const problems = [];
 let checked = 0;
 for (const [file, html] of pages) {
   const from = '/' + path.relative(dist, file).split(path.sep).join('/');
-  const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
-  const srcsets = [...html.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((s) => s.trim().split(/\s+/)[0]));
+  const tags = tagsOf(html);
+  const refs = [...tags.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+  const srcsets = [...tags.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((s) => s.trim().split(/\s+/)[0]));
   for (const raw of [...refs, ...srcsets]) {
     const ref = raw.replace(/&amp;/g, '&');
     if (/^(https?:|mailto:|data:|\/\/)/.test(ref)) continue;

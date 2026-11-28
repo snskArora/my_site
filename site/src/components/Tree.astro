@@ -1,5 +1,5 @@
 ---
-import { countPosts, type Series } from '../lib/content';
+import { countPosts, titleKey, type Note, type Series } from '../lib/content';
 import { formatDate } from '../lib/format';
 
 interface Props {
@@ -7,12 +7,23 @@ interface Props {
 }
 
 const { series } = Astro.props;
+
+function notesIn(s: Series): Note[] {
+  return [...s.posts, ...s.children.flatMap(notesIn)];
+}
+
+function dates(s: Series): { published: string; updated: string } {
+  const all = notesIn(s);
+  const published = all.map((n) => n.published.toISOString()).sort()[0] ?? '';
+  const updated = all.map((n) => n.updated.toISOString()).sort().at(-1) ?? '';
+  return { published, updated };
+}
 ---
 
-<ul class="tree" role="list">
+<ul class="tree" role="list" data-sortable>
   {
-    series.children.map((child) => (
-      <li class="branch">
+    series.children.map((child, i) => (
+      <li class="branch" data-group="series" data-order={i} data-title={titleKey(child.title)} data-published={dates(child).published} data-updated={dates(child).updated}>
         <details>
           <summary>
             <span class="label">{child.title}</span>
@@ -29,8 +40,8 @@ const { series } = Astro.props;
     ))
   }
   {
-    series.posts.map((note) => (
-      <li class="leaf">
+    series.posts.map((note, i) => (
+      <li class="leaf" data-group="posts" data-order={i} data-title={titleKey(note.title)} data-published={note.published.toISOString()} data-updated={note.updated.toISOString()}>
         <a href={note.url}>{note.title}</a>
         <time datetime={note.published.toISOString()}>{formatDate(note.published)}</time>
       </li>

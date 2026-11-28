@@ -1,5 +1,6 @@
 ---
 import PostList from '../../components/PostList.astro';
+import SortControl from '../../components/SortControl.astro';
 import Tree from '../../components/Tree.astro';
 import Base from '../../layouts/Base.astro';
 import { config } from '../../lib/config';
@@ -7,16 +8,24 @@ import { latest, loadSite } from '../../lib/content';
 
 const site = loadSite();
 const recent = latest(site, 10);
+const nouns = `${config.noun}s`;
 ---
 
-<Base title={config.sectionTitle} description="Homelab war stories, design notes and deep dives by Sanskar Arora.">
+<Base title={config.sectionTitle} description={config.copy.description}>
   <div class="container narrow page">
     <header class="intro">
-      <p class="eyebrow">Writing</p>
+      <p class="eyebrow">{config.copy.eyebrow}</p>
       <h1>{config.sectionTitle}</h1>
       <p class="lede">
-        Long-form write-ups from my desk and my homelab: things I built, things that broke, and what I learned fixing them. Most posts are also on{' '}
-        <a href={config.links.devto}>dev.to</a> and <a href={config.links.hashnode}>Hashnode</a>.
+        {config.copy.lede}
+        {
+          config.copy.crossposted && (
+            <>
+              {' '}
+              Most posts are also on <a href={config.links.devto}>dev.to</a> and <a href={config.links.hashnode}>Hashnode</a>.
+            </>
+          )
+        }
       </p>
     </header>
 
@@ -25,13 +34,14 @@ const recent = latest(site, 10);
       <PostList notes={recent} describe />
     </section>
 
-    <section aria-label="All posts" class="block">
+    <section aria-label={`All ${nouns}`} class="block">
       <details class="fold">
         <summary>
-          <span>All posts</span>
+          <span>All {nouns}</span>
           <span class="count">{site.notes.length}</span>
         </summary>
         <div class="fold-body">
+          <SortControl />
           <Tree series={site.root} />
         </div>
       </details>

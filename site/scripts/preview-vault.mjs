@@ -17,7 +17,9 @@ if (!fs.existsSync(script)) {
 const sync = spawnSync('python3', ['-I', '-B', script, '--vault', vault, '--out', out], { stdio: 'inherit' });
 if (sync.status !== 0) process.exit(sync.status ?? 1);
 
-const env = { ...process.env, CONTENT_DIR: out };
+const siteArg = process.argv.indexOf('--site');
+const site = siteArg !== -1 ? process.argv[siteArg + 1] : process.env.SITE;
+const env = { ...process.env, CONTENT_DIR: out, ...(site ? { SITE: site } : {}) };
 if (!production) {
   spawn('npx', ['astro', 'dev', '--force'], { stdio: 'inherit', env }).on('exit', (code) => process.exit(code ?? 0));
 } else {

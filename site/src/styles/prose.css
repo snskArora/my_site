@@ -156,3 +156,132 @@
 .prose .expressive-code {
   font-size: 0.95rem;
 }
+
+.prose .callout {
+  --callout: 8 109 221;
+  margin: 1.4em 0;
+  padding: 0.75em 1em;
+  border: 1px solid rgb(var(--callout) / 0.28);
+  border-left: 3px solid rgb(var(--callout));
+  border-radius: var(--radius);
+  background: rgb(var(--callout) / 0.08);
+}
+
+.prose .callout[data-callout='abstract'],
+.prose .callout[data-callout='tip'] {
+  --callout: 0 172 170;
+}
+
+.prose .callout[data-callout='success'] {
+  --callout: 8 168 72;
+}
+
+.prose .callout[data-callout='question'],
+.prose .callout[data-callout='warning'] {
+  --callout: 226 112 0;
+}
+
+.prose .callout[data-callout='failure'],
+.prose .callout[data-callout='danger'],
+.prose .callout[data-callout='bug'] {
+  --callout: 224 49 71;
+}
+
+.prose .callout[data-callout='example'] {
+  --callout: 120 82 238;
+}
+
+.prose .callout[data-callout='quote'] {
+  --callout: 140 146 158;
+}
+
+:root[data-theme='dark'] .prose .callout[data-callout='note'],
+:root[data-theme='dark'] .prose .callout[data-callout='info'],
+:root[data-theme='dark'] .prose .callout[data-callout='todo'] {
+  --callout: 92 156 255;
+}
+
+:root[data-theme='dark'] .prose .callout[data-callout='success'] {
+  --callout: 64 200 112;
+}
+
+:root[data-theme='dark'] .prose .callout[data-callout='failure'],
+:root[data-theme='dark'] .prose .callout[data-callout='danger'],
+:root[data-theme='dark'] .prose .callout[data-callout='bug'] {
+  --callout: 255 92 110;
+}
+
+:root[data-theme='dark'] .prose .callout[data-callout='example'] {
+  --callout: 160 130 255;
+}
+
+.prose .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: rgb(var(--callout));
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.prose summary.callout-title {
+  cursor: pointer;
+  list-style: none;
+}
+
+.prose summary.callout-title::-webkit-details-marker {
+  display: none;
+}
+
+.prose summary.callout-title::after {
+  content: '';
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.2em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.prose details.callout[open] > summary.callout-title::after {
+  transform: rotate(45deg);
+}
+
+.prose .callout-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.prose .callout-title-text a {
+  color: inherit;
+}
+
+.prose .callout-content {
+  margin-top: 0.5em;
+  color: var(--text-soft);
+}
+
+.prose .callout-content > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+.prose figure.mermaid {
+  margin: 1.6em 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.prose figure.mermaid svg {
+  height: auto;
+}
+
+:root[data-theme='dark'] .prose .mermaid-light,
+:root[data-theme='light'] .prose .mermaid-dark {
+  display: none;
+}

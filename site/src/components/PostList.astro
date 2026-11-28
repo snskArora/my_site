@@ -1,19 +1,20 @@
 ---
-import type { Note } from '../lib/content';
+import { titleKey, type Note } from '../lib/content';
 import { formatDate, readingMinutes } from '../lib/format';
 
 interface Props {
   notes: Note[];
   describe?: boolean;
+  sortable?: boolean;
 }
 
-const { notes, describe = false } = Astro.props;
+const { notes, describe = false, sortable = false } = Astro.props;
 ---
 
-<ol class="post-list" role="list">
+<ol class="post-list" role="list" data-sortable={sortable ? '' : undefined}>
   {
-    notes.map((note) => (
-      <li>
+    notes.map((note, i) => (
+      <li data-order={i} data-title={titleKey(note.title)} data-published={note.published.toISOString()} data-updated={note.updated.toISOString()}>
         <a href={note.url} class="title">{note.title}</a>
         <p class="meta">
           <time datetime={note.published.toISOString()}>{formatDate(note.published)}</time>

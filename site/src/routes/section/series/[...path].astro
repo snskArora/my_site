@@ -2,10 +2,12 @@
 import { getEntry, render } from 'astro:content';
 import '../../../styles/prose.css';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import SortControl from '../../../components/SortControl.astro';
 import Tree from '../../../components/Tree.astro';
 import Base from '../../../layouts/Base.astro';
 import { allSeries, countPosts, loadSite, type Series } from '../../../lib/content';
-import { plural } from '../../../lib/format';
+import { config } from '../../../lib/config';
+import { capitalize, plural } from '../../../lib/format';
 
 export function getStaticPaths() {
   return allSeries(loadSite().root).map((series) => ({
@@ -18,14 +20,15 @@ const site = loadSite();
 const series = site.seriesByPath.get(Astro.props.keyPath) as Series;
 const entry = series.landing ? await getEntry('notes', series.landing) : undefined;
 const landing = entry ? await render(entry) : undefined;
+for (const hash of (landing?.remarkPluginFrontmatter.styleHashes as string[] | undefined) ?? []) Astro.csp?.insertStyleHash(hash as `sha256-${string}`);
 const total = countPosts(series);
 ---
 
-<Base title={series.title} description={`${series.title}: a series of ${plural(total, 'post')} by Sanskar Arora.`}>
+<Base title={series.title} description={`${series.title}: a series of ${plural(total, config.noun)} by Sanskar Arora.`}>
   <div class="container narrow page">
     <header class="head">
       <Breadcrumbs series={series} includeSelf={false} />
-      <p class="eyebrow">Series · {plural(total, 'post')}</p>
+      <p class="eyebrow">Series · {plural(total, config.noun)}</p>
       <h1>{series.title}</h1>
     </header>
     {
@@ -35,7 +38,8 @@ const total = countPosts(series);
         </div>
       )
     }
-    <section aria-label="Posts in this series" class="posts">
+    <section aria-label={`${capitalize(config.noun)}s in this series`} class="posts">
+      <SortControl />
       <Tree series={series} />
     </section>
   </div>

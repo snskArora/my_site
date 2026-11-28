@@ -4,7 +4,8 @@
     "commit": "fixture"
   },
   "folders": [
-    "posts"
+    "posts",
+    "learningDocs"
   ],
   "files": {
     "posts/🧭 Standalone Post.md": {
@@ -41,6 +42,21 @@
       "id": "111111",
       "published": "2026-09-01T10:00:00+05:30",
       "updated": "2026-09-01T10:00:00+05:30"
+    },
+    "learningDocs/🗺️ Diagrams and Callouts.md": {
+      "id": "d1a9c0",
+      "published": "2026-11-10T10:00:00+05:30",
+      "updated": "2026-11-12T10:00:00+05:30"
+    },
+    "learningDocs/Tools/Fluent Bit Basics.md": {
+      "id": "f1b2c3",
+      "published": "2026-11-08T10:00:00+05:30",
+      "updated": "2026-11-20T10:00:00+05:30"
+    },
+    "learningDocs/Tools/_landing.md": {
+      "id": "1a2b3c",
+      "published": "2026-11-08T09:00:00+05:30",
+      "updated": "2026-11-08T09:00:00+05:30"
     }
   }
 }

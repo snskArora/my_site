@@ -11,13 +11,18 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const sitemap = fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8');
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-const base = `/${(process.env.SECTION_BASE ?? '/blogs').replace(/^\/+|\/+$/g, '')}`;
-const isPost = (u) => u.startsWith(`${base}/`) && /^[^/]+-[0-9a-f]{6,}$/.test(u.slice(base.length + 1));
-const post = urls.find((u) => isPost(u) && fs.readFileSync(path.join(dist, `${u}.html`), 'utf8').includes('<img')) ?? urls.find(isPost);
+const profile = JSON.parse(fs.readFileSync('sites.json', 'utf8'))[process.env.SITE ?? 'main_site'];
+const trimmed = (process.env.SECTION_BASE ?? profile.base).replace(/^\/+|\/+$/g, '');
+const prefix = trimmed ? `/${trimmed}` : '';
+const base = prefix || '/';
+const isPost = (u) => u.startsWith(`${prefix}/`) && /^[^/]+-[0-9a-f]{6,}$/.test(u.slice(prefix.length + 1));
+const html = (u) => fs.readFileSync(path.join(dist, `${u}.html`), 'utf8');
+const post = urls.find((u) => isPost(u) && html(u).includes('<img')) ?? urls.find(isPost);
 if (!post) throw new Error(`No post pages under ${base} in the sitemap`);
-const heading = fs.readFileSync(path.join(dist, `${post}.html`), 'utf8').match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '') ?? '';
+const diagram = urls.find((u) => isPost(u) && u !== post && html(u).includes('class="mermaid"'));
+const heading = html(post).match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '') ?? '';
 const searchTerm = process.env.VERIFY_SEARCH ?? heading.split(/[^\p{L}]+/u).filter((w) => w.length >= 4).sort((a, b) => b.length - a.length)[0] ?? 'the';
-const pages = ['/', base, post, urls.find((u) => u.startsWith(`${base}/series/`)), urls.find((u) => u.startsWith(`${base}/tags/`)), '/does-not-exist'].filter(Boolean);
+const pages = [...new Set(['/', base, post, diagram, urls.find((u) => u.startsWith(`${prefix}/series/`)), urls.find((u) => u.startsWith(`${prefix}/tags/`)), '/does-not-exist'])].filter(Boolean);
 const viewports = [
   { name: 'phone', width: 360, height: 740 },
   { name: 'tablet', width: 768, height: 1024 },
@@ -49,7 +54,7 @@ for (const viewport of viewports) {
       const width = document.documentElement.clientWidth;
       if (document.documentElement.scrollWidth <= width + 1) return [];
       return [...document.querySelectorAll('body *')]
-        .filter((el) => el.getBoundingClientRect().right > width + 1 && !el.closest('.table-wrap, .expressive-code pre, .toc-side'))
+        .filter((el) => el.getBoundingClientRect().right > width + 1 && !el.closest('.table-wrap, .expressive-code pre, .toc-side, figure.mermaid'))
         .slice(0, 5)
         .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`);
     });
@@ -75,6 +80,19 @@ await page.screenshot({ path: path.join(outDir, 'interact-light-blogs.png'), ful
 await page.click('[data-theme-toggle]');
 await page.click('details.fold > summary');
 if (!(await page.locator('details.fold').first().evaluate((d) => d.open))) problems.push('[interact] All posts did not expand');
+const leafTitles = () => page.$$eval('details.fold ul.tree > li.leaf > a, details.fold ul.tree > li.branch > details > summary .label', (els) => els.map((el) => el.textContent.trim()));
+if (await page.isHidden('[data-sort-control]')) problems.push('[interact] sort control is not shown');
+const before = await leafTitles();
+await page.selectOption('[data-sort-select]', 'title-desc');
+const after = await leafTitles();
+await page.reload({ waitUntil: 'networkidle' });
+await page.click('details.fold > summary');
+if ((await page.inputValue('[data-sort-select]')) !== 'title-desc') problems.push('[interact] sort choice did not persist');
+if (JSON.stringify(await leafTitles()) !== JSON.stringify(after)) problems.push('[interact] saved sort order was not applied after reload');
+if (before.length > 2 && JSON.stringify(before) === JSON.stringify(after)) problems.push('[interact] sorting by title Z-A did not change the order');
+await page.selectOption('[data-sort-select]', 'default');
+if (JSON.stringify(await leafTitles()) !== JSON.stringify(before)) problems.push('[interact] default order was not restored');
+await page.click('details.fold > summary');
 await page.keyboard.press('/');
 await page.fill('[data-search-input]', searchTerm);
 try {

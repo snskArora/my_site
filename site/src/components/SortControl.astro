@@ -1,0 +1,114 @@
+---
+import { config } from '../lib/config';
+
+const hosts = config.sites.map((site) => new URL(site.href, config.siteUrl).hostname);
+const shared = hosts.reduce((common, host) => {
+  const a = common.split('.').reverse();
+  const b = host.split('.').reverse();
+  const same: string[] = [];
+  for (let i = 0; i < Math.min(a.length, b.length) && a[i] === b[i]; i++) same.push(a[i]);
+  return same.reverse().join('.');
+});
+const options = [
+  ['default', 'Default order'],
+  ['published-desc', 'Newest first'],
+  ['published-asc', 'Oldest first'],
+  ['updated-desc', 'Recently updated'],
+  ['updated-asc', 'Least recently updated'],
+  ['title-asc', 'Title A–Z'],
+  ['title-desc', 'Title Z–A'],
+];
+---
+
+<div class="sort" data-sort-control data-cookie-domain={shared.includes('.') ? shared : ''} hidden>
+  <label>
+    <span>Sort</span>
+    <select data-sort-select>
+      {options.map(([value, label]) => <option value={value}>{label}</option>)}
+    </select>
+  </label>
+</div>
+
+<script>
+  const MODES = new Set(['default', 'published-desc', 'published-asc', 'updated-desc', 'updated-asc', 'title-asc', 'title-desc']);
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+  function readMode(): string {
+    const match = document.cookie.match(/(?:^|;\s*)sort=([^;]+)/);
+    const mode = match ? decodeURIComponent(match[1]) : 'default';
+    return MODES.has(mode) ? mode : 'default';
+  }
+
+  function saveMode(mode: string, domain: string) {
+    const scope = domain && (location.hostname === domain || location.hostname.endsWith(`.${domain}`)) ? `; Domain=${domain}` : '';
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `sort=${encodeURIComponent(mode)}; Max-Age=31536000; Path=/; SameSite=Lax${scope}${secure}`;
+  }
+
+  function compare(mode: string) {
+    const [key, direction] = mode.split('-');
+    const sign = direction === 'desc' ? -1 : 1;
+    return (a: HTMLElement, b: HTMLElement) => {
+      const order = Number(a.dataset.order) - Number(b.dataset.order);
+      if (mode === 'default') return order;
+      const result = key === 'title' ? collator.compare(a.dataset.title ?? '', b.dataset.title ?? '') : (a.dataset[key] ?? '').localeCompare(b.dataset[key] ?? '');
+      return result * sign || order;
+    };
+  }
+
+  function apply(mode: string) {
+    for (const list of document.querySelectorAll<HTMLElement>('[data-sortable]')) {
+      const items = [...list.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el.dataset.order !== undefined);
+      const groups = new Map<string, HTMLElement[]>();
+      for (const item of items) {
+        const group = item.dataset.group ?? '';
+        groups.set(group, [...(groups.get(group) ?? []), item]);
+      }
+      for (const group of groups.values()) group.sort(compare(mode));
+      list.append(...[...groups.values()].flat());
+    }
+  }
+
+  const control = document.querySelector<HTMLElement>('[data-sort-control]');
+  const select = control?.querySelector<HTMLSelectElement>('[data-sort-select]');
+  if (control && select) {
+    const mode = readMode();
+    select.value = mode;
+    if (mode !== 'default') apply(mode);
+    control.hidden = false;
+    select.addEventListener('change', () => {
+      saveMode(select.value, control.dataset.cookieDomain ?? '');
+      apply(select.value);
+    });
+  }
+</script>
+
+<style>
+  .sort {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 0.75rem;
+  }
+
+  .sort[hidden] {
+    display: none;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  select {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: var(--bg-soft);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+  }
+</style>

@@ -11,12 +11,12 @@ Obsidian vault (private repo)
                                               GitHub App token (contents:write on my_site only)
                                                    │ push
                                                    ▼
-my_site repo, branch `content`  ── repository_dispatch ──▶  main_site workflow (.github/workflows/main_site.yml)
-                                                              test, build, link check, browser check
-                                                              image ghcr.io/snskarora/my_site/main_site:<ts>-<sha>
+my_site repo, branch `content`  ── repository_dispatch ──▶  sites workflow (.github/workflows/sites.yml)
+                                                              per site (main_site, notes_site): test, build, link check, browser check
+                                                              images ghcr.io/snskarora/my_site/{main_site,notes_site}:<ts>-<sha>
                                                                    │ tag pinned by hand in lab (automatic deploys later, P30)
                                                                    ▼
-lab cluster: Kustomization `apps` ─▶ Deployment `main-site` in namespace `main-site` (nginx, 2 replicas)
+lab cluster: Kustomization `apps` ─▶ HelmReleases `main-site`, `notes-site` (chart `charts/exposed-site`) in namespace `exposed-sites`
                                                                    │
 Cloudflare: Tunnel ─▶ edge cache (HTML 30 days, purged on deploy) ─▶ fallback Worker ─▶ visitors
 ```
@@ -29,7 +29,7 @@ Trust boundaries:
 
 ## Content model
 
-Source folders in the vault: `posts/` (the blog) and `learningDocs/` (a future clone at notes.sanskararora.in). The same rules apply to both.
+Source folders in the vault: `posts/` (the blog at sanskararora.in/blogs) and `learningDocs/` (the notes site at notes.sanskararora.in). The same rules apply to both; see [Sites](#sites).
 
 | Thing | Rule |
 |---|---|
@@ -59,12 +59,17 @@ Source folders in the vault: `posts/` (the blog) and `learningDocs/` (a future c
 | Sitemap | `/sitemap-index.xml` |
 | Social image | `/og/<slug>-<id>.png` |
 
+The notes site uses the same patterns at the root of notes.sanskararora.in (index `/`, notes `/<slug>-<id>`, series `/series/...`, tags `/tags/<tag>`, feed `/rss.xml`) and has no separate home page.
+
 Moving a post between series keeps its URL. Renaming the file changes the slug part, so the URL changes and the old one stops working, like a deleted post (D5).
 
 ### Ordering
 
 - Blog index: the latest 10 posts by publish date, newest first.
 - The "All posts" tree and series pages: series and sub-series alphabetically, then posts oldest to newest. Sub-series come before posts at every level.
+- Tag pages: newest first.
+- The notes site defaults to title A to Z for notes in the tree, series pages and tag pages (D67); its "Latest" list stays newest first.
+- A sort control above the tree and on tag pages switches between the default order, newest/oldest published, most/least recently updated and title A to Z/Z to A. Series keep coming before posts, and a series sorts by its earliest publish date, latest update and title. The choice is stored in a `sort` cookie on `sanskararora.in`, so it applies on both sites; without JavaScript the default order is shown (D66).
 - Alphabetical and tie-breaking comparisons ignore leading emoji and use natural number order (Episode 2 before Episode 10). Posts published on the same day (IST) are ordered by filename, whatever the time of day.
 
 ## Obsidian support
@@ -79,12 +84,17 @@ Moving a post between series keeps its URL. Renaming the file changes the slug p
 | `![[Note]]` | A link to the note (no transclusion) |
 | `![alt](https://…)` | A link to the external image (no third-party requests) |
 | `%% comment %%`, `<!-- comment -->` | Removed (not in code or frontmatter; a stray `%%` starts a comment, as in Obsidian) |
+| `> [!type] Title` callouts | Styled box with icon and title, as in Obsidian: all built-in types and aliases (note, abstract/summary/tldr, info, todo, tip/hint/important, success/check/done, question/help/faq, warning/caution/attention, failure/fail/missing, danger/error, bug, example, quote/cite); unknown types look like notes; no title means the type name; `[!type]-` and `[!type]+` fold (closed/open, no JavaScript); callouts nest |
+| ` ```mermaid ` code blocks | Rendered to SVG at build time with headless Chrome (Mermaid 12, classic look, site colours), once per theme; no JavaScript on the page. A diagram that fails to render stays a code block with a build warning |
+| `[[_landing]]`, `[[_landing#Heading]]` | Link to the series page of the nearest landing, like Obsidian resolves the file |
 | `[[image.png]]` (no `!`) | Plain text |
 | Links to anything not on this site | A build warning and an "access restricted" marker (also on series landing pages, which can link to their own headings) |
 | Raw HTML (`<tag>`) | Shown as text, never interpreted |
 | `javascript:` and other non-web link schemes | Link removed, text kept, build warning |
 
 Heading matching follows Obsidian's own rule: URL-decode the fragment, split nested parts on `#`, and compare after replacing ``!"#$%&()*+,.:;<=>?@^`{|}~/[]\`` with spaces, collapsing whitespace and lowercasing. Heading ids are github-slugger slugs, computed the same way for the index and the rendered page; the fixture build checks every anchor.
+
+Mermaid diagrams are code to the vault sync: a private note's name used as a node label is published as written, and the sync removes `%% … %%` everywhere, so Mermaid's own `%%` comments should stay on one line (a lone `%%` line starts an Obsidian comment).
 
 Code blocks and inline code are never changed, so bash `[[ … ]]` tests stay as written. The one exception to "anything goes in code": a code block that contains a link to a private note by its real name or path stops the sync (the error names the post and the reference), because publishing it would reveal the name.
 
@@ -118,20 +128,22 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 ## Site features
 
 - Dark theme by default with a toggle that remembers the choice; no flash on load.
+- Header and footer link both sites (Blogs, Notes); the footer also links RSS, dev.to, Hashnode, Airflow and Grafana.
+- Sort control on the post tree, series and tag pages (see Ordering).
 - Search (press `/` or Ctrl+K): Pagefind index built with the site, loaded only when the search opens, covering post bodies.
 - Expressive Code for code blocks (copy button, light and dark themes).
 - Table of contents (sidebar on wide screens, collapsible on small ones), heading anchors, reading time, previous/next within a series.
 - RSS, sitemap, robots.txt, canonical URLs, Open Graph and Twitter cards with a generated image per post.
 - GoatCounter analytics when `GOATCOUNTER_URL` is set; dashboard on the LAN only.
 - Self-hosted fonts (Inter, JetBrains Mono), no third-party requests apart from analytics.
-- Content Security Policy generated by Astro (hashed scripts and styles, `'wasm-unsafe-eval'` for Pagefind, inline style attributes allowed for code highlighting), plus `frame-ancestors 'none'`, `nosniff`, a strict referrer policy and a permissions policy from nginx. SVG files get a separate sandboxed CSP so scripts inside them cannot run.
+- Content Security Policy generated by Astro (hashed scripts and styles, including the `<style>` inside each Mermaid SVG, `'wasm-unsafe-eval'` for Pagefind, inline style attributes allowed for code highlighting), plus `frame-ancestors 'none'`, `nosniff`, a strict referrer policy and a permissions policy from nginx. SVG files get a separate sandboxed CSP so scripts inside them cannot run.
 
 ## Pipeline
 
 1. **Vault** (`site-sync.yml`, on pushes touching `posts/`, `learningDocs/` or the sync code): runs the sync tests, builds the tree with `--strict`, mints a GitHub App token, mirrors the tree onto `my_site`'s `content` branch and, if anything changed, dispatches `content-updated`.
-2. **Main site** (`main_site.yml`, on pushes to `main`, pull requests, `content-updated` and manual runs): unit tests, fixture build with link check, real build (`STRICT=1`), link check, headless Chrome check, stamps `dist/version.txt`. Without a `content` branch it builds and checks the fixture instead, and stops there. Runs on `main` queue rather than cancel each other; pull request runs cancel older ones.
-3. **Image** (main only, when `DEPLOY_ENABLED` is `true` and the build used the real content): `ghcr.io/snskarora/my_site/main_site:<yyyymmddHHMMSS>-<sha7>`.
-4. **Release** (by hand for now, D59): set the new tag in `lab/apps/homelab/main_site/deployment.yaml` and push (commands in that folder's README), then purge the Cloudflare cache.
+2. **Sites** (`sites.yml`, on pushes to `main`, pull requests, `content-updated` and manual runs): a prepare job pins the `content` commit and one version for the run; then, for `main_site` and `notes_site` in parallel: unit tests and fixture build (main only), real build (`STRICT=1`), link check, headless Chrome check, stamps `dist/version.txt`. Without a `content` branch it builds and checks the fixture instead, and stops there. Runs on `main` queue rather than cancel each other; pull request runs cancel older ones.
+3. **Images** (main only, when `DEPLOY_ENABLED` is `true`, both builds passed and used the real content): `ghcr.io/snskarora/my_site/main_site` and `.../notes_site`, same tag `<yyyymmddHHMMSS>-<sha7>`.
+4. **Release** (by hand for now, D59): set the new tag in both HelmReleases in `lab/apps/homelab/exposed_sites/` and push (commands in that folder's README), then purge the Cloudflare cache.
 5. **Deploy** (automatic deploys, not set up yet; runs only once `FLUX_RECEIVER_URL` is set): calls the Flux Receiver (HMAC + Cloudflare Access headers), waits until `https://sanskararora.in/version.txt` returns the new version five times in a row, then purges the Cloudflare cache twice, 30 seconds apart.
 6. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
 
@@ -159,13 +171,13 @@ Edge TTLs come from the `Cloudflare-CDN-Cache-Control` header, which needs a Cac
 2. Create a GitHub App (Settings → Developer settings → GitHub Apps): no webhook, repository permission Contents: read and write, nothing else. Install it on `my_site` only. Note the Client ID and generate a private key.
 3. In the vault repo: variable `SITE_SYNC_CLIENT_ID`, variable `SITE_REPO_NAME=my_site`, secret `SITE_SYNC_PRIVATE_KEY`, and finally variable `SITE_SYNC_ENABLED=true`.
 4. In `my_site`: variables `CF_ZONE_ID`, `CF_ACCOUNT_ID`, `FLUX_RECEIVER_URL` (full URL including the `/hook/...` path), `GOATCOUNTER_URL=https://stats.sanskararora.in`, and secrets `FLUX_RECEIVER_TOKEN`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `CF_CACHE_PURGE_TOKEN`, `CF_WORKERS_TOKEN`. Set `DEPLOY_ENABLED=true` to have CI push the image to GHCR; the deploy steps start once `FLUX_RECEIVER_URL` is set as well.
-5. After the first image push, make the GHCR package `my_site/main_site` public (package settings).
+5. After the first image push, make the GHCR packages `my_site/main_site` and `my_site/notes_site` public (package settings).
 
 ### Cloudflare
 
-1. Tunnel public hostnames live in `lab/infrastructure/iac/cloudflare/Pulumi.lab.yaml` (`tunnelHostnames`): apex and www as in `lab/apps/homelab/main_site/README.md` (hooks only for automatic deploys), and `lab/apps/homelab/goatcounter/README.md` (stats, paths `^/count(\.js)?$`, HTTP Host header `stats.lab.sanskararora.in`).
+1. Tunnel public hostnames live in `lab/infrastructure/iac/cloudflare/Pulumi.lab.yaml` (`tunnelHostnames`): apex, www and notes as in `lab/apps/homelab/exposed_sites/README.md` (hooks only for automatic deploys), and `lab/apps/homelab/goatcounter/README.md` (stats, paths `^/count(\.js)?$`, HTTP Host header `stats.lab.sanskararora.in`).
 2. Redirect Rule: `www.sanskararora.in/*` → `https://sanskararora.in/${1}`, 301, keep query string.
-3. Cache Rule: hostname equals `sanskararora.in` → eligible for cache, edge TTL "use cache-control header if present", browser TTL "respect origin".
+3. Cache Rule: hostname is `sanskararora.in` or `notes.sanskararora.in` → eligible for cache, edge TTL "use cache-control header if present", browser TTL "respect origin".
 4. Zero Trust Access: an application for `hooks.sanskararora.in` with a Service Auth policy using a new service token (its id and secret go into the `my_site` secrets).
 5. WAF rate limiting rule on `hooks.sanskararora.in` (for example 10 requests per minute per IP).
 6. API tokens: one with Zone → Cache Purge on the zone, one with Account → Workers Scripts: Edit and Zone → Workers Routes: Edit.
@@ -173,12 +185,23 @@ Edge TTLs come from the `Cloudflare-CDN-Cache-Control` header, which needs a Cac
 
 ### Cluster (`lab` repo)
 
-`apps/homelab/main_site` is listed in `apps/homelab/kustomization.yaml` with a pinned image tag (see its README). Automatic deploys (image controllers, `scripts/13-site-secrets.sh`, the write deploy key) and GoatCounter (`apps/homelab/goatcounter/README.md`) come later.
+`apps/homelab/exposed_sites` (namespace `exposed-sites`, one HelmRelease per site from `charts/exposed-site`) is listed in `apps/homelab/kustomization.yaml` with pinned image tags (see its README and the chart's README). Automatic deploys (image controllers, `scripts/13-site-secrets.sh`, the write deploy key) and GoatCounter (`apps/homelab/goatcounter/README.md`) come later.
 
 ## Local development
 
-See [site/README.md](site/README.md). `npm run preview:vault` renders your local vault exactly as CI would, including uncommitted posts (with the file time as date and a temporary id). After changing the vault's `sync.py`, run `npm run sync:check` (needs the vault at `VAULT_DIR`, default `~/Documents/notes`; `--count` and `--seed` vary the run) to confirm its parsing still agrees with the site's and nothing private survives scrubbing.
+See [site/README.md](site/README.md). `npm run preview:vault` (add `-- --site notes_site` for the notes site) renders your local vault exactly as CI would, including uncommitted posts (with the file time as date and a temporary id). After changing the vault's `sync.py`, run `npm run sync:check` (needs the vault at `VAULT_DIR`, default `~/Documents/notes`; `--count` and `--seed` vary the run) to confirm its parsing still agrees with the site's and nothing private survives scrubbing.
 
-## The notes clone (later)
+## Sites
 
-notes.sanskararora.in will be the same code built with `CONTENT_SECTION=learningDocs`, its own `SECTION_BASE`/`SECTION_TITLE`/`SITE_URL`, and its own image (`ghcr.io/snskarora/my_site/notes_site`) and deployment (`notes-site`). The section routes are registered under `SECTION_BASE` at build time, so no code changes are needed for another base path (checked with a fixture build under `/notes`). Until then, links from posts to learning docs render as "access restricted" with a build warning.
+One codebase builds every site; `site/sites.json` holds a profile per site and `SITE` picks it (default `main_site`). Environment variables still override single values.
+
+| | `main_site` | `notes_site` |
+|---|---|---|
+| URL | https://sanskararora.in/blogs (home page at `/`) | https://notes.sanskararora.in (index at `/`) |
+| Vault folder | `posts/` | `learningDocs/` |
+| Title, noun | Blogs, post | Notes, note |
+| Default order | dates (see Ordering) | title A to Z |
+| Image | `ghcr.io/snskarora/my_site/main_site` | `ghcr.io/snskarora/my_site/notes_site` |
+| Cluster | HelmRelease `main-site` | HelmRelease `notes-site` |
+
+The intro text of each section index (eyebrow, lede, description) is in the profile. Links between the two sites inside notes (a post linking to a learning doc or the other way) still show "access restricted" with a build warning; the header and footer link the sites.
