@@ -14,10 +14,12 @@ Obsidian vault (private repo)
 my_site repo, branch `content`  ── repository_dispatch ──▶  sites workflow (.github/workflows/sites.yml)
                                                               per site (main_site, notes_site): test, build, link check, browser check
                                                               images ghcr.io/snskarora/my_site/{main_site,notes_site}:<ts>-<sha>
-                                                                   │ tag pinned by hand in lab (automatic deploys later, P30)
+                                                                   │ HMAC-signed call to hooks.sanskararora.in (Cloudflare Access service token)
                                                                    ▼
-lab cluster: Kustomization `apps` ─▶ HelmReleases `main-site`, `notes-site` (chart `charts/exposed-site`) in namespace `exposed-sites`
-                                                                   │
+lab cluster: Flux Receiver ─▶ ImageRepositories ─▶ ImagePolicies ─▶ ImageUpdateAutomation (commits the tag to lab)
+            ─▶ Kustomization `apps` ─▶ HelmReleases `main-site`, `notes-site` (chart `charts/exposed-site`) in namespace `exposed-sites`
+                                                                   │ CI waits for the new /version.txt on both sites, then purges
+                                                                   ▼
 Cloudflare: Tunnel ─▶ edge cache (HTML 30 days, purged on deploy) ─▶ fallback Worker ─▶ visitors
 ```
 
@@ -143,9 +145,9 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 1. **Vault** (`site-sync.yml`, on pushes touching `posts/`, `learningDocs/` or the sync code): runs the sync tests, builds the tree with `--strict`, mints a GitHub App token, mirrors the tree onto `my_site`'s `content` branch and, if anything changed, dispatches `content-updated`.
 2. **Sites** (`sites.yml`, on pushes to `main`, pull requests, `content-updated` and manual runs): a prepare job pins the `content` commit and one version for the run; then, for `main_site` and `notes_site` in parallel: unit tests and fixture build (main only), real build (`STRICT=1`), link check, headless Chrome check, stamps `dist/version.txt`. Without a `content` branch it builds and checks the fixture instead, and stops there. Runs on `main` queue rather than cancel each other; pull request runs cancel older ones.
 3. **Images** (main only, when `DEPLOY_ENABLED` is `true`, both builds passed and used the real content): `ghcr.io/snskarora/my_site/main_site` and `.../notes_site`, same tag `<yyyymmddHHMMSS>-<sha7>`.
-4. **Release** (by hand for now, D59): set the new tag in both HelmReleases in `lab/apps/homelab/exposed_sites/` and push (commands in that folder's README), then purge the Cloudflare cache.
-5. **Deploy** (automatic deploys, not set up yet; runs only once `FLUX_RECEIVER_URL` is set): calls the Flux Receiver (HMAC + Cloudflare Access headers), waits until `https://sanskararora.in/version.txt` returns the new version five times in a row, then purges the Cloudflare cache twice, 30 seconds apart.
-6. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
+   The image job then deletes all but the newest 5 versions of each package (D76).
+4. **Deploy** (once `FLUX_RECEIVER_URL` is set, D70 to D72): calls the Flux Receiver (HMAC + Cloudflare Access headers). Flux scans GHCR, commits the newest tag to both HelmReleases in lab and rolls them out. The job waits until every site's `/version.txt` returns the new version five times in a row, calls the Receiver once more if nothing changed after 3 minutes, and fails after 10 minutes (GitHub emails you). Then it purges the site hostnames from the Cloudflare cache twice, 30 seconds apart (everything, if purge by hostname is refused). Flux also checks GHCR every 12 hours in case a call is lost. Rolling back by hand is described in `lab/apps/homelab/exposed_sites/README.md`.
+5. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
 
 ### Caching
 
@@ -153,7 +155,7 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 |---|---|---|
 | `/_astro/*` (hashed) | 1 year, immutable | 1 year |
 | Pagefind chunks (hashed) | 1 year, immutable | 30 days |
-| HTML, feeds, images, `pagefind.js` | revalidate every time | 30 days, purged on every deploy (by hand until automatic deploys) |
+| HTML, feeds, images, `pagefind.js` | revalidate every time | 30 days, purged by CI after every deploy |
 | 404 and other errors | revalidate | 60 seconds |
 | `/version.txt` | no-store | no-store |
 
@@ -170,22 +172,27 @@ Edge TTLs come from the `Cloudflare-CDN-Cache-Control` header, which needs a Cac
 1. Create the GitHub repo `my_site` (public), push `main`, and add a ruleset on `main` that only you can bypass.
 2. Create a GitHub App (Settings → Developer settings → GitHub Apps): no webhook, repository permission Contents: read and write, nothing else. Install it on `my_site` only. Note the Client ID and generate a private key.
 3. In the vault repo: variable `SITE_SYNC_CLIENT_ID`, variable `SITE_REPO_NAME=my_site`, secret `SITE_SYNC_PRIVATE_KEY`, and finally variable `SITE_SYNC_ENABLED=true`.
-4. In `my_site`: variables `CF_ZONE_ID`, `CF_ACCOUNT_ID`, `FLUX_RECEIVER_URL` (full URL including the `/hook/...` path), `GOATCOUNTER_URL=https://stats.sanskararora.in`, and secrets `FLUX_RECEIVER_TOKEN`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `CF_CACHE_PURGE_TOKEN`, `CF_WORKERS_TOKEN`. Set `DEPLOY_ENABLED=true` to have CI push the image to GHCR; the deploy steps start once `FLUX_RECEIVER_URL` is set as well.
-5. After the first image push, make the GHCR packages `my_site/main_site` and `my_site/notes_site` public (package settings).
+4. In `my_site`: variables `DEPLOY_ENABLED=true` (CI pushes the images), `CF_ZONE_ID`, `FLUX_RECEIVER_URL` (`https://hooks.sanskararora.in` plus the Receiver's `/hook/...` path), and secrets `FLUX_RECEIVER_TOKEN` (`.exposed_sites.receiver_token` in lab's `passwords.json`), `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (`.cloudflare.access_tokens["flux-hooks"]`), `CF_CACHE_PURGE_TOKEN`. The deploy job starts once `FLUX_RECEIVER_URL` is set. Later: `GOATCOUNTER_URL`, and `CF_ACCOUNT_ID` with `CF_WORKERS_TOKEN` for the Worker.
+5. After the first image push, make the GHCR packages `my_site/main_site` and `my_site/notes_site` public (package settings). If the image job warns that it cannot delete old versions, give `my_site` the Admin role under each package's Manage Actions access.
 
 ### Cloudflare
 
-1. Tunnel public hostnames live in `lab/infrastructure/iac/cloudflare/Pulumi.lab.yaml` (`tunnelHostnames`): apex, www and notes as in `lab/apps/homelab/exposed_sites/README.md` (hooks only for automatic deploys), and `lab/apps/homelab/goatcounter/README.md` (stats, paths `^/count(\.js)?$`, HTTP Host header `stats.lab.sanskararora.in`).
-2. Redirect Rule: `www.sanskararora.in/*` → `https://sanskararora.in/${1}`, 301, keep query string.
-3. Cache Rule: hostname is `sanskararora.in` or `notes.sanskararora.in` → eligible for cache, edge TTL "use cache-control header if present", browser TTL "respect origin".
-4. Zero Trust Access: an application for `hooks.sanskararora.in` with a Service Auth policy using a new service token (its id and secret go into the `my_site` secrets).
-5. WAF rate limiting rule on `hooks.sanskararora.in` (for example 10 requests per minute per IP).
-6. API tokens: one with Zone → Cache Purge on the zone, one with Account → Workers Scripts: Edit and Zone → Workers Routes: Edit.
+Managed as code in `lab/infrastructure/iac/cloudflare` (run with `lab/scripts/14-cloudflare.sh`, D74):
+
+1. Tunnel hostnames (`tunnelHostnames`): apex, www, notes and hooks (path `^/hook/`) as in `lab/apps/homelab/exposed_sites/README.md`; stats later, as in `lab/apps/homelab/goatcounter/README.md`.
+2. Access application `flux-hooks` on `hooks.sanskararora.in` that only lets its service token through (`serviceTokenApps`); `access-tokens` saves the token for the GitHub secrets.
+3. Rate limiting rule on `hooks.sanskararora.in`, 5 requests per 10 seconds per IP (`rateLimits`).
+4. Cache rule for `sanskararora.in` and `notes.sanskararora.in`: eligible for cache, edge TTL from the origin's headers or bypass, browser TTL from the origin (`cacheHosts`). Airflow and Grafana stay out of it.
+5. Redirect `www.sanskararora.in` → `https://sanskararora.in<path>`, 301, query string dropped (`hostRedirects`, D69).
+
+By hand:
+
+6. API tokens: one with Zone → Cache Purge on the zone (secret `CF_CACHE_PURGE_TOKEN`); later one with Account → Workers Scripts: Edit and Zone → Workers Routes: Edit for the Worker.
 7. SSL/TLS: Always Use HTTPS and HSTS on the zone.
 
 ### Cluster (`lab` repo)
 
-`apps/homelab/exposed_sites` (namespace `exposed-sites`, one HelmRelease per site from `charts/exposed-site`) is listed in `apps/homelab/kustomization.yaml` with pinned image tags (see its README and the chart's README). Automatic deploys (image controllers, `scripts/13-site-secrets.sh`, the write deploy key) and GoatCounter (`apps/homelab/goatcounter/README.md`) come later.
+`apps/homelab/exposed_sites` (namespace `exposed-sites`, one HelmRelease per site from `charts/exposed-site`) is listed in `apps/homelab/kustomization.yaml`; its README and the chart's README have the details. Automatic deploys need the image controllers (in `clusters/homelab/flux-system/gotk-components.yaml`), `scripts/13-site-secrets.sh` (Receiver secret and write deploy key) and the printed key added to lab as a deploy key with write access. GoatCounter (`apps/homelab/goatcounter/README.md`) comes later.
 
 ## Local development
 

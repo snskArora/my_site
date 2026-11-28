@@ -156,54 +156,74 @@ jobs:
           docker build --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.version=${VERSION}" -t "${image}:${tag}" .
           docker push "${image}:${tag}"
 
+      - name: Keep the newest 5 images
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ${{ matrix.site }}
+        run: |
+          pkg="${GITHUB_REPOSITORY#*/}%2F${SITE}"
+          base="/users/${GITHUB_REPOSITORY_OWNER}/packages/container/${pkg}/versions"
+          gh api --paginate "${base}?per_page=100" --jq '.[] | select(.metadata.container.tags | length > 0) | [.created_at, .id] | @tsv' \
+            | sort -r | tail -n +6 | cut -f2 \
+            | while read -r id; do gh api -X DELETE "${base}/${id}" && echo "deleted version ${id}"; done
+
   deploy:
     needs: [prepare, image]
     if: vars.FLUX_RECEIVER_URL != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      SITES: https://sanskararora.in https://notes.sanskararora.in
+      PURGE_HOSTS: '["sanskararora.in","www.sanskararora.in","notes.sanskararora.in"]'
     steps:
-      - name: Ask Flux to pick up the new image
+      - name: Ask Flux to deploy and wait until every site serves the new build
         env:
           RECEIVER_URL: ${{ vars.FLUX_RECEIVER_URL }}
           RECEIVER_TOKEN: ${{ secrets.FLUX_RECEIVER_TOKEN }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: |
-          body='{"source":"github-actions"}'
-          signature=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$RECEIVER_TOKEN" -hex | sed 's/^.* //')
-          curl --fail-with-body -sS -X POST "$RECEIVER_URL" \
-            -H "Content-Type: application/json" \
-            -H "X-Signature: sha256=${signature}" \
-            -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}" \
-            -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}" \
-            --data "$body"
-
-      - name: Wait until the cluster serves the new build
-        env:
           VERSION: ${{ needs.prepare.outputs.version }}
-          SITE_URL: ${{ vars.SITE_URL || 'https://sanskararora.in' }}
         run: |
+          notify() {
+            body='{"source":"github-actions"}'
+            signature=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$RECEIVER_TOKEN" -hex | sed 's/^.* //')
+            curl --fail-with-body -sS -X POST "$RECEIVER_URL" \
+              -H "Content-Type: application/json" \
+              -H "X-Signature: sha256=${signature}" \
+              -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}" \
+              -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}" \
+              --data "$body" && echo "Flux notified"
+          }
+          all_live() {
+            for site in $SITES; do
+              [ "$(curl -fsS -H 'Cache-Control: no-cache' "${site}/version.txt?t=$(date +%s%N)" 2>/dev/null)" = "$VERSION" ] || return 1
+            done
+          }
+          notify
           streak=0
           for attempt in $(seq 1 120); do
-            live=$(curl -fsS -H 'Cache-Control: no-cache' "${SITE_URL}/version.txt?t=${attempt}" 2>/dev/null || true)
-            if [ "$live" = "$VERSION" ]; then streak=$((streak + 1)); else streak=0; fi
-            if [ "$streak" -ge 5 ]; then echo "Live: $VERSION"; exit 0; fi
+            if all_live; then streak=$((streak + 1)); else streak=0; fi
+            if [ "$streak" -ge 5 ]; then echo "Live everywhere: $VERSION"; exit 0; fi
+            if [ "$attempt" -eq 36 ] && [ "$streak" -eq 0 ]; then echo "Not live after 3 minutes; notifying Flux again"; notify || true; fi
             sleep 5
           done
-          echo "::error::The cluster did not serve $VERSION within 10 minutes. See the missed-webhook runbook."
+          echo "::error::The sites did not serve $VERSION within 10 minutes. Check flux get images all -A and flux get helmreleases -n exposed-sites"
           exit 1
 
-      - name: Purge the Cloudflare cache
+      - name: Purge the sites from the Cloudflare cache
         env:
           CF_API_TOKEN: ${{ secrets.CF_CACHE_PURGE_TOKEN }}
           CF_ZONE_ID: ${{ vars.CF_ZONE_ID }}
         run: |
           purge() {
             curl --fail-with-body -sS -X POST "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
-              -H "Authorization: Bearer ${CF_API_TOKEN}" -H "Content-Type: application/json" \
-              --data '{"purge_everything":true}' > /dev/null
+              -H "Authorization: Bearer ${CF_API_TOKEN}" -H "Content-Type: application/json" --data "$1" > /dev/null
           }
-          purge
+          purge_sites() {
+            purge "{\"hosts\":${PURGE_HOSTS}}" || { echo "::warning::Purge by hostname was refused; purging everything instead"; purge '{"purge_everything":true}'; }
+          }
+          purge_sites
           sleep 30
-          purge
+          purge_sites
           echo "Cache purged twice (the second pass catches pages cached from a pod that was still shutting down)."
