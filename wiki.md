@@ -11,13 +11,12 @@ Obsidian vault (private repo)
                                               GitHub App token (contents:write on my_site only)
                                                    │ push
                                                    ▼
-my_site repo, branch `content`  ── repository_dispatch ──▶  site workflow (.github/workflows/site.yml)
+my_site repo, branch `content`  ── repository_dispatch ──▶  main_site workflow (.github/workflows/main_site.yml)
                                                               test, build, link check, browser check
-                                                              image ghcr.io/snskarora/my_site:<ts>-<sha>
-                                                                   │ HMAC-signed webhook (Cloudflare Access)
+                                                              image ghcr.io/snskarora/my_site/main_site:<ts>-<sha>
+                                                                   │ tag pinned by hand in lab (automatic deploys later, P30)
                                                                    ▼
-lab cluster: Flux Receiver ─▶ ImageRepository ─▶ ImagePolicy ─▶ ImageUpdateAutomation (commit to lab)
-            ─▶ Kustomization `apps` ─▶ Deployment `site` (nginx, 2 replicas)
+lab cluster: Kustomization `apps` ─▶ Deployment `main-site` in namespace `main-site` (nginx, 2 replicas)
                                                                    │
 Cloudflare: Tunnel ─▶ edge cache (HTML 30 days, purged on deploy) ─▶ fallback Worker ─▶ visitors
 ```
@@ -130,10 +129,11 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 ## Pipeline
 
 1. **Vault** (`site-sync.yml`, on pushes touching `posts/`, `learningDocs/` or the sync code): runs the sync tests, builds the tree with `--strict`, mints a GitHub App token, mirrors the tree onto `my_site`'s `content` branch and, if anything changed, dispatches `content-updated`.
-2. **Site** (`site.yml`, on pushes to `main`, pull requests, `content-updated` and manual runs): unit tests, fixture build with link check, real build (`STRICT=1`), link check, headless Chrome check, stamps `dist/version.txt`. Without a `content` branch it builds and checks the fixture instead, and stops there. Runs on `main` queue rather than cancel each other; pull request runs cancel older ones.
-3. **Image** (main only, when `DEPLOY_ENABLED` is `true` and the build used the real content): `ghcr.io/snskarora/my_site:<yyyymmddHHMMSS>-<sha7>`.
-4. **Deploy** (only once `FLUX_RECEIVER_URL` is set, so images can be pushed before the cluster side exists): calls the Flux Receiver (HMAC + Cloudflare Access headers), waits until `https://sanskararora.in/version.txt` returns the new version five times in a row, then purges the Cloudflare cache twice, 30 seconds apart.
-5. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
+2. **Main site** (`main_site.yml`, on pushes to `main`, pull requests, `content-updated` and manual runs): unit tests, fixture build with link check, real build (`STRICT=1`), link check, headless Chrome check, stamps `dist/version.txt`. Without a `content` branch it builds and checks the fixture instead, and stops there. Runs on `main` queue rather than cancel each other; pull request runs cancel older ones.
+3. **Image** (main only, when `DEPLOY_ENABLED` is `true` and the build used the real content): `ghcr.io/snskarora/my_site/main_site:<yyyymmddHHMMSS>-<sha7>`.
+4. **Release** (by hand for now, D59): set the new tag in `lab/apps/homelab/main_site/deployment.yaml` and push (commands in that folder's README), then purge the Cloudflare cache.
+5. **Deploy** (automatic deploys, not set up yet; runs only once `FLUX_RECEIVER_URL` is set): calls the Flux Receiver (HMAC + Cloudflare Access headers), waits until `https://sanskararora.in/version.txt` returns the new version five times in a row, then purges the Cloudflare cache twice, 30 seconds apart.
+6. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
 
 ### Caching
 
@@ -141,7 +141,7 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 |---|---|---|
 | `/_astro/*` (hashed) | 1 year, immutable | 1 year |
 | Pagefind chunks (hashed) | 1 year, immutable | 30 days |
-| HTML, feeds, images, `pagefind.js` | revalidate every time | 30 days, purged on every deploy |
+| HTML, feeds, images, `pagefind.js` | revalidate every time | 30 days, purged on every deploy (by hand until automatic deploys) |
 | 404 and other errors | revalidate | 60 seconds |
 | `/version.txt` | no-store | no-store |
 
@@ -159,11 +159,11 @@ Edge TTLs come from the `Cloudflare-CDN-Cache-Control` header, which needs a Cac
 2. Create a GitHub App (Settings → Developer settings → GitHub Apps): no webhook, repository permission Contents: read and write, nothing else. Install it on `my_site` only. Note the Client ID and generate a private key.
 3. In the vault repo: variable `SITE_SYNC_CLIENT_ID`, variable `SITE_REPO_NAME=my_site`, secret `SITE_SYNC_PRIVATE_KEY`, and finally variable `SITE_SYNC_ENABLED=true`.
 4. In `my_site`: variables `CF_ZONE_ID`, `CF_ACCOUNT_ID`, `FLUX_RECEIVER_URL` (full URL including the `/hook/...` path), `GOATCOUNTER_URL=https://stats.sanskararora.in`, and secrets `FLUX_RECEIVER_TOKEN`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `CF_CACHE_PURGE_TOKEN`, `CF_WORKERS_TOKEN`. Set `DEPLOY_ENABLED=true` to have CI push the image to GHCR; the deploy steps start once `FLUX_RECEIVER_URL` is set as well.
-5. After the first image push, make the GHCR package `my_site` public (package settings).
+5. After the first image push, make the GHCR package `my_site/main_site` public (package settings).
 
 ### Cloudflare
 
-1. Tunnel public hostnames: see `lab/apps/homelab/site/README.md` (apex, www, hooks) and `lab/apps/homelab/goatcounter/README.md` (stats, paths `^/count(\.js)?$`, HTTP Host header `stats.lab.sanskararora.in`).
+1. Tunnel public hostnames live in `lab/infrastructure/iac/cloudflare/Pulumi.lab.yaml` (`tunnelHostnames`): apex and www as in `lab/apps/homelab/main_site/README.md` (hooks only for automatic deploys), and `lab/apps/homelab/goatcounter/README.md` (stats, paths `^/count(\.js)?$`, HTTP Host header `stats.lab.sanskararora.in`).
 2. Redirect Rule: `www.sanskararora.in/*` → `https://sanskararora.in/${1}`, 301, keep query string.
 3. Cache Rule: hostname equals `sanskararora.in` → eligible for cache, edge TTL "use cache-control header if present", browser TTL "respect origin".
 4. Zero Trust Access: an application for `hooks.sanskararora.in` with a Service Auth policy using a new service token (its id and secret go into the `my_site` secrets).
@@ -173,7 +173,7 @@ Edge TTLs come from the `Cloudflare-CDN-Cache-Control` header, which needs a Cac
 
 ### Cluster (`lab` repo)
 
-Follow `apps/homelab/site/README.md` and `apps/homelab/goatcounter/README.md`: image controllers, `scripts/13-site-secrets.sh`, the write deploy key, the GoatCounter role, then list both folders in `apps/homelab/kustomization.yaml`.
+`apps/homelab/main_site` is listed in `apps/homelab/kustomization.yaml` with a pinned image tag (see its README). Automatic deploys (image controllers, `scripts/13-site-secrets.sh`, the write deploy key) and GoatCounter (`apps/homelab/goatcounter/README.md`) come later.
 
 ## Local development
 
@@ -181,4 +181,4 @@ See [site/README.md](site/README.md). `npm run preview:vault` renders your local
 
 ## The notes clone (later)
 
-notes.sanskararora.in will be the same code built with `CONTENT_SECTION=learningDocs`, its own `SECTION_BASE`/`SECTION_TITLE`/`SITE_URL`, and its own image and deployment. The section routes are registered under `SECTION_BASE` at build time, so no code changes are needed for another base path (checked with a fixture build under `/notes`). Until then, links from posts to learning docs render as "access restricted" with a build warning.
+notes.sanskararora.in will be the same code built with `CONTENT_SECTION=learningDocs`, its own `SECTION_BASE`/`SECTION_TITLE`/`SITE_URL`, and its own image (`ghcr.io/snskarora/my_site/notes_site`) and deployment (`notes-site`). The section routes are registered under `SECTION_BASE` at build time, so no code changes are needed for another base path (checked with a fixture build under `/notes`). Until then, links from posts to learning docs render as "access restricted" with a build warning.

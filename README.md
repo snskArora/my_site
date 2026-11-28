@@ -8,6 +8,6 @@ Source of [sanskararora.in](https://sanskararora.in): a home page and a blog bui
 | [worker/](worker/) | Cloudflare Worker that shows a fallback page when the homelab is down | [worker/README.md](worker/README.md) |
 | [.github/workflows/](.github/workflows/) | CI: build, test, image, deploy, cache purge | [wiki.md](wiki.md#pipeline) |
 
-Related code that lives elsewhere: the vault sync (in the private Obsidian vault, `.github/sync/`) and the Kubernetes manifests (in the `lab` repo, `apps/homelab/site` and `apps/homelab/goatcounter`).
+Related code that lives elsewhere: the vault sync (in the private Obsidian vault, `.github/sync/`) and the Kubernetes manifests (in the `lab` repo, `apps/homelab/main_site` and `apps/homelab/goatcounter`).
 
 Full documentation: [wiki.md](wiki.md).
