@@ -2,7 +2,7 @@
 
 Hey all 👋
 
-[Part 1](https://sunny-snskarora.hashnode.dev/one-file-twenty-five-images-part-1-2-the-design) worked out how to move twenty-five container images across an air gap as one file: pack them into a single OCI layout so shared layers are stored once, and pick between two modes - **pristine**, where layers travel exactly as the registry stores them and every digest survives, and **repack**, where layers travel uncompressed and the whole bundle is compressed as one zstd stream.
+[[📦 One File, Twenty-Five Images, Part 1 - The Design]] worked out how to move twenty-five container images across an air gap as one file: pack them into a single OCI layout so shared layers are stored once, and pick between two modes - **pristine**, where layers travel exactly as the registry stores them and every digest survives, and **repack**, where layers travel uncompressed and the whole bundle is compressed as one zstd stream.
 
 Nice theory. This half is the part where the theory meets a laptop: how I measured it, the several ways my measurements were wrong before they were right, what four reviewers found when they went looking for holes, and the numbers that came out - including the one that overruled a decision I had just finished defending.
 

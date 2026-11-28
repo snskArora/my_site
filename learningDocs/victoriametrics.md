@@ -4,25 +4,25 @@ A learning guide to metrics monitoring with VictoriaMetrics, written for this ho
 
 ## Table of contents
 
-- [0. How to read this guide](#0-how-to-read-this-guide)
-- [1. The mental model](#1-the-mental-model)
-- [2. The time-series data model](#2-the-time-series-data-model)
-- [3. Collecting metrics: pull, push and the scrape loop](#3-collecting-metrics-pull-push-and-the-scrape-loop)
-- [4. Service discovery and relabeling](#4-service-discovery-and-relabeling)
-- [5. Where Kubernetes metrics come from](#5-where-kubernetes-metrics-come-from)
-- [6. VictoriaMetrics architecture](#6-victoriametrics-architecture)
-- [7. Storage internals and the flags that matter](#7-storage-internals-and-the-flags-that-matter)
-- [8. Querying with PromQL and MetricsQL](#8-querying-with-promql-and-metricsql)
-- [9. Grafana](#9-grafana)
-- [10. The victoria-metrics-single Helm chart](#10-the-victoria-metrics-single-helm-chart)
-- [11. Operations](#11-operations)
-- [12. Alerting overview](#12-alerting-overview)
-- [13. Hands-on labs](#13-hands-on-labs)
-- [14. How this lab uses it](#14-how-this-lab-uses-it)
-- [15. Self-check quizzes](#15-self-check-quizzes)
-- [16. Glossary](#16-glossary)
-- [17. Further reading](#17-further-reading)
-- [18. Verification notes](#18-verification-notes)
+- [0. How to read this guide](#0.%20How%20to%20read%20this%20guide)
+- [1. The mental model](#1.%20The%20mental%20model)
+- [2. The time-series data model](#2.%20The%20time-series%20data%20model)
+- [3. Collecting metrics: pull, push and the scrape loop](#3.%20Collecting%20metrics%20pull,%20push%20and%20the%20scrape%20loop)
+- [4. Service discovery and relabeling](#4.%20Service%20discovery%20and%20relabeling)
+- [5. Where Kubernetes metrics come from](#5.%20Where%20Kubernetes%20metrics%20come%20from)
+- [6. VictoriaMetrics architecture](#6.%20VictoriaMetrics%20architecture)
+- [7. Storage internals and the flags that matter](#7.%20Storage%20internals%20and%20the%20flags%20that%20matter)
+- [8. Querying with PromQL and MetricsQL](#8.%20Querying%20with%20PromQL%20and%20MetricsQL)
+- [9. Grafana](#9.%20Grafana)
+- [10. The victoria-metrics-single Helm chart](#10.%20The%20victoria-metrics-single%20Helm%20chart)
+- [11. Operations](#11.%20Operations)
+- [12. Alerting overview](#12.%20Alerting%20overview)
+- [13. Hands-on labs](#13.%20Hands-on%20labs)
+- [14. How this lab uses it](#14.%20How%20this%20lab%20uses%20it)
+- [15. Self-check quizzes](#15.%20Self-check%20quizzes)
+- [16. Glossary](#16.%20Glossary)
+- [17. Further reading](#17.%20Further%20reading)
+- [18. Verification notes](#18.%20Verification%20notes)
 
 ## 0. How to read this guide
 
@@ -43,7 +43,7 @@ Most official documentation is published as "latest" rather than per version. Th
 
 - **Lab-verified (2026-11-20)**: measured on the running lab with read-only commands (`kubectl get`, `kubectl get --raw`, `openssl s_client`). Nothing was changed on the cluster to produce these numbers.
 - **To be confirmed after deployment**: a reasonable expectation that cannot be checked until VictoriaMetrics, node-exporter and kube-state-metrics are actually running.
-- **Not verified**: something I could not confirm from a source I opened. These are also collected in [section 18](#18-verification-notes).
+- **Not verified**: something I could not confirm from a source I opened. These are also collected in [section 18](#18.%20Verification%20notes).
 
 ### A one-paragraph preview
 
@@ -66,7 +66,7 @@ Observability is the broader goal: being able to answer new questions about a sy
 | Traces | ["The path of a request through your application"](https://opentelemetry.io/docs/concepts/signals/) across services | Latency breakdown across many services | Need code instrumentation; storage heavy | Not planned |
 | Kubernetes events | API objects such as "Back-off restarting failed container" or "Scheduled" | Short-term "what did Kubernetes just do" | Short lived | `kubectl get events`; MicroK8s ships `--event-ttl=5m` in its [default API server arguments](https://github.com/canonical/microk8s/blob/master/microk8s-resources/default-args/kube-apiserver) (to be confirmed on the nodes) |
 
-The signals complement each other. A typical investigation goes: an alert on a metric tells you **that** something is wrong (error ratio above 5%), a graph narrows down **where** (one pod on `dell`), and logs or events tell you **why** (OOMKilled, bad config). The logs side of that workflow is covered in [`victorialogs.md`](victorialogs.md#15-logs-metrics-and-traces).
+The signals complement each other. A typical investigation goes: an alert on a metric tells you **that** something is wrong (error ratio above 5%), a graph narrows down **where** (one pod on `dell`), and logs or events tell you **why** (OOMKilled, bad config). The logs side of that workflow is covered in [`victorialogs.md`](victorialogs.md#1.5%20Logs,%20metrics%20and%20traces).
 
 ### 1.3 Why metrics come first
 
@@ -75,7 +75,7 @@ The signals complement each other. A typical investigation goes: an alert on a m
 - **They aggregate.** "Sum of CPU across all pods in a namespace" is one query.
 - **They are what alerts are built on.** A threshold over time is a natural fit for numbers.
 
-The price: metrics lose detail by design, and every distinct combination of labels costs memory. That second point ([cardinality](#26-cardinality-and-churn)) is the single most important operational idea in this guide.
+The price: metrics lose detail by design, and every distinct combination of labels costs memory. That second point ([cardinality](#2.6%20Cardinality%20and%20churn)) is the single most important operational idea in this guide.
 
 ### 1.4 What to measure: USE, RED and the four golden signals
 
@@ -85,7 +85,7 @@ Three well-known checklists answer "which metrics matter".
 - **RED** (Tom Wilkie, 2015), for request-driven services: [Rate, Errors, Duration](https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/). In Wilkie's words, USE ["doesn't really apply to services; it applies to hardware"](https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/).
 - **The four golden signals** (Google SRE): [latency, traffic, errors and saturation](https://sre.google/sre-book/monitoring-distributed-systems/). Think of it as RED plus saturation.
 
-Mapped to this lab (metric names are explained in [section 5](#5-where-kubernetes-metrics-come-from)):
+Mapped to this lab (metric names are explained in [section 5](#5.%20Where%20Kubernetes%20metrics%20come%20from)):
 
 | Thing | Method | Example metrics |
 |---|---|---|
@@ -158,7 +158,7 @@ Line by line, following the [format specification](https://prometheus.io/docs/in
 container_cpu_usage_seconds_total{container="",cpu="total",id="/kubepods",image="",name="",namespace="",pod=""} 54718.377396 1795197445177
 ```
 
-That trailing number is why the chart's cAdvisor job sets `honor_timestamps: false` (see [3.6](#36-honor_labels-and-honor_timestamps)). Note also `container=""` and `pod=""`: this row is the whole `/kubepods` cgroup, not a container. You will filter these out with `container!=""` in queries.
+That trailing number is why the chart's cAdvisor job sets `honor_timestamps: false` (see [3.6](#3.6%20honor_labels%20and%20honor_timestamps)). Note also `container=""` and `pod=""`: this row is the whole `/kubepods` cgroup, not a container. You will filter these out with `container!=""` in queries.
 
 A small VictoriaMetrics-specific detail: VictoriaMetrics components do not print `TYPE` and `HELP` lines on their own `/metrics` page unless started with [`-metrics.exposeMetadata`](https://docs.victoriametrics.com/victoriametrics/single-server-victoriametrics/#monitoring).
 
@@ -253,7 +253,7 @@ Concrete bad examples to recognise in code review:
 | of which `etcd_request_duration_seconds_bucket` | 12,480 |
 | of which `apiserver_request_sli_duration_seconds_bucket` | 10,076 |
 | of which `apiserver_request_body_size_bytes_bucket` | 7,200 |
-| kubelet `/metrics` on `msi` | 71,029 (see [5.7](#57-microk8s-specifics) for why) |
+| kubelet `/metrics` on `msi` | 71,029 (see [5.7](#5.7%20MicroK8s%20specifics) for why) |
 | kubelet `/metrics` on `dell` | 2,623 |
 | kubelet `/metrics/cadvisor` on `msi` / `dell` | 4,481 / 1,544 |
 | Envoy proxy `/stats/prometheus` | 1,724 |
@@ -305,7 +305,7 @@ sequenceDiagram
 ```
 
 1. **Discover.** The `kubernetes_sd_configs` section watches the API server. VictoriaMetrics re-checks for changes every 30 s by default ([`-promscrape.kubernetesSDCheckInterval`](https://docs.victoriametrics.com/victoriametrics/sd_configs/#kubernetes_sd_configs)); it ignores Prometheus' `refresh_interval` option and uses these per-SD flags instead ([vmagent docs](https://docs.victoriametrics.com/victoriametrics/vmagent/#unsupported-prometheus-config-sections)).
-2. **Relabel targets.** `relabel_configs` decide which discovered targets survive and what labels they carry ([section 4](#4-service-discovery-and-relabeling)).
+2. **Relabel targets.** `relabel_configs` decide which discovered targets survive and what labels they carry ([section 4](#4.%20Service%20discovery%20and%20relabeling)).
 3. **Scrape.** Each target is fetched every `scrape_interval`. To spread load, each target gets a random offset in `[0 ... scrape_interval]`; `scrape_align_interval` and `scrape_offset` override that ([vmagent scrape_config enhancements](https://docs.victoriametrics.com/victoriametrics/vmagent/#scrape_config-enhancements)).
 4. **Relabel samples.** `metric_relabel_configs` run on every scraped sample; this is where you drop expensive series.
 5. **Store**, together with a handful of synthetic series describing the scrape itself.
@@ -318,7 +318,7 @@ The single-node binary embeds the same scraping code as vmagent, so the vmagent 
 - `scrape_timeout`: default 10 s, and it ["cannot exceed the `scrape_interval`"](https://docs.victoriametrics.com/victoriametrics/sd_configs/#scrape_configs).
 - Use **one interval everywhere**. Brian Brazil's advice is to pick a single interval, ideally shared across the organisation, [somewhere between 10 and 60 seconds](https://www.robustperception.io/keep-it-simple-scrape_interval-id). Mixed intervals make every `rate()` window a puzzle.
 
-Why the interval matters for queries: a `rate()` needs at least two samples in its window. Grafana's `$__rate_interval` guarantees ["a range window large enough to capture at least four scrape samples"](https://grafana.com/docs/grafana/latest/datasources/prometheus/template-variables/), computed as `max($__interval + scrape_interval, 4 * scrape_interval)`, which only works if Grafana knows the scrape interval is 30 s ([section 9](#9-grafana)).
+Why the interval matters for queries: a `rate()` needs at least two samples in its window. Grafana's `$__rate_interval` guarantees ["a range window large enough to capture at least four scrape samples"](https://grafana.com/docs/grafana/latest/datasources/prometheus/template-variables/), computed as `max($__interval + scrape_interval, 4 * scrape_interval)`, which only works if Grafana knows the scrape interval is 30 s ([section 9](#9.%20Grafana)).
 
 ### 3.4 `up` and the other synthetic series
 
@@ -655,7 +655,7 @@ Two practical notes:
 
 The API server exposes its own `/metrics`. On MicroK8s it listens on port 16443 (`--secure-port=16443` in the [default arguments](https://github.com/canonical/microk8s/blob/master/microk8s-resources/default-args/kube-apiserver)). Lab-verified: the `default/kubernetes` EndpointSlice points at `10.10.1.10:16443`, so the chart's `kubernetes-apiservers` job (endpoints of `default/kubernetes`, port name `https`) finds it without any MicroK8s-specific change.
 
-Its biggest families are the ones listed in [2.6](#26-cardinality-and-churn). The `etcd_*` metrics are the API server's view of its storage calls; on MicroK8s the "etcd" it talks to is kine in front of dqlite (`--etcd-servers="unix://${SNAP_DATA}/var/kubernetes/backend/kine.sock:12379"` in the default arguments), but the metric names stay `etcd_*`.
+Its biggest families are the ones listed in [2.6](#2.6%20Cardinality%20and%20churn). The `etcd_*` metrics are the API server's view of its storage calls; on MicroK8s the "etcd" it talks to is kine in front of dqlite (`--etcd-servers="unix://${SNAP_DATA}/var/kubernetes/backend/kine.sock:12379"` in the default arguments), but the metric names stay `etcd_*`.
 
 Scraping it needs a bearer token whose identity may `get` the non-resource URL `/metrics`, as in the [Kubernetes RBAC example](https://kubernetes.io/docs/concepts/cluster-administration/system-metrics/).
 
@@ -676,7 +676,7 @@ Scraping it needs a bearer token whose identity may `get` the non-resource URL `
 
 Notes for this lab:
 
-- KSM metrics carry `namespace`, `pod`, `container` labels describing the **object**, so do not add `namespace` or `pod` labels to the KSM target in relabeling (see [3.6](#36-honor_labels-and-honor_timestamps)).
+- KSM metrics carry `namespace`, `pod`, `container` labels describing the **object**, so do not add `namespace` or `pod` labels to the KSM target in relabeling (see [3.6](#3.6%20honor_labels%20and%20honor_timestamps)).
 - The 9.0.1 chart enables a long list of collectors by default (pods, nodes, deployments, statefulsets, endpointslices, secrets, configmaps, leases and more); `collectorsExclude` trims it. `metricLabelsAllowlist` can copy Kubernetes labels into `kube_*_labels` series; the chart warns that `'*'` "has severe performance implications".
 - KSM can also turn **custom resources** into metrics via its custom resource state config. That is how Flux recommends exposing the readiness of Kustomizations and HelmReleases as `gotk_resource_info` (["these metrics are not exported by the Flux controllers themselves"](https://fluxcd.io/flux/monitoring/metrics/)); the ready-made config lives in [flux2-monitoring-example](https://github.com/fluxcd/flux2-monitoring-example).
 
@@ -715,7 +715,7 @@ There are two ways to reach the kubelet: directly at `<node-ip>:10250`, or throu
 - **Kubelet authentication and authorization.** The kubelet's live configuration (read through `/api/v1/nodes/msi/proxy/configz`) shows anonymous auth disabled, webhook token authentication enabled, X.509 client CA set to the MicroK8s CA, **authorization mode `AlwaysAllow`**, and the read-only port disabled. This matches the MicroK8s [kubelet default args](https://github.com/canonical/microk8s/blob/master/microk8s-resources/default-args/kubelet) (`--anonymous-auth=false`, `--authentication-token-webhook=true`, `--read-only-port=0`, no authorization flag). So any valid ServiceAccount token can read the kubelet's metrics today. The older [MicroK8s ports page](https://canonical.com/microk8s/docs/services-and-ports) still lists a read-only port 10255, which this lab does not have.
 - **Serving certificates.** Both kubelet certificates are issued by `CN=10.152.183.1`, the same CA that pods receive as `ca.crt` (the `kube-root-ca.crt` ConfigMap). `msi` has SANs `DNS:msi, IP:10.10.1.10, IP:127.0.0.1`; `dell` has `DNS:dell, IP:10.10.1.11`. `openssl s_client -CAfile <kube-root-ca.crt> -verify_ip <node-ip>` returned `Verify return code: 0 (ok)` for both. So the kubelet jobs should work with `insecure_skip_verify: false`; to be confirmed after deployment from inside the VictoriaMetrics pod.
 - **API server authorization.** MicroK8s runs the API server with `--authorization-mode=AlwaysAllow` until `microk8s enable rbac` is run ([services and ports](https://canonical.com/microk8s/docs/services-and-ports)). The lab's current draft plan turns RBAC on before the monitoring stack is installed; the chart's ClusterRole (below) is what the scraper needs then.
-- **kubelite duplicates control-plane metrics.** MicroK8s runs the API server, controller manager, scheduler, kube-proxy and kubelet in one process called kubelite (`--start-control-plane=true` in the [kubelite args](https://github.com/canonical/microk8s/blob/master/microk8s-resources/default-args/kubelite)). On `msi`, the kubelet's `/metrics` returned **71,029** series, of which 49,645 start with `apiserver_` and 14,185 with `etcd_`, while the API server's `/metrics` returned 71,061 with the same mix. On `dell` (no control plane) the kubelet returned 2,623. In other words, on the control-plane node every component's `/metrics` appears to serve the whole shared registry. I did not find this documented by MicroK8s; a similar effect is reported for K3s, which also runs everything in one process. Consequence: scraping both the `kubernetes-nodes` job and the `kubernetes-apiservers` job (as the chart's defaults do) stores roughly 70,000 series twice. Options are discussed in [section 14](#14-how-this-lab-uses-it).
+- **kubelite duplicates control-plane metrics.** MicroK8s runs the API server, controller manager, scheduler, kube-proxy and kubelet in one process called kubelite (`--start-control-plane=true` in the [kubelite args](https://github.com/canonical/microk8s/blob/master/microk8s-resources/default-args/kubelite)). On `msi`, the kubelet's `/metrics` returned **71,029** series, of which 49,645 start with `apiserver_` and 14,185 with `etcd_`, while the API server's `/metrics` returned 71,061 with the same mix. On `dell` (no control plane) the kubelet returned 2,623. In other words, on the control-plane node every component's `/metrics` appears to serve the whole shared registry. I did not find this documented by MicroK8s; a similar effect is reported for K3s, which also runs everything in one process. Consequence: scraping both the `kubernetes-nodes` job and the `kubernetes-apiservers` job (as the chart's defaults do) stores roughly 70,000 series twice. Options are discussed in [section 14](#14.%20How%20this%20lab%20uses%20it).
 
 The chart's ClusterRole, rendered only when `server.scrape.enabled` is true (from the chart's `templates/rbac.yaml`):
 
@@ -794,7 +794,7 @@ From the [components list](https://docs.victoriametrics.com/victoriametrics/sing
 | [vmbackup](https://docs.victoriametrics.com/victoriametrics/vmbackup/) / [vmrestore](https://docs.victoriametrics.com/victoriametrics/vmrestore/) | Back up instant snapshots to S3, GCS, Azure Blob, S3-compatible storage or a local filesystem; restore them | Possible later |
 | [vmbackupmanager](https://docs.victoriametrics.com/victoriametrics/vmbackupmanager/) | Scheduled hourly/daily/weekly/monthly backups; Enterprise | No |
 | [vmctl](https://docs.victoriametrics.com/victoriametrics/vmctl/) | Migrates data from Prometheus or Thanos snapshots, InfluxDB, OpenTSDB, remote-read sources (Thanos, Cortex, Mimir, Promscale) and between VictoriaMetrics instances (`vm-native`) | No |
-| [Operator](https://docs.victoriametrics.com/operator/) | Kubernetes operator with CRDs such as VMSingle, VMCluster, VMAgent, VMAlert, VMAlertmanager, VMAuth, VMServiceScrape, VMPodScrape, VMNodeScrape, VMProbe, VMRule, VMScrapeConfig; can auto-convert prometheus-operator resources | No (rejected, see [14.5](#145-the-rejected-alternative-victoria-metrics-k8s-stack)) |
+| [Operator](https://docs.victoriametrics.com/operator/) | Kubernetes operator with CRDs such as VMSingle, VMCluster, VMAgent, VMAlert, VMAlertmanager, VMAuth, VMServiceScrape, VMPodScrape, VMNodeScrape, VMProbe, VMRule, VMScrapeConfig; can auto-convert prometheus-operator resources | No (rejected, see [14.5](#14.5%20The%20rejected%20alternative%20victoria-metrics-k8s-stack)) |
 | [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | The sibling log database | Yes, separate guide |
 
 ### 6.4 VictoriaMetrics or Prometheus: an honest comparison
@@ -803,7 +803,7 @@ From the [components list](https://docs.victoriametrics.com/victoriametrics/sing
 |---|---|---|
 | Storage efficiency | Claims up to 7x less disk and up to 7x less RAM than Prometheus at high cardinality ([vendor benchmark](https://docs.victoriametrics.com/victoriametrics/single-server-victoriametrics/#prominent-features)); the docs themselves note vendors "are often biased" in benchmarks ([benchmarks](https://docs.victoriametrics.com/victoriametrics/single-server-victoriametrics/#benchmarks)) | ["1-2 bytes per sample"](https://prometheus.io/docs/prometheus/latest/storage/) |
 | Retention | One flag, months or years are normal | Default 15 days; local storage "is not clustered or replicated" ([storage](https://prometheus.io/docs/prometheus/latest/storage/)) |
-| Query language | MetricsQL: PromQL plus extensions, with **intentional differences** (no extrapolation in `rate`/`increase`, see [8.7](#87-metricsql-differences-and-extensions)) | PromQL, the reference implementation |
+| Query language | MetricsQL: PromQL plus extensions, with **intentional differences** (no extrapolation in `rate`/`increase`, see [8.7](#8.7%20MetricsQL%20differences%20and%20extensions)) | PromQL, the reference implementation |
 | Rules and alerting | Separate process (vmalert) | Built in |
 | Scraping | Built in, Prometheus-compatible config, extra relabel actions | Built in |
 | Tooling | vmui with cardinality explorer, query tracing, relabel debugger | Web UI, `promtool` |
@@ -1019,7 +1019,7 @@ sum by (node) (rate(container_cpu_usage_seconds_total{container!=""}[5m]))   # C
 increase(kube_pod_container_status_restarts_total[1h])             # restarts in the last hour
 ```
 
-How MetricsQL differs here (details in [8.7](#87-metricsql-differences-and-extensions)): it does not extrapolate and it includes the last sample before the window, so `increase()` over an integer counter returns whole numbers, where Prometheus often returns fractions like `2.0689`.
+How MetricsQL differs here (details in [8.7](#8.7%20MetricsQL%20differences%20and%20extensions)): it does not extrapolate and it includes the last sample before the window, so `increase()` over an integer counter returns whole numbers, where Prometheus often returns fractions like `2.0689`.
 
 ### 8.4 Aggregation and vector matching
 
@@ -1109,7 +1109,7 @@ Other conveniences: `group_left(*)` to copy all labels, `@` and `offset` anywher
 
 ### 8.8 Recording rules, in concept
 
-A recording rule is a query evaluated on a schedule whose result is stored as a new series. It turns an expensive dashboard query into a cheap lookup and is the standard way to pre-aggregate high-cardinality data. Prometheus names them `level:metric:operations`, for example `path:requests:rate5m` ([rules practices](https://prometheus.io/docs/practices/rules/)). With VictoriaMetrics, recording rules run in vmalert, which writes results back with remote write ([vmalert](https://docs.victoriametrics.com/victoriametrics/vmalert/)). The lab has no vmalert yet; [section 12](#12-alerting-overview) shows the shape.
+A recording rule is a query evaluated on a schedule whose result is stored as a new series. It turns an expensive dashboard query into a cheap lookup and is the standard way to pre-aggregate high-cardinality data. Prometheus names them `level:metric:operations`, for example `path:requests:rate5m` ([rules practices](https://prometheus.io/docs/practices/rules/)). With VictoriaMetrics, recording rules run in vmalert, which writes results back with remote write ([vmalert](https://docs.victoriametrics.com/victoriametrics/vmalert/)). The lab has no vmalert yet; [section 12](#12.%20Alerting%20overview) shows the shape.
 
 ### 8.9 Query cookbook for this cluster
 
@@ -1164,7 +1164,7 @@ Assumptions: node-exporter targets carry a `node` label (as in VictoriaMetrics' 
 | cloudflared HA connections (lab-verified, currently 4 per replica) | `cloudflared_tunnel_ha_connections` |
 | cloudflared origin errors (lab-verified metric) | `rate(cloudflared_tunnel_request_errors[5m])` |
 | Fluent Bit output errors | `sum by (pod) (rate(fluentbit_output_errors_total[5m]))` ([Fluent Bit metrics](https://docs.fluentbit.io/manual/administration/monitoring)) |
-| VictoriaLogs ingestion | `sum(rate(vl_rows_ingested_total[5m]))` (see [`victorialogs.md`](victorialogs.md#112-monitoring-victorialogs-itself)) |
+| VictoriaLogs ingestion | `sum(rate(vl_rows_ingested_total[5m]))` (see [`victorialogs.md`](victorialogs.md#11.2%20Monitoring%20VictoriaLogs%20itself)) |
 
 **Scraping and VictoriaMetrics itself**
 
@@ -1174,7 +1174,7 @@ Assumptions: node-exporter targets carry a `node` label (as in VictoriaMetrics' 
 | Series per job after relabeling | `sort_desc(sum by (job) (scrape_samples_post_metric_relabeling))` |
 | Who is churning | `sort_desc(sum by (job) (sum_over_time(scrape_series_added[1h])))` |
 | Scrapes close to timeout | `scrape_duration_seconds / scrape_timeout_seconds > 0.8` |
-| Ingestion, active series, disk | see the table in [7.8](#78-victoriametrics-own-metrics) |
+| Ingestion, active series, disk | see the table in [7.8](#7.8%20VictoriaMetrics'%20own%20metrics) |
 
 Notes on the Envoy rows: the lab's proxy currently reports four HTTP connection managers (`admin`, `eg-ready-http`, `eg-stats-http`, `http-8080`). The readiness listener alone had about 49,000 requests, so always filter to the gateway listener (`http-8080` today; the name follows the Gateway listener). Envoy's `downstream_rq_time` is in [milliseconds](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/stats).
 
@@ -1255,7 +1255,7 @@ IDs, owners, dates and revisions checked against the grafana.com API on 2026-11-
 | 15761, 15762 | Kubernetes / System / API Server, CoreDNS | dotdc | 2026-03, 2025-11 (revs 21, 22) | Same set |
 | 13332 | kube-state-metrics-v2 | garysdevil | 2022-09 (rev 12) | Older |
 | [20417](https://grafana.com/grafana/dashboards/20417) | CloudNativePG | CloudNativePG | 2025-04 (rev 4) | Official CNPG dashboard |
-| 22084 | VictoriaLogs - single-node | VictoriaMetrics | 2026-10 (rev 12) | See [`victorialogs.md`](victorialogs.md#112-monitoring-victorialogs-itself) |
+| 22084 | VictoriaLogs - single-node | VictoriaMetrics | 2026-10 (rev 12) | See [`victorialogs.md`](victorialogs.md#11.2%20Monitoring%20VictoriaLogs%20itself) |
 | 14981 | CoreDNS | egg82 | 2021-09 (rev 2) | Old but popular |
 | 16714 | Flux2 | jtyr | 2022-08 (rev 1) | Community; Flux's own dashboards live in [flux2-monitoring-example](https://github.com/fluxcd/flux2-monitoring-example) |
 | 24460 | Envoy Gateway / Overview | adinhodovic | 2025-11 (rev 1) | Community |
@@ -1284,7 +1284,7 @@ Everything below comes from inspecting the 0.51.0 chart tarball ([chart docs](ht
 - A **StatefulSet** (`server.mode: statefulSet`; `deployment` is the alternative), one replica, with a PVC from a volume claim template: 16Gi, `ReadWriteOnce`, `storageClassName: ""` (the cluster default, `local-path` in this lab), mounted at `/storage`.
 - A **Service**. With the default naming it is headless (`clusterIP: None`), port 8428.
 - A **ServiceAccount** with its token mounted.
-- When `server.scrape.enabled: true`: a ConfigMap `<fullname>-scrapeconfig` with key `scrape.yml`, mounted at `/scrapeconfig`, the flag `-promscrape.config=/scrapeconfig/scrape.yml`, and the ClusterRole shown in [5.7](#57-microk8s-specifics).
+- When `server.scrape.enabled: true`: a ConfigMap `<fullname>-scrapeconfig` with key `scrape.yml`, mounted at `/scrapeconfig`, the flag `-promscrape.config=/scrapeconfig/scrape.yml`, and the ClusterRole shown in [5.7](#5.7%20MicroK8s%20specifics).
 - Readiness (`httpGet`) and liveness (`tcpSocket`) probes, `terminationGracePeriodSeconds: 60`, and security contexts enabled.
 - Optional, off by default: Ingress, HTTPRoute (`server.route`), ServiceMonitor, NetworkPolicy, PodDisruptionBudget, vmbackupmanager (Enterprise).
 
@@ -1318,9 +1318,9 @@ The default jobs and what to watch out for:
 |---|---|---|
 | `victoriametrics` | static `localhost:8428` | Self-monitoring |
 | `kubernetes-apiservers` | endpoints of `default/kubernetes`, port name `https` | Works on MicroK8s (port 16443); about 71,000 series in this lab |
-| `kubernetes-nodes` | role `node`, kubelet `/metrics` | `insecure_skip_verify: true`; labelmap of all node labels; on `msi` this duplicates the API server's series (see [5.7](#57-microk8s-specifics)) |
+| `kubernetes-nodes` | role `node`, kubelet `/metrics` | `insecure_skip_verify: true`; labelmap of all node labels; on `msi` this duplicates the API server's series (see [5.7](#5.7%20MicroK8s%20specifics)) |
 | `kubernetes-nodes-cadvisor` | role `node`, `/metrics/cadvisor` | `honor_timestamps: false`; adds a `metrics_path` label |
-| `kubernetes-service-endpoints` | role `endpoints`, services annotated `prometheus.io/scrape` | Requires the port annotation to equal a declared container port ([4.5](#45-annotation-based-scraping)); picks up CoreDNS |
+| `kubernetes-service-endpoints` | role `endpoints`, services annotated `prometheus.io/scrape` | Requires the port annotation to equal a declared container port ([4.5](#4.5%20Annotation-based%20scraping)); picks up CoreDNS |
 | `kubernetes-service-endpoints-slow` | same, `prometheus.io/scrape_slow` | 5m interval, 30s timeout |
 | `kubernetes-services` | role `service`, annotated `prometheus.io/probe` | Sends probes to an address literally named `blackbox`; useless without a blackbox exporter |
 | `kubernetes-pods` | role `pod`, annotated `prometheus.io/scrape` | Picks up Flux and Envoy; misses cloudflared today |
@@ -1329,7 +1329,7 @@ The default jobs and what to watch out for:
 
 ### 10.4 An illustrative values file
 
-This shows the shape of the lab's decided parameters. It is an example, not a decision: sizes, resources and the scrape config are open items ([14.4](#144-open-questions-to-be-confirmed-after-deployment)).
+This shows the shape of the lab's decided parameters. It is an example, not a decision: sizes, resources and the scrape config are open items ([14.4](#14.4%20Open%20questions,%20to%20be%20confirmed%20after%20deployment)).
 
 ```yaml
 server:
@@ -1368,7 +1368,7 @@ server:
 
 The VictoriaMetrics method is empirical: run the real workload for a day, measure the size of `-storageDataPath`, and extrapolate; "if `-storageDataPath` directory size becomes 10GB after a day-long test run ... it will need at least `10GB*100=1TB` of disk space for `-retentionPeriod=100d`" ([capacity planning](https://docs.victoriametrics.com/victoriametrics/single-server-victoriametrics/#capacity-planning)). Before deployment, Prometheus' formula gives a first guess: `needed_disk_space = retention_time_seconds * ingested_samples_per_second * bytes_per_sample` ([storage](https://prometheus.io/docs/prometheus/latest/storage/)).
 
-An estimate for this lab from the measured series counts in [2.6](#26-cardinality-and-churn). node-exporter, kube-state-metrics, CloudNativePG, Fluent Bit and VictoriaLogs are not running yet, so they are excluded; the totals are lower bounds.
+An estimate for this lab from the measured series counts in [2.6](#2.6%20Cardinality%20and%20churn). node-exporter, kube-state-metrics, CloudNativePG, Fluent Bit and VictoriaLogs are not running yet, so they are excluded; the totals are lower bounds.
 
 | Scenario | Active series (known part) | Samples/s at 30 s | Samples in 30 days | Disk at 1 byte/sample |
 |---|---|---|---|---|
@@ -1394,7 +1394,7 @@ Start with the [general checklist](https://docs.victoriametrics.com/victoriametr
 
 To test from inside the cluster: `kubectl -n monitoring run tmp --rm -it --image=curlimages/curl -- curl -s http://<pod-ip>:<port>/metrics | head`.
 
-**A target is missing from `/targets` entirely.** Find it on `/service-discovery`; if it is listed as dropped, click `debug` and see which rule dropped it (usually the annotation and port checks of [4.5](#45-annotation-based-scraping)). If it is not discovered at all, check SD errors in the logs and the RBAC for `pods`, `endpointslices` and `nodes`.
+**A target is missing from `/targets` entirely.** Find it on `/service-discovery`; if it is listed as dropped, click `debug` and see which rule dropped it (usually the annotation and port checks of [4.5](#4.5%20Annotation-based%20scraping)). If it is not discovered at all, check SD errors in the logs and the RBAC for `pods`, `endpointslices` and `nodes`.
 
 **The target is up but a series is missing.**
 
@@ -1504,11 +1504,11 @@ and in a second terminal `export VM=http://localhost:8428`. Labs 1 to 9 only rea
 
 **Lab 2: Read an exposition.** `curl -s $VM/metrics | grep -E '^vm_rows_inserted_total|^vm_free_disk_space_bytes|^vm_rows_read_per_query_bucket' | head`. Expected: a counter, a gauge and `vmrange` histogram buckets, and no `# TYPE` lines, because VictoriaMetrics hides metadata by default.
 
-**Lab 3: The targets page.** Open `http://localhost:8428/targets`. Expected: one row per target with `state`, `last error`, `duration` and `samples`; every lab component from [14.2](#142-what-gets-scraped) that is configured shows `up`.
+**Lab 3: The targets page.** Open `http://localhost:8428/targets`. Expected: one row per target with `state`, `last error`, `duration` and `samples`; every lab component from [14.2](#14.2%20What%20gets%20scraped) that is configured shows `up`.
 
 **Lab 4: Why was this dropped?** Open `http://localhost:8428/service-discovery`, find a dropped target (for example a Flux pod's `healthz` port 9440), click `debug`. Expected: a step-by-step view ending at the rule that dropped it.
 
-**Lab 5: First queries.** In vmui: `up`, then `count by (job) (up)`, then `sort_desc(sum by (job) (scrape_samples_post_metric_relabeling))`. Expected: the per-job sample counts roughly match the series counts in [2.6](#26-cardinality-and-churn) for jobs that exist there.
+**Lab 5: First queries.** In vmui: `up`, then `count by (job) (up)`, then `sort_desc(sum by (job) (scrape_samples_post_metric_relabeling))`. Expected: the per-job sample counts roughly match the series counts in [2.6](#2.6%20Cardinality%20and%20churn) for jobs that exist there.
 
 **Lab 6: Counters.** Graph `node_cpu_seconds_total{mode="idle"}` (an ever-rising line), then `rate(node_cpu_seconds_total{mode="idle"}[5m])` (idle cores per CPU, between 0 and 1), then `sum by (node) (...)`. Compare `increase(kube_pod_container_status_restarts_total[24h])` with `increase_prometheus(kube_pod_container_status_restarts_total[24h])`. Expected: whole numbers versus occasional fractions.
 
@@ -1562,7 +1562,7 @@ From the lab's decision log (2026-11-20), not deployed yet:
 - Retention **30 days**, scrape interval **30 s**. No alerting for now. No metrics-server.
 - Data on `msi` (local-path storage).
 - Grafana (grafana-community/grafana 14.5.0) reads VictoriaMetrics as a **Prometheus-type data source**; data sources and dashboards come from git.
-- Logs go to VictoriaLogs via Fluent Bit, described in [`victorialogs.md`](victorialogs.md#16-how-this-lab-uses-it); the collector itself (including scraping its metrics) is covered in [`fluentbit.md`](fluentbit.md).
+- Logs go to VictoriaLogs via Fluent Bit, described in [`victorialogs.md`](victorialogs.md#16.%20How%20this%20lab%20uses%20it); the collector itself (including scraping its metrics) is covered in [`fluentbit.md`](fluentbit.md).
 
 ```mermaid
 flowchart TB
@@ -1746,7 +1746,7 @@ Points to notice: the kubelet job drops the control-plane families that kubelite
 9. **RBAC.** After `microk8s enable rbac`, confirm the API server enforces the ClusterRole, and check whether the kubelet stays on `AlwaysAllow` (today any valid token may use the whole kubelet API).
 10. **Reload behaviour.** Set `promscrape.configCheckInterval` or rely on restarts.
 11. **Deduplication** on or off.
-12. **Resources and disk.** Requests and limits for VictoriaMetrics; measure `sum(vm_data_size_bytes)` after 24 h and compare with [11.1](#111-capacity-planning). The decision log notes 2 TB of SSD being added (1 TB per node); where the local-path data directory lives after that is open.
+12. **Resources and disk.** Requests and limits for VictoriaMetrics; measure `sum(vm_data_size_bytes)` after 24 h and compare with [11.1](#11.1%20Capacity%20planning). The decision log notes 2 TB of SSD being added (1 TB per node); where the local-path data directory lives after that is open.
 13. **PVC metrics.** Whether `kubelet_volume_stats_*` exist for local-path volumes (no PVCs exist today to check).
 14. **Grafana.** Which provisioning mechanism, and whether to add the VictoriaMetrics plugin next to the Prometheus data source.
 15. **Dashboards.** Which community dashboards work with the chosen labels and job names.
