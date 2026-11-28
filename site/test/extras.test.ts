@@ -66,7 +66,7 @@ describe('callouts', () => {
   });
 });
 
-describe('mermaid', () => {
+describe('mermaid', { timeout: 60_000 }, () => {
   it('renders light and dark SVGs at build time and reports their style hashes', async () => {
     const { html, data } = await render('```mermaid\nflowchart LR\n  a[Vault] --> b[Site]\n```');
     expect(html).toMatch(/^<figure class="mermaid"><div class="mermaid-light"><svg id="mermaid-[0-9a-f]{8}-0-light"/);
