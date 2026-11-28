@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "e3eb3030b78542211b5b5c7ffc85f21131a1e09d"
+    "commit": "9745146f057830b745c037be9487a477fae46a65"
   },
   "folders": [
     "posts",
@@ -27,6 +27,16 @@
       "id": "5e60ab",
       "published": "2026-10-29T11:09:09+05:30",
       "updated": "2026-10-29T11:09:09+05:30"
+    },
+    "posts/🪄 I Commit, It Ships - Two Sites, One Vault.md": {
+      "id": "01d1f4",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "posts/HomeLab Chronicles/☁️ Episode 14 - Cloudflare, But Make It Code.md": {
+      "id": "7b2d5a",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
     },
     "posts/HomeLab Chronicles/❓ Episode 10 - new router who dis.md": {
       "id": "a8f9b3",
@@ -108,10 +118,70 @@
       "published": "2026-11-21T16:53:46+05:30",
       "updated": "2026-11-28T21:55:16+05:30"
     },
+    "learningDocs/IAM and Ory/00 - How to Use This Book.md": {
+      "id": "853c1b",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
     "learningDocs/IAM and Ory/_landing.md": {
       "id": "3f749c",
       "published": "2026-11-28T21:55:16+05:30",
       "updated": "2026-11-28T21:55:16+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/01 - What Is Identity.md": {
+      "id": "be0514",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/02 - Authentication, Authorization and Auditing.md": {
+      "id": "97dbba",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/03 - Users, Identities, Accounts and Sessions.md": {
+      "id": "639fe8",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/04 - Authentication Factors.md": {
+      "id": "cef5f2",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/05 - Passwords Done Right.md": {
+      "id": "ca75b9",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/06 - MFA, TOTP and Recovery.md": {
+      "id": "c65dc8",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/07 - Passkeys and WebAuthn.md": {
+      "id": "fdfc13",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/08 - Cryptography Primer for IAM.md": {
+      "id": "ebed40",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/09 - Identity Providers and the Role Map.md": {
+      "id": "d4deed",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/10 - SSO Concepts.md": {
+      "id": "93d458",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
+    },
+    "learningDocs/IAM and Ory/01 IAM Foundations/11 - Trust Boundaries and Threat Modeling Basics.md": {
+      "id": "41fb40",
+      "published": "2026-11-29T02:20:47+05:30",
+      "updated": "2026-11-29T02:20:47+05:30"
     },
     "learningDocs/IAM and Ory/01 IAM Foundations/_landing.md": {
       "id": "6a626b",

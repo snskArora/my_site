@@ -5,17 +5,17 @@ The vocabulary and mental models every later module rests on. By the end of this
 
 ## Reading order
 
-1. [[::restricted::]]
-2. [[::restricted::]]
-3. [[::restricted::]]
-4. [[::restricted::]]
-5. [[::restricted::]]
-6. [[::restricted::]]
-7. [[::restricted::]]
-8. [[::restricted::]]
-9. [[::restricted::]]
-10. [[::restricted::]]
-11. [[::restricted::]]
+1. [[01 - What Is Identity]]
+2. [[02 - Authentication, Authorization and Auditing]]
+3. [[03 - Users, Identities, Accounts and Sessions]]
+4. [[04 - Authentication Factors]]
+5. [[05 - Passwords Done Right]]
+6. [[06 - MFA, TOTP and Recovery]]
+7. [[07 - Passkeys and WebAuthn]]
+8. [[08 - Cryptography Primer for IAM]]
+9. [[09 - Identity Providers and the Role Map]]
+10. [[10 - SSO Concepts]]
+11. [[11 - Trust Boundaries and Threat Modeling Basics]]
 
 Chapter 8 (cryptography) can be read first if you prefer to have hashes and signatures settled before reading about passwords and passkeys. Chapters 5 and 7 point to the parts of it they rely on.
 

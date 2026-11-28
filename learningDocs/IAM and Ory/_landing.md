@@ -156,22 +156,22 @@ Every entry below is one Markdown file. Each module folder also gets its own `_l
 
 ### Front matter
 
-- [[::restricted::]]: reading paths, conventions (example domains, callout legend, version and source policy), what you need installed (the full setup is Lab 00), how chapters and labs fit together.
+- [[00 - How to Use This Book]]: reading paths, conventions (example domains, callout legend, version and source policy), what you need installed (the full setup is Lab 00), how chapters and labs fit together.
 - [[::restricted::]]: every term and acronym, each with a one-line definition and a link to the chapter that teaches it.
 
 ### 01 IAM Foundations
 
-- [[::restricted::]]: identity, digital identity, principals, subjects, actors, identifiers, attributes, identity proofing, assurance levels (NIST SP 800-63's identity, authenticator and federation assurance levels).
-- [[::restricted::]]: the three questions (who are you, what may you do, what did you do), why mixing them causes most IAM bugs, where each decision lives.
-- [[::restricted::]]: the data model behind "a user": one person, many identities, many accounts, many credentials, many sessions; why login and session are different things.
-- [[::restricted::]]: knowledge, possession, inherence; what makes a factor independent; phishing resistance as the property that matters most today.
-- [[::restricted::]]: hashing (Argon2id, bcrypt, scrypt, PBKDF2), salt, pepper, rate limiting, credential stuffing, breached-password checks, secure reset flows.
-- [[::restricted::]]: one-time codes (HOTP, TOTP), why SMS is weak, push fatigue, recovery codes, risk-based authentication.
-- [[::restricted::]]: public-key login in the browser: registration and authentication ceremonies, relying party ID, attestation, synced versus device-bound passkeys.
-- [[::restricted::]]: hashes, HMAC, symmetric and asymmetric keys, digital signatures, X.509 certificates, certificate chains, TLS, secure randomness; only what IAM needs, with runnable examples.
-- [[::restricted::]]: IdP, SP, RP, authorization server, resource server, directory; one table mapping every protocol's vocabulary onto the same roles.
-- [[::restricted::]]: what single sign-on actually means and the four different things people mean by it.
-- [[::restricted::]]: assets, actors, trust boundaries, STRIDE; how to read the threat models in Module 08.
+- [[01 - What Is Identity]]: identity, digital identity, principals, subjects, actors, identifiers, attributes, identity proofing, assurance levels (NIST SP 800-63's identity, authenticator and federation assurance levels).
+- [[02 - Authentication, Authorization and Auditing]]: the three questions (who are you, what may you do, what did you do), why mixing them causes most IAM bugs, where each decision lives.
+- [[03 - Users, Identities, Accounts and Sessions]]: the data model behind "a user": one person, many identities, many accounts, many credentials, many sessions; why login and session are different things.
+- [[04 - Authentication Factors]]: knowledge, possession, inherence; what makes a factor independent; phishing resistance as the property that matters most today.
+- [[05 - Passwords Done Right]]: hashing (Argon2id, bcrypt, scrypt, PBKDF2), salt, pepper, rate limiting, credential stuffing, breached-password checks, secure reset flows.
+- [[06 - MFA, TOTP and Recovery]]: one-time codes (HOTP, TOTP), why SMS is weak, push fatigue, recovery codes, risk-based authentication.
+- [[07 - Passkeys and WebAuthn]]: public-key login in the browser: registration and authentication ceremonies, relying party ID, attestation, synced versus device-bound passkeys.
+- [[08 - Cryptography Primer for IAM]]: hashes, HMAC, symmetric and asymmetric keys, digital signatures, X.509 certificates, certificate chains, TLS, secure randomness; only what IAM needs, with runnable examples.
+- [[09 - Identity Providers and the Role Map]]: IdP, SP, RP, authorization server, resource server, directory; one table mapping every protocol's vocabulary onto the same roles.
+- [[10 - SSO Concepts]]: what single sign-on actually means and the four different things people mean by it.
+- [[11 - Trust Boundaries and Threat Modeling Basics]]: assets, actors, trust boundaries, STRIDE; how to read the threat models in Module 08.
 
 ### 02 Web Security and Sessions
 
