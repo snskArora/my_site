@@ -173,6 +173,9 @@ jobs:
     if: vars.FLUX_RECEIVER_URL != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
     env:
       SITES: https://sanskararora.in https://notes.sanskararora.in
       PURGE_HOSTS: '["sanskararora.in","www.sanskararora.in","notes.sanskararora.in"]'
@@ -200,6 +203,10 @@ jobs:
               [ "$(curl -fsS -H 'Cache-Control: no-cache' "${site}/version.txt?t=$(date +%s%N)" 2>/dev/null)" = "$VERSION" ] || return 1
             done
           }
+          case "$RECEIVER_URL" in
+            https://*/hook/*) ;;
+            *) echo "::error::FLUX_RECEIVER_URL must be the full Receiver URL, https://hooks.sanskararora.in/hook/<path> (kubectl -n flux-system get receiver exposed-sites -o jsonpath='{.status.webhookPath}')"; exit 1 ;;
+          esac
           notify
           streak=0
           for attempt in $(seq 1 120); do
