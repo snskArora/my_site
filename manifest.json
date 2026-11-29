@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "9745146f057830b745c037be9487a477fae46a65"
+    "commit": "8f7e2909433261c73f8e3ddaf02045556489a3fa"
   },
   "folders": [
     "posts",
@@ -126,7 +126,7 @@
     "learningDocs/IAM and Ory/_landing.md": {
       "id": "3f749c",
       "published": "2026-11-28T21:55:16+05:30",
-      "updated": "2026-11-28T21:55:16+05:30"
+      "updated": "2026-11-29T23:56:09+05:30"
     },
     "learningDocs/IAM and Ory/01 IAM Foundations/01 - What Is Identity.md": {
       "id": "be0514",
@@ -166,7 +166,7 @@
     "learningDocs/IAM and Ory/01 IAM Foundations/08 - Cryptography Primer for IAM.md": {
       "id": "ebed40",
       "published": "2026-11-29T02:20:47+05:30",
-      "updated": "2026-11-29T02:20:47+05:30"
+      "updated": "2026-11-29T23:56:09+05:30"
     },
     "learningDocs/IAM and Ory/01 IAM Foundations/09 - Identity Providers and the Role Map.md": {
       "id": "d4deed",
@@ -176,7 +176,7 @@
     "learningDocs/IAM and Ory/01 IAM Foundations/10 - SSO Concepts.md": {
       "id": "93d458",
       "published": "2026-11-29T02:20:47+05:30",
-      "updated": "2026-11-29T02:20:47+05:30"
+      "updated": "2026-11-29T23:56:09+05:30"
     },
     "learningDocs/IAM and Ory/01 IAM Foundations/11 - Trust Boundaries and Threat Modeling Basics.md": {
       "id": "41fb40",
@@ -186,7 +186,7 @@
     "learningDocs/IAM and Ory/01 IAM Foundations/_landing.md": {
       "id": "6a626b",
       "published": "2026-11-28T21:55:16+05:30",
-      "updated": "2026-11-28T21:55:16+05:30"
+      "updated": "2026-11-29T23:56:09+05:30"
     }
   }
 }

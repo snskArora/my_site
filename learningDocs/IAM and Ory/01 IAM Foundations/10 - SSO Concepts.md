@@ -26,7 +26,7 @@ Each needs different protocols, different infrastructure and a different securit
 
 **Single sign-on** means that one authentication event is reused to log the user in to several independent applications, without asking for their credentials again. Each application still decides for itself what the user may do.
 
-NIST describes the mechanism in federation terms: "At the time of a federated transaction request, the subscriber could have a pre-existing authenticated session at the IdP that MAY be used to generate an assertion to the RP" ([SP 800-63C-4 §3.9](https://pages.nist.gov/800-63-4/sp800-63c.html#federation-session)). In plain terms: the user logged in once at the identity provider, the identity provider remembers that, and every application that asks afterwards gets an answer without another password prompt.
+NIST describes the mechanism in federation terms: "At the time of a federated transaction request, the subscriber could have a pre-existing authenticated session at the IdP that MAY be used to generate an assertion to the RP" ([SP 800-63C-4 §4.7](https://pages.nist.gov/800-63-4/sp800-63c.html#federation-session)). In plain terms: the user logged in once at the identity provider, the identity provider remembers that, and every application that asks afterwards gets an answer without another password prompt.
 
 Three things are often called SSO but are not:
 
@@ -111,7 +111,7 @@ Ory does not provide device SSO; it is the territory of Active Directory, Kerber
 
 Here is the single most useful idea in this chapter: **SSO never means one session. It means several sessions, each owned by a different party, each with its own lifetime, connected only at login time.**
 
-NIST spells this out: "An assertion is created during an authenticated session at the IdP, and processing an assertion creates an authenticated session at the RP. ... after the RP consumes the assertion, the validity of the RP's session is independent of the validity of the assertion. In most cases, the authenticated session at the RP will far outlive the validity of the assertion" ([SP 800-63C-4 §3.9](https://pages.nist.gov/800-63-4/sp800-63c.html#federation-session)). And about logout: "The IdP terminating the subscriber's session at the IdP will not necessarily terminate any sessions that subscriber might have at downstream RPs."
+NIST spells this out: "An assertion is created during an authenticated session at the IdP, and processing an assertion creates an authenticated session at the RP. ... after the RP consumes the assertion, the validity of the RP's session is independent of the validity of the assertion. In most cases, the authenticated session at the RP will far outlive the validity of the assertion" ([SP 800-63C-4 §4.7](https://pages.nist.gov/800-63-4/sp800-63c.html#federation-session)). And about logout: "The IdP terminating the subscriber's session at the IdP will not necessarily terminate any sessions that subscriber might have at downstream RPs."
 
 In the homelab you are going to build, a user logged in to Grafana holds four sessions at once:
 
@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|---|
 | GitHub | GitHub | GitHub's choice | Logging out of github.com |
 | Kratos (`ory_kratos_session`) | Your Kratos | `session.lifespan` 24h, persistent cookie by default (`session.cookie.persistent: true`) | Kratos logout (`/self-service/logout/browser` returns a logout URL; following it ends the session), revocation through the admin API, expiry |
-| Hydra (`ory_hydra_session`, with a `_dev` suffix in dev mode) | Your Hydra | Set per login by the login app with `remember` and `remember_for`; `remember_for: 0` means "for the duration of the browser session" | Hydra logout (`/oauth2/sessions/logout`), revoking login sessions, expiry |
+| Hydra (`ory_hydra_session`, with a `_dev` suffix in dev mode) | Your Hydra | Set per login by the login app with `remember` and `remember_for`; the API docs say `remember_for: 0` means "the duration of the browser session", but v26.2.0 then sets the cookie `Max-Age` to `ttl.authentication_session` (default 720h), so it is not a browser-session cookie (`consent/strategy_default.go`) | Hydra logout (`/oauth2/sessions/logout`), revoking login sessions, expiry |
 | Grafana | Grafana | Grafana's configuration | Grafana logout, expiry, or a back-channel logout message if Grafana supports it |
 
 Defaults are from the Kratos and Hydra v26.2.0 configuration schemas and source (`session.lifespan` and `session.cookie` in [Kratos config.schema.json](https://github.com/ory/kratos/blob/v26.2.0/embedx/config.schema.json); `serve.cookies.names.session` and `acceptOAuth2LoginRequest` in [Hydra](https://github.com/ory/hydra/tree/v26.2.0)).
@@ -518,7 +518,7 @@ The practical design rule that follows: **do not promise single logout. Make app
 
 ## Freshness: when an app needs more than "someone logged in once"
 
-SSO reuses an old authentication. Sometimes an app needs a recent one, for example before changing a password or approving a payment. NIST requires the IdP to tell the RP how old the authentication is: "The IdP SHALL communicate to the RP any information that the IdP has regarding the recency of the subscriber's latest authentication event at the IdP", and the RP "can request the IdP to prompt the subscriber for a fresh authentication event" ([SP 800-63C-4 §3.9](https://pages.nist.gov/800-63-4/sp800-63c.html#federation-session)).
+SSO reuses an old authentication. Sometimes an app needs a recent one, for example before changing a password or approving a payment. NIST requires the IdP to tell the RP how old the authentication is: "The IdP SHALL communicate to the RP any information that the IdP has regarding the recency of the subscriber's latest authentication event at the IdP", and the RP "can request the IdP to prompt the subscriber for a fresh authentication event" ([SP 800-63C-4 §4.7](https://pages.nist.gov/800-63-4/sp800-63c.html#federation-session)).
 
 OpenID Connect provides the parameters: the RP sends `max_age` (maximum seconds since the last real login) or `prompt=login` (always re-authenticate), and the ID token carries `auth_time`. The opposite request, `prompt=none`, asks the IdP to answer *without* showing any page, and to fail if it would need to, which is how an app silently checks "is this user still logged in at the IdP?". [[::restricted::]] and [[::restricted::]] cover them.
 

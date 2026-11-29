@@ -212,7 +212,7 @@ The JOSE names are defined in [RFC 7518](https://www.rfc-editor.org/rfc/rfc7518)
 
 How do a browser and `auth.example.com`, which have never met, agree on an AES key without anyone in between learning it? With **key exchange**: each side generates a temporary key pair (Elliptic-Curve Diffie-Hellman, ECDHE), they swap public halves, and each computes the same shared secret from its own private half and the other's public half. An eavesdropper who sees both public halves cannot compute it. Because the key pairs are thrown away after the connection, recording traffic today and stealing the server's long-term key later does not decrypt it (*forward secrecy*).
 
-Key exchange alone does not tell the browser *who* is on the other end; Mallory could be doing her own key exchange in the middle. That is what the server's **certificate** and a **signature** in the handshake are for. TLS 1.3 ([RFC 8446](https://www.rfc-editor.org/rfc/rfc8446)) combines them:
+Key exchange alone does not tell the browser *who* is on the other end; Mallory could be doing her own key exchange in the middle. That is what the server's **certificate** and a **signature** in the handshake are for. TLS 1.3 ([RFC 9846](https://www.rfc-editor.org/rfc/rfc9846), July 2026, which obsoletes the original [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446)) combines them:
 
 ```mermaid
 sequenceDiagram
