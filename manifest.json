@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "68bd2f327293d71f19cc6ff66b235abf2f41c33f"
+    "commit": "67bf8b5b6e3d358e8e131b3acc629b0bf8ea299c"
   },
   "folders": [
     "posts",
@@ -922,6 +922,86 @@
       "id": "6a626b",
       "published": "2026-11-28T21:55:16+05:30",
       "updated": "2026-11-29T23:56:09+05:30"
+    },
+    "learningDocs/Trino/01 - How Trino Works.md": {
+      "id": "eb219b",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/02 - Memory, the JVM and Spill.md": {
+      "id": "ac51d7",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/03 - Hardware and Sizing on AWS.md": {
+      "id": "5372d7",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/04 - Deploying Trino on EKS.md": {
+      "id": "84f15e",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/05 - Scaling, Upgrades and Fault Tolerance.md": {
+      "id": "50752a",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/06 - Query Optimization.md": {
+      "id": "b70a18",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/07 - Workload Management and Multiple Clusters.md": {
+      "id": "2c0b85",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/08 - Object Storage, File Formats and Caching.md": {
+      "id": "3d9dc7",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/09 - Table Formats.md": {
+      "id": "a4c362",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/10 - Relational and Warehouse Connectors.md": {
+      "id": "ac138d",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/11 - Streaming, Search and NoSQL Connectors.md": {
+      "id": "49b4cb",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/12 - Authentication and TLS.md": {
+      "id": "e93357",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/13 - Authorization, Secrets and AWS Permissions.md": {
+      "id": "691426",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/14 - Monitoring and Troubleshooting.md": {
+      "id": "47712e",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/15 - Trino and Its Neighbours.md": {
+      "id": "08f4e3",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/Trino/_landing.md": {
+      "id": "b372b7",
+      "published": "2026-12-01T03:02:53+05:30",
+      "updated": "2026-12-01T03:02:53+05:30"
     }
   }
 }
