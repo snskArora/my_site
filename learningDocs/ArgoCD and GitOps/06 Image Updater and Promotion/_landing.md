@@ -44,6 +44,6 @@ Explain, in five minutes and with a diagram, what happens between CI pushing a n
 
 ### What to build next
 
-Read [[::restricted::]] next for the next module, or go back to [[05 Argo Events/_landing]] to see how Argo Events can trigger the promotion job that chapter 4 describes.
+Read [[07 Architecture Patterns/_landing]] next for the next module, or go back to [[05 Argo Events/_landing]] to see how Argo Events can trigger the promotion job that chapter 4 describes.
 
 **Next:** [[01 - Image Updater Architecture]]

@@ -468,6 +468,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[03 - Platform-Team Multi-Tenancy]] to see how per-environment projects, team roles and the per-team ApplicationSet fit into a full tenant design, then [[04 - Fleet Management Across Many Clusters]] for promotion across many production clusters. Module 06's [[04 - Promotion Pipelines]] goes deeper into the automation options for the promotion job, and [[::restricted::]] assembles CI, Argo Events, Argo Workflows, Argo CD and Rollouts into one delivery system.
+Read [[03 - Platform-Team Multi-Tenancy]] to see how per-environment projects, team roles and the per-team ApplicationSet fit into a full tenant design, then [[04 - Fleet Management Across Many Clusters]] for promotion across many production clusters. Module 06's [[04 - Promotion Pipelines]] goes deeper into the automation options for the promotion job, and [[06 - End-to-End Delivery with the Argo Projects]] assembles CI, Argo Events, Argo Workflows, Argo CD and Rollouts into one delivery system.
 
 **Next:** [[03 - Platform-Team Multi-Tenancy]]

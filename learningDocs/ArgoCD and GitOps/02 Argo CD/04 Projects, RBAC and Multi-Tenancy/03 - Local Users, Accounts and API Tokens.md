@@ -260,7 +260,7 @@ For a local login instead: `server/session/session.go`, `create` → rate limite
 - **What does my local token contain?** `argocd account session-token -o json` prints the current context's token with issuer and username; decode the JWT payload locally to see `sub`, `iat`, `exp` and `jti`.
 - **Can this token do X?** `argocd account can-i sync applications team-asha/guestbook-staging --auth-token "$TOKEN"`.
 - **Server logs.** "Login successful" and "Login failed" with `login.type: local` and the username (`server/session/session.go`); "User <name> failed login N time(s)"; "User <name> had too many failed logins (N)"; "Session cache size exceeds N entries, removing random entry"; "user '<a>' updated password of user '<b>'"; "failed to invalidate token" when the Redis revocation write fails at logout.
-- **Metrics.** `argocd_login_request_total{status="success|failure"}` on the API server metrics port ([[::restricted::]]).
+- **Metrics.** `argocd_login_request_total{status="success|failure"}` on the API server metrics port ([[05 - Argo CD Metrics Reference]]).
 - **Raw state.** `kubectl get cm argocd-cm -n argocd -o yaml` for `accounts.*` and `admin.enabled`; `kubectl get secret argocd-secret -n argocd -o jsonpath='{.data.accounts\.ci-bot\.tokens}' | base64 -d` for the token list.
 
 ## When to use which credential

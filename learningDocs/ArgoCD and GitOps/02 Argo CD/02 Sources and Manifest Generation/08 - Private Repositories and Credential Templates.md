@@ -500,6 +500,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[09 - The Source Hydrator]], which adds write credentials and a second component that holds them. Then read [[05 - Secrets in GitOps]] for how to keep these Secrets themselves out of Git, and [[::restricted::]] for the tenant-isolation analysis. If you run an instance, list its `repo-creds` Secrets and check each URL for a missing trailing slash and each credential for more access than reading.
+Read [[09 - The Source Hydrator]], which adds write credentials and a second component that holds them. Then read [[05 - Secrets in GitOps]] for how to keep these Secrets themselves out of Git, and [[05 - Threat Model - Multi-Tenant Argo CD]] for the tenant-isolation analysis. If you run an instance, list its `repo-creds` Secrets and check each URL for a missing trailing slash and each credential for more access than reading.
 
 **Next:** [[09 - The Source Hydrator]]

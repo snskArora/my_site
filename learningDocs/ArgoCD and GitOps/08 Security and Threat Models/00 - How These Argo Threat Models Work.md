@@ -14,7 +14,7 @@
 
 The Argo CD part of this book explains each component and its configuration. Each chapter mentions security where it matters: the repo server trusts its network ([[04 - The Repo Server]]), the `default` project allows everything ([[01 - AppProjects]]), the API server logs request bodies ([[03 - The API Server]]). Those remarks are scattered, and scattered remarks do not answer the questions a reviewer asks. What can an attacker who controls one tenant's repository reach? Which component's compromise is game over? Which controls exist for a given attack, and how would anyone notice it happening?
 
-A threat model answers those questions in a fixed structure. You draw the system, mark where trust changes (the trust boundaries), ask at every boundary what could go wrong, and write down a response to each threat. This module does that six times, once for each part of the Argo family that attracts attackers: the Argo CD control plane, the repo server, a multi-tenant Argo CD, ApplicationSets with SCM generators, Argo Workflows, and Argo Events webhooks. [[::restricted::]] then checks the models against what really went wrong in published advisories.
+A threat model answers those questions in a fixed structure. You draw the system, mark where trust changes (the trust boundaries), ask at every boundary what could go wrong, and write down a response to each threat. This module does that six times, once for each part of the Argo family that attracts attackers: the Argo CD control plane, the repo server, a multi-tenant Argo CD, ApplicationSets with SCM generators, Argo Workflows, and Argo Events webhooks. [[09 - Past Argo Advisories and What They Teach]] then checks the models against what really went wrong in published advisories.
 
 Six models are only useful if they are written the same way. If one model calls a threat "risk 3" and another "the symlink issue", you cannot compare them, reuse their controls, or check that every threat has a control and a detection signal. This chapter defines the format. It is the reader's guide to the models and the writer's guide if you want to model your own platform.
 
@@ -91,7 +91,7 @@ The same documented defaults turn up in model after model. Rather than re-derive
 
 | Component | Default at v3.6.3 | Explained in |
 |---|---|---|
-| Application controller | The in-cluster ClusterRole grants every verb on every resource (`manifests/cluster-rbac/application-controller/argocd-application-controller-clusterrole.yaml`), and `argocd cluster add` installs an equally broad `argocd-manager-role` on each managed cluster (`util/clusterauth/clusterauth.go`). The security docs say write access can be narrowed | [[01 - Cluster Management and Credentials]], [[::restricted::]] |
+| Application controller | The in-cluster ClusterRole grants every verb on every resource (`manifests/cluster-rbac/application-controller/argocd-application-controller-clusterrole.yaml`), and `argocd cluster add` installs an equally broad `argocd-manager-role` on each managed cluster (`util/clusterauth/clusterauth.go`). The security docs say write access can be narrowed | [[01 - Cluster Management and Credentials]], [[01 - Argo CD Security Model and Hardening]] |
 | `argocd cluster add` | Creates a non-expiring ServiceAccount token Secret on clusters running Kubernetes 1.24 or later (`docs/operator-manual/security.md`) | [[01 - Cluster Management and Credentials]] |
 | `default` AppProject | Created automatically with any source repository, any destination and every cluster-scoped kind (`docs/user-guide/projects.md`) | [[01 - AppProjects]] |
 | Local `admin` | Enabled, with a generated password stored in clear text in `argocd-initial-admin-secret` until you delete it (`docs/getting_started.md`) | [[03 - Local Users, Accounts and API Tokens]] |
@@ -102,8 +102,8 @@ The same documented defaults turn up in model after model. Rather than re-derive
 | NetworkPolicies | Shipped for every component. `argocd-server` admits all ingress; the repo server admits port 8081 only from the server, controller, notifications and ApplicationSet controller pods; Redis admits 6379 only from server, repo server and controller; metrics ports admit any namespace (`manifests/base/*/*-network-policy.yaml`) | [[01 - Argo CD Architecture Overview]] |
 | API server | `/api/webhook`, `/swagger-ui`, `/healthz` and the UI's static files need no session; webhook secrets are optional (`docs/operator-manual/webhook.md`) | [[03 - The API Server]], [[12 - Reconciliation Timing and Webhooks]] |
 | API server | Logs most request bodies at info level, except a fixed list of sensitive methods (`docs/operator-manual/security.md`, "API Logs") | [[03 - The API Server]] |
-| Manifest sources | The project's repository allow-list restricts only the first repository cloned; Kustomize remote bases and Helm dependencies can pull from elsewhere (`docs/operator-manual/security.md`) | [[::restricted::]] |
-| Source integrity | Off unless an AppProject declares `sourceIntegrity`; Git sources only (`util/sourceintegrity/source_integrity.go`, `HasCriteria`) | [[::restricted::]], [[04 - Git as the Source of Truth]] |
+| Manifest sources | The project's repository allow-list restricts only the first repository cloned; Kustomize remote bases and Helm dependencies can pull from elsewhere (`docs/operator-manual/security.md`) | [[02 - Supply Chain and Source Integrity]] |
+| Source integrity | Off unless an AppProject declares `sourceIntegrity`; Git sources only (`util/sourceintegrity/source_integrity.go`, `HasCriteria`) | [[02 - Supply Chain and Source Integrity]], [[04 - Git as the Source of Truth]] |
 | Optional surfaces | Anonymous access, the web terminal (`exec.enabled`), proxy extensions (Beta) and status badges are all off by default | [[03 - The API Server]], [[05 - The Web-Based Terminal]], [[03 - UI Extensions and Proxy Extensions]] |
 
 > [!question] Verify against current documentation
@@ -157,18 +157,18 @@ Advisories are the best evidence of where real attacks land. The models use them
 - **As version gates.** A control can be "run a version that contains the fix". The model then states the patched versions exactly as the advisory lists them.
 - **As detection design.** An advisory tells you what an attack looked like, so a model can ask whether any log line or metric would have shown it.
 
-[[::restricted::]] groups the published advisories by class and maps each class back to the vectors in these models.
+[[09 - Past Argo Advisories and What They Teach]] groups the published advisories by class and maps each class back to the vectors in these models.
 
 ## Which model to read
 
 | If you run or review… | Read |
 |---|---|
-| Any Argo CD installation | [[::restricted::]], then [[::restricted::]] |
-| An installation where tenants control repositories or plugins | [[::restricted::]], with [[::restricted::]] |
-| One Argo CD shared by several teams | [[::restricted::]] |
-| ApplicationSets that create Applications from SCM providers or pull requests | [[::restricted::]] |
-| Argo Workflows for CI, data or ML jobs | [[::restricted::]] |
-| Argo Events receiving webhooks from outside | [[::restricted::]] |
+| Any Argo CD installation | [[01 - Argo CD Security Model and Hardening]], then [[03 - Threat Model - Argo CD Control Plane]] |
+| An installation where tenants control repositories or plugins | [[04 - Threat Model - Repo Server and Manifest Generation]], with [[02 - Supply Chain and Source Integrity]] |
+| One Argo CD shared by several teams | [[05 - Threat Model - Multi-Tenant Argo CD]] |
+| ApplicationSets that create Applications from SCM providers or pull requests | [[06 - Threat Model - ApplicationSets with SCM Generators]] |
+| Argo Workflows for CI, data or ML jobs | [[07 - Threat Model - Argo Workflows]] |
+| Argo Events receiving webhooks from outside | [[08 - Threat Model - Argo Events Webhooks]] |
 
 Most real platforms need two or three. A platform team that runs one Argo CD for many teams, with ApplicationSets generating preview environments from pull requests, needs 04, 05, 06 and 07.
 
@@ -255,7 +255,7 @@ Most real platforms need two or three. A platform team that runs one Argo CD for
 1. Take the shared boundary diagram above and add the commit server and the source hydrator ([[08 - The Commit Server]]). Which new flows cross a boundary, and what must the commit server not assume about its caller?
 2. Pick three rows of the baseline table and, for each, find the exact file and line at v3.6.3 that sets the default. Note which ones are in manifests and which in code.
 3. For your own Argo CD installation, write the intro of a model: scope, assumptions (version, flavour, optional features on), and the data flow diagram. Do not write vectors yet.
-4. Choose one published advisory from [[::restricted::]] and write it as a vector row (boundaries, STRIDE letters, steps), then the detection signal that would have shown it.
+4. Choose one published advisory from [[09 - Past Argo Advisories and What They Teach]] and write it as a vector row (boundaries, STRIDE letters, steps), then the detection signal that would have shown it.
 
 ## What changed in your mental model?
 
@@ -285,6 +285,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[::restricted::]] next: it is the documented security model and the hardening checklist that the control-plane, repo-server and multi-tenant models refer to for their controls. Then do exercise 3 for your own installation, and keep it open while you read the models.
+Read [[01 - Argo CD Security Model and Hardening]] next: it is the documented security model and the hardening checklist that the control-plane, repo-server and multi-tenant models refer to for their controls. Then do exercise 3 for your own installation, and keep it open while you read the models.
 
-**Next:** [[::restricted::]]
+**Next:** [[01 - Argo CD Security Model and Hardening]]

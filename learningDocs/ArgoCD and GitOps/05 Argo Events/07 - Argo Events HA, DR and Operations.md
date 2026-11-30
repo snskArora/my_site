@@ -487,6 +487,6 @@ What can go wrong?
 
 ## What to build next
 
-Move on to [[06 Image Updater and Promotion/_landing]] to see how new images flow through environments, then come back to [[::restricted::]] to combine Argo Events, Workflows, Image Updater and Argo CD into one pipeline. Before that, write the alert rules above for one of your namespaces and run a restore drill in a scratch cluster.
+Move on to [[06 Image Updater and Promotion/_landing]] to see how new images flow through environments, then come back to [[06 - End-to-End Delivery with the Argo Projects]] to combine Argo Events, Workflows, Image Updater and Argo CD into one pipeline. Before that, write the alert rules above for one of your namespaces and run a restore drill in a scratch cluster.
 
 **Next:** [[06 Image Updater and Promotion/_landing]]

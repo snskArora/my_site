@@ -119,7 +119,7 @@ The page is only this table; it does not say whether "tested" means the cluster 
 
 ### Verifying what you install
 
-Each release is signed and attested (`docs/operator-manual/signed-release-assets.md` at v3.6.3). Container images are signed with cosign keyless signing, and "A SLSA Level 3 provenance is generated using slsa-github-generator" for images, CLI binaries (`argocd-cli.intoto.jsonl`) and the SBOM (`argocd-sbom.intoto.jsonl` with `sbom.tar.gz`). SLSA (Supply-chain Levels for Software Artifacts) is a framework that describes how trustworthy a build's provenance is; an SBOM (software bill of materials) lists what the artifact contains. Verifying the image digest and provenance before rollout, and pinning images by digest, closes the gap between "we chose v3.6.3" and "we run what the project built" ([[::restricted::]]).
+Each release is signed and attested (`docs/operator-manual/signed-release-assets.md` at v3.6.3). Container images are signed with cosign keyless signing, and "A SLSA Level 3 provenance is generated using slsa-github-generator" for images, CLI binaries (`argocd-cli.intoto.jsonl`) and the SBOM (`argocd-sbom.intoto.jsonl` with `sbom.tar.gz`). SLSA (Supply-chain Levels for Software Artifacts) is a framework that describes how trustworthy a build's provenance is; an SBOM (software bill of materials) lists what the artifact contains. Verifying the image digest and provenance before rollout, and pinning images by digest, closes the gap between "we chose v3.6.3" and "we run what the project built" ([[02 - Supply Chain and Source Integrity]]).
 
 ## Feature maturity
 
@@ -334,6 +334,6 @@ What can go wrong?
 
 ## What to build next
 
-Put the policy into practice with [[02 - Upgrades and Breaking Changes]], connect it to supply-chain controls in [[::restricted::]], and continue with the extension points of Argo CD, starting with notifications.
+Put the policy into practice with [[02 - Upgrades and Breaking Changes]], connect it to supply-chain controls in [[02 - Supply Chain and Source Integrity]], and continue with the extension points of Argo CD, starting with notifications.
 
 **Next:** [[02 Argo CD/08 Extending Argo CD/_landing]]

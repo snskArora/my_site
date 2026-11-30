@@ -655,6 +655,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[::restricted::]] to see the controller, server and database from an attacker's side. Then continue with [[05 Argo Events/_landing]], which adds event-driven triggering to the pipelines you can now run and operate.
+Read [[07 - Threat Model - Argo Workflows]] to see the controller, server and database from an attacker's side. Then continue with [[05 Argo Events/_landing]], which adds event-driven triggering to the pipelines you can now run and operate.
 
 **Next:** [[05 Argo Events/_landing]]

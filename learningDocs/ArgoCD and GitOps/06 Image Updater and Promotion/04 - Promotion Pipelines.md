@@ -85,7 +85,7 @@ With the hydrator, the promotion unit is a rendered commit. A common layout give
 
 Two more consequences for the pipeline:
 
-- **Signatures.** If hydrated commits are signed and source integrity is enforced, a merge into `environments/prod` creates a commit signed by the merger. The docs warn that verification "will fail unless the merger's public key is also trusted" ([[::restricted::]]).
+- **Signatures.** If hydrated commits are signed and source integrity is enforced, a merge into `environments/prod` creates a commit signed by the merger. The docs warn that verification "will fail unless the merger's public key is also trusted" ([[02 - Supply Chain and Source Integrity]]).
 - **The dry change still needs a writer.** The hydrator renders what the dry source says; something still has to change the dry source for a new image. That is CI or Image Updater, so the hydrator is a review and gating layer on top of engine 1 or 2, not a replacement for them.
 
 ## Kargo, briefly
@@ -359,6 +359,6 @@ What can go wrong?
 
 ## What to build next
 
-Module 07 combines the projects into full architectures. Start with [[::restricted::]], read [[02 - Environment Promotion Patterns]] for the trust-boundary view of the designs compared here, and [[::restricted::]] for a pipeline that joins Argo CD, Rollouts, Workflows, Events and Image Updater.
+Module 07 combines the projects into full architectures. Start with [[07 Architecture Patterns/_landing]], read [[02 - Environment Promotion Patterns]] for the trust-boundary view of the designs compared here, and [[06 - End-to-End Delivery with the Argo Projects]] for a pipeline that joins Argo CD, Rollouts, Workflows, Events and Image Updater.
 
-**Next:** [[::restricted::]]
+**Next:** [[07 Architecture Patterns/_landing]]

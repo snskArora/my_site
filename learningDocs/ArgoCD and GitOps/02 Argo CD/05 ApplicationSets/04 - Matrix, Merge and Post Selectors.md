@@ -392,7 +392,7 @@ What can go wrong?
 > - **Three levels:** Matrix, then Merge, then Matrix of Lists. The innermost Matrix is dropped during decoding, and the Merge fails with `child generator generated no parameters`.
 > - **Duplicate names:** `'{{.namespace}}'` is not unique across the product, so most Applications are rejected as duplicates. Include tenant and cluster in the name.
 > - **Deletion on empty results:** if a bad merge or a moved directory makes the tenant generator return nothing, the default `sync` policy deletes every tenant's Applications. Use `create-update` or `preserveResourcesOnDeletion`, and restrict who can change the generator inputs ([[06 - Controlling Resource Modification and Deletion]]).
-> - **Tenant-controlled input:** tenant files feed parameters into a shared template. A schema check that does not constrain `server`, `namespace` and anything used in `templatePatch` lets one tenant affect others. The threat model in [[::restricted::]] covers this class of attack.
+> - **Tenant-controlled input:** tenant files feed parameters into a shared template. A schema check that does not constrain `server`, `namespace` and anything used in `templatePatch` lets one tenant affect others. The threat model in [[06 - Threat Model - ApplicationSets with SCM Generators]] covers this class of attack.
 
 ## Common interview and system-design question
 

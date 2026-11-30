@@ -515,6 +515,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[10 - The Argo Server]], which covers the API and UI that most users submit through, its authentication modes and how it maps users to Kubernetes RBAC. The security themes of this chapter come together in [[::restricted::]].
+Read [[10 - The Argo Server]], which covers the API and UI that most users submit through, its authentication modes and how it maps users to Kubernetes RBAC. The security themes of this chapter come together in [[07 - Threat Model - Argo Workflows]].
 
 **Next:** [[10 - The Argo Server]]

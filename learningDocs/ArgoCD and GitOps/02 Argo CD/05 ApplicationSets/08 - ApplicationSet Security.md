@@ -16,7 +16,7 @@ Ravi wants Asha's team to manage their own preview environments: one Application
 
 An ApplicationSet is not "a template for Applications". It is an instruction to a privileged controller: read Secrets, call external APIs with them, clone repositories with Argo CD's credentials, list every registered cluster, and create, update and delete Applications, which the application controller then deploys with its own cluster credentials. The ApplicationSet controller does this on behalf of whoever wrote the ApplicationSet, and on behalf of whoever controls the data its generators read. Both are trust boundaries, and both have produced real vulnerabilities.
 
-This chapter covers who may write ApplicationSets, what the people who feed their generators can do, and what Argo CD v3.6.3 does to limit both. The platform-wide view is in [[::restricted::]], and a full threat model of SCM-driven ApplicationSets is in [[::restricted::]].
+This chapter covers who may write ApplicationSets, what the people who feed their generators can do, and what Argo CD v3.6.3 does to limit both. The platform-wide view is in [[01 - Argo CD Security Model and Hardening]], and a full threat model of SCM-driven ApplicationSets is in [[06 - Threat Model - ApplicationSets with SCM Generators]].
 
 ## What an ApplicationSet author can do
 
@@ -168,7 +168,7 @@ All three ApplicationSet advisories in the argo-cd repository's security advisor
 | GHSA-hr74-g9pw-j38m, "ApplicationSet cluster generator exposes cluster credentials through the last-applied-configuration annotation" | High (CVSS 7.7) | v2.4.0 onward; fixed in v3.6.0, v3.5.7, v3.4.13, v3.3.19 | The cluster generator passed every annotation of the cluster Secret as a parameter, including `kubectl.kubernetes.io/last-applied-configuration`, which holds the Secret's `config`. A user who could create an ApplicationSet could copy it into a generated Application "and read the credentials of every cluster registered in Argo CD". Only Secrets written with client-side `kubectl apply` carried it. At v3.6.3 `excludedClusterAnnotations` in `cluster.go` drops it and Argo CD's own state annotations |
 | GHSA-rvmf-gjc9-wjgq, "ApplicationSet delete API ignores the allowed ApplicationSet namespaces" | High (CVSS 7.1) | v2.8.0 onward; fixed in v3.6.3, v3.5.9, v3.4.15 | "The API refuses to read, create, update or generate from an ApplicationSet in any other namespace, but the delete endpoint skips that check." A user with `applicationsets, delete` on a project could delete an ApplicationSet with that project in a namespace Argo CD is not meant to manage, and with it the generated Applications and their resources. The any-namespace feature did not have to be enabled |
 
-The lessons generalise. Every place where the controller turns stored data into parameters is a disclosure channel (GHSA-hr74). Every allow-list must be applied on every code path, including the less popular providers (GHSA-8f76). Every API endpoint needs the same namespace check as its siblings (GHSA-rvmf). [[::restricted::]] puts these next to the rest of Argo CD's history.
+The lessons generalise. Every place where the controller turns stored data into parameters is a disclosure channel (GHSA-hr74). Every allow-list must be applied on every code path, including the less popular providers (GHSA-8f76). Every API endpoint needs the same namespace check as its siblings (GHSA-rvmf). [[09 - Past Argo Advisories and What They Teach]] puts these next to the rest of Argo CD's history.
 
 ## Example
 
@@ -437,6 +437,6 @@ What can go wrong?
 
 ## What to build next
 
-Work through [[::restricted::]] to see these controls arranged as a full threat model, and [[03 - Platform-Team Multi-Tenancy]] for how ApplicationSets fit a multi-tenant platform. Then move on to multi-cluster operation, where the cluster generator and cluster credentials come back in [[01 - Cluster Management and Credentials]].
+Work through [[06 - Threat Model - ApplicationSets with SCM Generators]] to see these controls arranged as a full threat model, and [[03 - Platform-Team Multi-Tenancy]] for how ApplicationSets fit a multi-tenant platform. Then move on to multi-cluster operation, where the cluster generator and cluster credentials come back in [[01 - Cluster Management and Credentials]].
 
 **Next:** [[02 Argo CD/06 Multi-Cluster and Scale/_landing]]

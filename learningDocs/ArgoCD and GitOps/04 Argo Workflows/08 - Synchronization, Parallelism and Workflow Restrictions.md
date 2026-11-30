@@ -203,7 +203,7 @@ The allow-list replaced a much weaker check. Three published advisories show the
 | GHSA-3775-99mw-8rp4 (CVE-2026-42296) | Set `hostNetwork`, `securityContext` or `serviceAccountName` on the Workflow when the template relied on defaults | 4.0.5, 3.7.14 |
 | GHSA-48p8-g2fx-3wwm (CVE-2026-54526) | Set `artifactGC.podSpecPatch` and patch the artifact-GC pod | 4.0.6, 3.7.15 |
 
-The lessons carry over to any design that merges user input over an admin template: deny by default, walk nested fields, and remember that fields a template leaves at their defaults are exactly the ones a merge lets the user fill in. The Argo Workflows threat model is in [[::restricted::]].
+The lessons carry over to any design that merges user input over an admin template: deny by default, walk nested fields, and remember that fields a template leaves at their defaults are exactly the ones a merge lets the user fill in. The Argo Workflows threat model is in [[07 - Threat Model - Argo Workflows]].
 
 ### What restrictions do not do
 

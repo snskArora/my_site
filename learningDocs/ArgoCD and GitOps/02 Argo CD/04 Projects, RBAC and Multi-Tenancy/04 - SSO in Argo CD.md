@@ -431,6 +431,6 @@ What can go wrong?
 
 ## What to build next
 
-Write the `argocd-rbac-cm` and AppProject roles for your own organisation's groups, then read [[05 - Applications in Any Namespace]], which changes the object names those policies match. For the full picture of how identities, projects and namespaces combine against a hostile tenant, continue to [[06 - Sync Impersonation and Multi-Tenant Designs]] and later [[::restricted::]].
+Write the `argocd-rbac-cm` and AppProject roles for your own organisation's groups, then read [[05 - Applications in Any Namespace]], which changes the object names those policies match. For the full picture of how identities, projects and namespaces combine against a hostile tenant, continue to [[06 - Sync Impersonation and Multi-Tenant Designs]] and later [[05 - Threat Model - Multi-Tenant Argo CD]].
 
 **Next:** [[05 - Applications in Any Namespace]]

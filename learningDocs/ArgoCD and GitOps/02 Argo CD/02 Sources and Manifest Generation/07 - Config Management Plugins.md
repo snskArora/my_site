@@ -493,6 +493,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[08 - Private Repositories and Credential Templates]] to see where the credentials a plugin might receive come from and how to scope them. Then read [[::restricted::]] for the full attack surface of manifest generation, including plugins. On your own cluster, if you have one, install the example plugin by name and use the debugging copy step to see exactly which files and variables it receives.
+Read [[08 - Private Repositories and Credential Templates]] to see where the credentials a plugin might receive come from and how to scope them. Then read [[04 - Threat Model - Repo Server and Manifest Generation]] for the full attack surface of manifest generation, including plugins. On your own cluster, if you have one, install the example plugin by name and use the debugging copy step to see exactly which files and variables it receives.
 
 **Next:** [[08 - Private Repositories and Credential Templates]]

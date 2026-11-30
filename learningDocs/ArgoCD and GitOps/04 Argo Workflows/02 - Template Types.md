@@ -110,7 +110,7 @@ Constraints worth knowing:
 - A template manages one object. The walk-through says "either a `generateName` or `name` must be provided", and `ExecResource` fails with "Kind and name are both required but at least one of them is missing from the manifest" when `kubectl` returns no name.
 - The docs warn that custom resources "cannot be patched with `strategic`", so use `merge` or `json` for CRs.
 - Objects created this way "are independent of the workflow" unless you set `setOwnerReference`.
-- The workflow's service account needs RBAC (Kubernetes role-based access control) for the action on that kind. This makes resource templates a privilege-escalation path if the service account is broad: anyone who can submit a Workflow with that service account can create, patch or delete what the account can ([[::restricted::]]).
+- The workflow's service account needs RBAC (Kubernetes role-based access control) for the action on that kind. This makes resource templates a privilege-escalation path if the service account is broad: anyone who can submit a Workflow with that service account can create, patch or delete what the account can ([[07 - Threat Model - Argo Workflows]]).
 
 ## Container set
 
@@ -161,7 +161,7 @@ How it runs:
 
 **Agent pod.** One per Workflow, named `<workflow>-<hash of "agent">-agent` (`getAgentPodName`), labelled `workflows.argoproj.io/component: agent` ("Allows you to identify agent pods and use a different NetworkPolicy on them"). It runs as the Workflow's `serviceAccountName`, with an `init` container that prepares the service-account token and a `main` container, plus one sidecar per executor plugin. Its resources are requests of 10m CPU and 64M memory and limits of 100m and 256M (`ARGO_AGENT_CPU_LIMIT`, `ARGO_AGENT_MEMORY_LIMIT`). It is deleted when the Workflow completes. The minimum agent Role (`manifests/quick-start/base/agent-role.yaml`) is `list` and `watch` on `workflowtasksets` and `patch` on `workflowtasksets/status`.
 
-Because the agent pod is where outbound HTTP calls originate, its network policy decides what workflow authors can reach. Server-side request forgery (an attacker making a trusted component send requests to internal addresses) is the risk to model ([[::restricted::]]).
+Because the agent pod is where outbound HTTP calls originate, its network policy decides what workflow authors can reach. Server-side request forgery (an attacker making a trusted component send requests to internal addresses) is the risk to model ([[07 - Threat Model - Argo Workflows]]).
 
 ## Plugin
 

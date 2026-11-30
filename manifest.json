@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "cc6588dda1b306a9032fcf43fb8aba8bbfff4bc6"
+    "commit": "68bd2f327293d71f19cc6ff66b235abf2f41c33f"
   },
   "folders": [
     "posts",
@@ -753,10 +753,105 @@
       "published": "2026-11-30T19:01:30+05:30",
       "updated": "2026-11-30T22:24:00+05:30"
     },
+    "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/06 - End-to-End Delivery with the Argo Projects.md": {
+      "id": "2de9da",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/_landing.md": {
+      "id": "546222",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
     "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/00 - How These Argo Threat Models Work.md": {
       "id": "5180ec",
       "published": "2026-11-30T19:01:30+05:30",
       "updated": "2026-11-30T22:24:00+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/01 - Argo CD Security Model and Hardening.md": {
+      "id": "faa779",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/02 - Supply Chain and Source Integrity.md": {
+      "id": "b8e642",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/03 - Threat Model - Argo CD Control Plane.md": {
+      "id": "a13294",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/04 - Threat Model - Repo Server and Manifest Generation.md": {
+      "id": "a21256",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/05 - Threat Model - Multi-Tenant Argo CD.md": {
+      "id": "9d4bd9",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/06 - Threat Model - ApplicationSets with SCM Generators.md": {
+      "id": "ec25ac",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/07 - Threat Model - Argo Workflows.md": {
+      "id": "993219",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/08 - Threat Model - Argo Events Webhooks.md": {
+      "id": "17ca46",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/09 - Past Argo Advisories and What They Teach.md": {
+      "id": "e537ab",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/_landing.md": {
+      "id": "4d3193",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/09 Reference and Cheatsheets/01 - argocd CLI Cheatsheet.md": {
+      "id": "5cac33",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/09 Reference and Cheatsheets/02 - Application and AppProject Field Reference.md": {
+      "id": "cf76e7",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/09 Reference and Cheatsheets/03 - Configuration Keys Reference.md": {
+      "id": "c0c5d5",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/09 Reference and Cheatsheets/04 - Annotations and Labels Reference.md": {
+      "id": "96b136",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/09 Reference and Cheatsheets/05 - Argo CD Metrics Reference.md": {
+      "id": "3acc16",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/09 Reference and Cheatsheets/06 - Rollouts, Workflows and Events Quick Reference.md": {
+      "id": "0a5fd6",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/09 Reference and Cheatsheets/_landing.md": {
+      "id": "952594",
+      "published": "2026-11-30T22:25:06+05:30",
+      "updated": "2026-11-30T22:25:06+05:30"
     },
     "learningDocs/IAM and Ory/00 - How to Use This Book.md": {
       "id": "853c1b",

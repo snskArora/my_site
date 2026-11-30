@@ -488,7 +488,7 @@ spec:
 | Tenants cannot see each other | Log in as a `shop` developer: Applications, projects, clusters and repositories visible | Boundary 1 and `policy.default` |
 | Shared components are hardened | Repository credentials project-scoped; CMP list; SCM generator settings | Boundary 7 |
 
-The attacker's view of all of this is in [[::restricted::]].
+The attacker's view of all of this is in [[05 - Threat Model - Multi-Tenant Argo CD]].
 
 ## When to use this pattern
 
@@ -592,6 +592,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[04 - Fleet Management Across Many Clusters]] to extend this design from two shared clusters to a fleet, then [[::restricted::]] for the attacks it must survive. If you run a shared instance, start with the security review table: find every identity that can write in `argocd`, every project that lists a tenant namespace, and the value of `policy.default`.
+Read [[04 - Fleet Management Across Many Clusters]] to extend this design from two shared clusters to a fleet, then [[05 - Threat Model - Multi-Tenant Argo CD]] for the attacks it must survive. If you run a shared instance, start with the security review table: find every identity that can write in `argocd`, every project that lists a tenant namespace, and the value of `policy.default`.
 
 **Next:** [[04 - Fleet Management Across Many Clusters]]

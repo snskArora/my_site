@@ -223,7 +223,7 @@ All are in API group `argoproj.io`, version `v1alpha1` (`pkg/apis/workflow/regis
 
 Several controllers can share a cluster by setting `instanceID` in each controller's ConfigMap. Each controller then only lists and watches Workflows and pods whose `workflows.argoproj.io/controller-instanceid` label equals its ID; a controller with no instance ID only sees objects without that label (`InstanceIDRequirement` in `workflow/util/util.go`). The leader-election Lease is named `workflow-controller`, or `workflow-controller-<instanceID>` when an ID is set.
 
-The default controller ClusterRole is worth reading once (`manifests/cluster-install-no-crds/workflow-controller-rbac/workflow-controller-clusterrole.yaml`): full control of pods and `pods/exec` in every namespace, read on ConfigMaps and namespaces, create and delete on PVCs and PodDisruptionBudgets, full control of Workflows, WorkflowTaskSets and CronWorkflows, read on templates, and `get` on only one named Secret cluster-wide (`argo-workflows-agent-ca-certificates`), plus `get` on Secrets in its own namespace through a Role. Security implications are in [[::restricted::]].
+The default controller ClusterRole is worth reading once (`manifests/cluster-install-no-crds/workflow-controller-rbac/workflow-controller-clusterrole.yaml`): full control of pods and `pods/exec` in every namespace, read on ConfigMaps and namespaces, create and delete on PVCs and PodDisruptionBudgets, full control of Workflows, WorkflowTaskSets and CronWorkflows, read on templates, and `get` on only one named Secret cluster-wide (`argo-workflows-agent-ca-certificates`), plus `get` on Secrets in its own namespace through a Role. Security implications are in [[07 - Threat Model - Argo Workflows]].
 
 ## What changed in v4
 

@@ -12,7 +12,7 @@
 
 ## The problem
 
-Ravi's dashboard shows a green "Applications healthy" tile, built on a query someone copied from a blog. It never turns red: the metric it uses (`argocd_app_health_status`) was removed in 3.0, so the query returns nothing and the tile treats "nothing" as fine. Meanwhile one controller shard has been unable to reach the `prod` cluster for an hour, and a repository's credentials expired so every manifest generation for it fails. Argo CD exposes all of this as metrics, but only if you scrape every component, know which labels carry the state, and alert on the right expressions. This chapter maps the metrics from the source at v3.6.3 and builds alerts from them. Logs, traces and Kubernetes events are in [[04 - Logs, Tracing and Observability]]; a flat lookup table of every metric is in [[::restricted::]].
+Ravi's dashboard shows a green "Applications healthy" tile, built on a query someone copied from a blog. It never turns red: the metric it uses (`argocd_app_health_status`) was removed in 3.0, so the query returns nothing and the tile treats "nothing" as fine. Meanwhile one controller shard has been unable to reach the `prod` cluster for an hour, and a repository's credentials expired so every manifest generation for it fails. Argo CD exposes all of this as metrics, but only if you scrape every component, know which labels carry the state, and alert on the right expressions. This chapter maps the metrics from the source at v3.6.3 and builds alerts from them. Logs, traces and Kubernetes events are in [[04 - Logs, Tracing and Observability]]; a flat lookup table of every metric is in [[05 - Argo CD Metrics Reference]].
 
 ## Who exposes what
 

@@ -22,7 +22,7 @@ This module covers Argo Events at v1.9.11. It starts with the problem Argo Event
 6. [[06 - Argo Events Security and Service Accounts]]: which identities exist, what does authoring a Sensor or EventSource allow, and how do you give each the smallest service account?
 7. [[07 - Argo Events HA, DR and Operations]]: which components sit on the event path, how does each fail over, what do you lose in a failure, and what do you monitor and alert on?
 
-Chapter 1 gives the model and the path of one event, and everything else builds on it. Chapters 2 to 5 follow that path: the bus, the sources in front of it, the sensors behind it and the triggers they fire. Chapter 6 is about identity and untrusted input across all of those pieces, and chapter 7 is the day-two chapter. For the attack view of webhook EventSources, see [[::restricted::]].
+Chapter 1 gives the model and the path of one event, and everything else builds on it. Chapters 2 to 5 follow that path: the bus, the sources in front of it, the sensors behind it and the triggers they fire. Chapter 6 is about identity and untrusted input across all of those pieces, and chapter 7 is the day-two chapter. For the attack view of webhook EventSources, see [[08 - Threat Model - Argo Events Webhooks]].
 
 ## You are ready to move on when…
 

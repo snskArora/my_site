@@ -334,7 +334,7 @@ The controller takes over from the Application update, as described in [[02 - Th
 - **Startup line.** `argocd <version> serving on port 8080 (url: <url>, tls: <bool>, namespace: <ns>, sso: <bool>)`. If `tls: false` and you expected TLS, the server is in insecure mode or has no certificate.
 - **Restarts.** Look for `dex config modified. restarting`, `oidc config modified. restarting`, `url modified. restarting`, `github secret modified. restarting` and similar, followed by `API Server received signal: GracefulRestartSignal`.
 - **Health.** `curl -k https://<server>:8080/healthz` returns `ok`; `?full=true` also lists clusters through a fresh database client to detect a corrupted informer (`healthCheck`).
-- **Metrics.** On port 8083: `argocd_login_request_total{status}`, `argocd_redis_request_total`, `argocd_redis_request_duration`, `argocd_proxy_extension_request_total`, `argocd_proxy_extension_request_duration_seconds`, `argocd_info{version}`, and the standard `grpc_server_*` metrics (`server/metrics/metrics.go`). See [[::restricted::]].
+- **Metrics.** On port 8083: `argocd_login_request_total{status}`, `argocd_redis_request_total`, `argocd_redis_request_duration`, `argocd_proxy_extension_request_total`, `argocd_proxy_extension_request_duration_seconds`, `argocd_info{version}`, and the standard `grpc_server_*` metrics (`server/metrics/metrics.go`). See [[05 - Argo CD Metrics Reference]].
 - **Explore the API.** gRPC reflection is registered, so `grpcurl` can list services once you pass a token (reflection goes through the same authentication interceptor). `/swagger-ui` documents the REST routes.
 
 ## When to use which access method

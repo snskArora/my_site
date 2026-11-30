@@ -215,7 +215,7 @@ The controls, in order of importance:
 | TLS to Redis | Off | Protects the password and manifests in transit, required for external Redis over untrusted networks |
 | Dedicated Redis per instance | Yes, unless you share | A shared Redis makes every instance's cache writable by every other instance's components |
 
-Threat modelling of the control plane, including Redis, continues in [[::restricted::]].
+Threat modelling of the control plane, including Redis, continues in [[03 - Threat Model - Argo CD Control Plane]].
 
 ## Example
 

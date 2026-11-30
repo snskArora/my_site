@@ -12,7 +12,7 @@
 
 ## The problem
 
-The CI pipeline from [[01 - Event-Driven Architecture with Argo Events]] now starts on every push. Ravi notices that the EventSource answers anyone who can reach it. Anyone on the network, or on the internet once the Ingress is up, can POST a fake push and make the Sensor start a Workflow with a `revision` of their choosing. That is the webhook threat model in one sentence: an HTTP endpoint that turns unauthenticated input into actions inside the cluster ([[::restricted::]]).
+The CI pipeline from [[01 - Event-Driven Architecture with Argo Events]] now starts on every push. Ravi notices that the EventSource answers anyone who can reach it. Anyone on the network, or on the internet once the Ingress is up, can POST a fake push and make the Sensor start a Workflow with a `revision` of their choosing. That is the webhook threat model in one sentence: an HTTP endpoint that turns unauthenticated input into actions inside the cluster ([[08 - Threat Model - Argo Events Webhooks]]).
 
 The fix depends on who sends the events. A Git server can sign its payloads with a shared secret; a home-grown script can send a bearer token; AWS SNS signs messages with a certificate; some providers send nothing usable. Argo Events supports each of these differently, per source type, and some protections only work in specific configurations. This chapter maps them precisely, together with the rest of what an EventSource does.
 
@@ -485,7 +485,7 @@ What can go wrong?
 > - **GitHub without `webhookSecret`:** go-github skips validation, so anyone can forge a push with a `ref` of their choice. Set `webhookSecret` to the same value as on GitHub.
 > - **Stripe without verification:** the source does not check `Stripe-Signature`; "only Stripe talks to us" is false on a public endpoint. Restrict source IPs at the Ingress and make the trigger fetch the event from Stripe's API before acting.
 > - **`calendar` in the same EventSource:** Recreate and rolling types cannot be mixed; the EventSource never deploys, so all three webhooks are down. Split it.
-> - **`body.ref` into a build:** a forged push makes the Workflow check out and run attacker-chosen code with a service account that can push images, which is a supply-chain compromise. Authenticate the source, filter on the expected repository and branch, and resolve the revision from Git rather than trusting the payload ([[::restricted::]]).
+> - **`body.ref` into a build:** a forged push makes the Workflow check out and run attacker-chosen code with a service account that can push images, which is a supply-chain compromise. Authenticate the source, filter on the expected repository and branch, and resolve the revision from Git rather than trusting the payload ([[07 - Threat Model - Argo Workflows]]).
 
 ## Common interview and system-design question
 
@@ -493,6 +493,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[04 - Sensors, Dependencies and Filters]] to see how the Sensor selects and filters the events this chapter put on the bus, and then [[::restricted::]] for the full attacker's view of the endpoint you just exposed.
+Read [[04 - Sensors, Dependencies and Filters]] to see how the Sensor selects and filters the events this chapter put on the bus, and then [[08 - Threat Model - Argo Events Webhooks]] for the full attacker's view of the endpoint you just exposed.
 
 **Next:** [[04 - Sensors, Dependencies and Filters]]

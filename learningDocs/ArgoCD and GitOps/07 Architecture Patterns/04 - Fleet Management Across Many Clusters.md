@@ -378,7 +378,7 @@ Points to notice:
 | Store credentials are narrow | Repository credentials distributed to stores are read-only and limited to `fleet-stores` | Store clusters are physically exposed |
 | Hub API endpoints are not open | Spoke API servers reachable only from the hub's egress or private paths | [[03 - Hub-and-Spoke vs Instance per Cluster]] |
 
-The attacker's view of a hub is in [[::restricted::]].
+The attacker's view of a hub is in [[03 - Threat Model - Argo CD Control Plane]].
 
 ## When to use this pattern
 
@@ -481,6 +481,6 @@ What can go wrong?
 
 ## What to build next
 
-Write your fleet's label vocabulary and one add-on ApplicationSet with per-ring revisions, then read [[05 - Secrets in GitOps]] for producing the cluster Secrets that cannot avoid static credentials. For the security side of running many control planes, read [[::restricted::]].
+Write your fleet's label vocabulary and one add-on ApplicationSet with per-ring revisions, then read [[05 - Secrets in GitOps]] for producing the cluster Secrets that cannot avoid static credentials. For the security side of running many control planes, read [[03 - Threat Model - Argo CD Control Plane]].
 
 **Next:** [[05 - Secrets in GitOps]]

@@ -80,7 +80,7 @@ For each object, the `export` function deletes the whole `metadata` block and pu
 | `argocd-cmd-params-cm` | Process tuning is back to defaults; `application.namespaces` is empty, so applications in other namespaces are not reconciled (and are not imported, see below) |
 | Secrets referenced from `argocd-cm` as `$<secret>:<key>` (labelled `app.kubernetes.io/part-of: argocd`, as [[09 - Configuration Surfaces]] requires) | SSO client secrets and similar references resolve to nothing; logins fail |
 | `argocd-notifications-cm`, `argocd-notifications-secret` | No notifications |
-| `argocd-gpg-keys-cm` | Projects that require signed commits fail to compare ([[::restricted::]]) |
+| `argocd-gpg-keys-cm` | Projects that require signed commits fail to compare ([[02 - Supply Chain and Source Integrity]]) |
 | TLS Secrets (`argocd-server-tls`, `argocd-repo-server-tls`, `argocd-dex-server-tls`, `argocd-commit-server-tls`), `argocd-commit-server-gpg-signing-key`, `argocd-redis` | Regenerated, re-issued, or (for the signing key) hydrated commits are no longer signed with the old key |
 | Anything in managed clusters (the `argocd-manager` ServiceAccount and its token Secret) | Unaffected by an Argo CD loss; needed again only if a managed cluster is rebuilt |
 

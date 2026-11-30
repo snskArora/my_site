@@ -188,7 +188,7 @@ Argo Events and GitOps meet in two places.
 **Triggers create things that are not in Git.** A Sensor that creates a Deployment directly bypasses Git, review and drift detection, which is the push model GitOps tries to retire ([[03 - Push vs Pull Delivery]]). The patterns that keep GitOps intact are:
 
 - The trigger submits a Workflow from a WorkflowTemplate that is itself in Git. The event chooses *when*; Git decides *what*.
-- The trigger (or the Workflow it starts) writes a commit, for example an image tag bump, and Argo CD deploys it. The event changes Git, never the cluster directly ([[::restricted::]]).
+- The trigger (or the Workflow it starts) writes a commit, for example an image tag bump, and Argo CD deploys it. The event changes Git, never the cluster directly ([[06 - End-to-End Delivery with the Argo Projects]]).
 - The trigger only asks Argo CD to act, for example through an HTTP trigger to the Argo CD API, so the Application stays the source of truth.
 
 ## Example

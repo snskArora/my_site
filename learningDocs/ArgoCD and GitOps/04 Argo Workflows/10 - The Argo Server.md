@@ -652,6 +652,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[11 - Scaling and Operating Argo Workflows]], which covers the workflow archive and node-status offloading that the server reads, plus the metrics, garbage collection, upgrades and recovery of the whole installation. Then use [[::restricted::]] to attack the server and controller together.
+Read [[11 - Scaling and Operating Argo Workflows]], which covers the workflow archive and node-status offloading that the server reads, plus the metrics, garbage collection, upgrades and recovery of the whole installation. Then use [[07 - Threat Model - Argo Workflows]] to attack the server and controller together.
 
 **Next:** [[11 - Scaling and Operating Argo Workflows]]

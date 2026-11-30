@@ -14,7 +14,7 @@
 
 Asha's pipeline builds `registry.example.com/guestbook:2.4.1`, and the team wants the pipeline to go red when the new version does not reach `staging` healthy. The first attempt is three lines: push the new tag to the config repository, run `argocd app sync guestbook-staging`, run `argocd app wait guestbook-staging`. It works for a week. Then a pipeline goes green although the pods still run `2.4.0`, because `app wait` returned before Argo CD had even noticed the commit. Another pipeline hangs for six hours, because a failed sync left the app `OutOfSync` and `app wait` has no timeout by default. A third reports a diff where there was none, because the script treated exit code 1 as "differences found".
 
-The CLI is a thin client of the Argo CD API, and each command has precise semantics: what it waits for, what it considers done, and how it signals failure. Those semantics are in the source, and in a few places the help text disagrees with the code. This chapter is about using the CLI from automation correctly. Troubleshooting the things it reports is in [[07 - The Troubleshooting Playbook]]; the full command list is in [[::restricted::]].
+The CLI is a thin client of the Argo CD API, and each command has precise semantics: what it waits for, what it considers done, and how it signals failure. Those semantics are in the source, and in a few places the help text disagrees with the code. This chapter is about using the CLI from automation correctly. Troubleshooting the things it reports is in [[07 - The Troubleshooting Playbook]]; the full command list is in [[01 - argocd CLI Cheatsheet]].
 
 ## Two shapes of CI integration
 
@@ -376,6 +376,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[09 - Release Cadence, Support and Feature Maturity]] to plan CLI and server upgrades together, then [[::restricted::]] for the full command reference, and [[02 - Environment Promotion Patterns]] for how pipelines like this one move a change from `staging` to `prod`.
+Read [[09 - Release Cadence, Support and Feature Maturity]] to plan CLI and server upgrades together, then [[01 - argocd CLI Cheatsheet]] for the full command reference, and [[02 - Environment Promotion Patterns]] for how pipelines like this one move a change from `staging` to `prod`.
 
 **Next:** [[09 - Release Cadence, Support and Feature Maturity]]

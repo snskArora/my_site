@@ -13,7 +13,7 @@
 
 ## The problem
 
-Argo CD has no configuration file. Its behaviour is spread across a dozen Kubernetes objects plus environment variables, flags, mounted files and annotations, and each surface has its own reload rules. The classic support questions all come from this: "I changed `argocd-cm` and nothing happened", "my SSO secret reference is not resolved", "the setting works on one component but not another", "Argo CD keeps overwriting the Secret I manage in Git". This chapter is the map of surfaces and the rules for each. It does not list every key: [[::restricted::]] does that. It explains where keys live, who reads them, and when they apply.
+Argo CD has no configuration file. Its behaviour is spread across a dozen Kubernetes objects plus environment variables, flags, mounted files and annotations, and each surface has its own reload rules. The classic support questions all come from this: "I changed `argocd-cm` and nothing happened", "my SSO secret reference is not resolved", "the setting works on one component but not another", "Argo CD keeps overwriting the Secret I manage in Git". This chapter is the map of surfaces and the rules for each. It does not list every key: [[03 - Configuration Keys Reference]] does that. It explains where keys live, who reads them, and when they apply.
 
 ## The surfaces at a glance
 
@@ -123,7 +123,7 @@ explicit command-line flag  >  environment variable (from argocd-cmd-params-cm o
 - **One exception is live.** The `<component>.profile.enabled` keys are mounted as a file (`/home/argocd/params/profiler.enabled`), not as an environment variable, so the pprof endpoints can be switched on without a restart once the kubelet refreshes the volume.
 - **Some knobs have no ConfigMap key at all.** Variables such as `ARGOCD_APPLICATION_TREE_SHARD_SIZE`, `ARGOCD_PAUSE_GEN_AFTER_FAILED_ATTEMPTS` or `ARGOCD_GRPC_MAX_SIZE_MB` must be set directly on the container. Flags such as the Redis TLS flags must be added as container arguments.
 
-The full list of keys with their defaults is `docs/operator-manual/argocd-cmd-params-cm.yaml` at the tag, summarised in [[::restricted::]].
+The full list of keys with their defaults is `docs/operator-manual/argocd-cmd-params-cm.yaml` at the tag, summarised in [[03 - Configuration Keys Reference]].
 
 > [!warning] Three `argocd-cm` keys behave like process parameters
 > The controller and repo server manifests also read `timeout.reconciliation`, `timeout.hard.reconciliation` and `timeout.reconciliation.jitter` from **`argocd-cm`** through `configMapKeyRef` (into `ARGOCD_RECONCILIATION_TIMEOUT`, `ARGOCD_HARD_RECONCILIATION_TIMEOUT` and `ARGOCD_RECONCILIATION_JITTER`; the repo server reads only the first). Although they sit in `argocd-cm`, they need a restart of the controller (and of the repo server for `timeout.reconciliation`) to take effect. `docs/operator-manual/high_availability.md` says the same: "Restart the argocd-application-controller to apply this change."
@@ -190,7 +190,7 @@ Per-object behaviour lives on the objects themselves:
 | On managed resources | `argocd.argoproj.io/sync-options`, `argocd.argoproj.io/sync-wave`, `argocd.argoproj.io/hook`, `argocd.argoproj.io/compare-options` | [[05 - Sync Options]], [[06 - Sync Phases, Waves and Hooks]] |
 | On Secrets | `argocd.argoproj.io/secret-type: repository`, `repo-creds`, `repository-write`, `cluster` | [[08 - Private Repositories and Credential Templates]], [[01 - Cluster Management and Credentials]] |
 
-A complete list is in [[::restricted::]].
+A complete list is in [[04 - Annotations and Labels Reference]].
 
 ## Example
 

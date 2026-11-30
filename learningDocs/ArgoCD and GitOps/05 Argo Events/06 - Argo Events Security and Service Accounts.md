@@ -215,7 +215,7 @@ The GitHub security advisory list for `argoproj/argo-events` (read 2026-11-30) c
 | GHSA-5q86-62xr-3r57 (CVE-2022-31054) | High | v1.7.1 | Several webhook-style EventSources read request bodies with `ioutil.ReadAll`, so a large request could exhaust memory | Untrusted input needs size limits ([[03 - EventSources and Webhook Authentication]] covers the current body limits) |
 | GHSA-qpgx-64h2-gc3c (CVE-2022-25856) | High | v1.7.1 | Path traversal in the Git trigger source through symlinks or `../` | Remote trigger sources are code supplied by someone other than the Sensor's reviewer |
 
-The last two came from a security audit by Ada Logics, "sponsored by CNCF and facilitated by OSTIF", as both advisories credit. [[::restricted::]] compares them with advisories across the Argo projects.
+The last two came from a security audit by Ada Logics, "sponsored by CNCF and facilitated by OSTIF", as both advisories credit. [[09 - Past Argo Advisories and What They Teach]] compares them with advisories across the Argo projects.
 
 ## Example
 
@@ -540,6 +540,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[07 - Argo Events HA, DR and Operations]] to run the hardened setup reliably: replicas and leader election, backups of the bus, metrics, the namespaced install and the admission webhook. Then work through [[::restricted::]] for a full attacker's view of an internet-facing EventSource.
+Read [[07 - Argo Events HA, DR and Operations]] to run the hardened setup reliably: replicas and leader election, backups of the bus, metrics, the namespaced install and the admission webhook. Then work through [[08 - Threat Model - Argo Events Webhooks]] for a full attacker's view of an internet-facing EventSource.
 
 **Next:** [[07 - Argo Events HA, DR and Operations]]

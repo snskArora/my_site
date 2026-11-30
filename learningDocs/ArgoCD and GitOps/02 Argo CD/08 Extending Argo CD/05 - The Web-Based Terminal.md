@@ -177,7 +177,7 @@ There is no maximum session duration. Pings every 5 seconds keep an idle session
 | Serve Argo CD on its own hostname with HTTPS and the cookie's `Secure` flag (no `--insecure` without TLS at the edge) | The session cookie is what opens the WebSocket; see the cookie section in [[03 - The API Server]] |
 | Run a release that includes the fixes for GHSA-c8xw-vjgf-94hr and GHSA-v8wx-v5jq-qhhw | Every v3 release does |
 
-For multi-tenant instances, combine this with the project design in [[06 - Sync Impersonation and Multi-Tenant Designs]] and the threat model in [[::restricted::]].
+For multi-tenant instances, combine this with the project design in [[06 - Sync Impersonation and Multi-Tenant Designs]] and the threat model in [[05 - Threat Model - Multi-Tenant Argo CD]].
 
 ## Example
 

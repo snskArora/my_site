@@ -72,7 +72,7 @@ A ClusterWorkflowTemplate is referenced with `clusterScope: true`, either in `te
 - **v4.1 UI.** The Submit panel can now set the target namespace when submitting a ClusterWorkflowTemplate (`docs/new-features.md`).
 
 > [!danger] A ClusterWorkflowTemplate is code that every namespace runs
-> Whoever can update a ClusterWorkflowTemplate changes what runs inside every namespace that references it, with each namespace's service account and Secrets. Treat `update` on `clusterworkflowtemplates` as cluster-admin-equivalent for the tenants that use them, manage them through Git with review (Argo CD works well), pin images by digest, and avoid templates that take a command or image as a parameter. The same applies within a namespace to `update` on `workflowtemplates`. [[::restricted::]] develops this.
+> Whoever can update a ClusterWorkflowTemplate changes what runs inside every namespace that references it, with each namespace's service account and Secrets. Treat `update` on `clusterworkflowtemplates` as cluster-admin-equivalent for the tenants that use them, manage them through Git with review (Argo CD works well), pin images by digest, and avoid templates that take a command or image as a parameter. The same applies within a namespace to `update` on `workflowtemplates`. [[07 - Threat Model - Argo Workflows]] develops this.
 
 ## CronWorkflows
 

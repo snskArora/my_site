@@ -91,7 +91,7 @@ Properties:
 | Concern | Push (CI deploys) | Pull (agent reconciles) |
 |---|---|---|
 | Where cluster credentials live | CI system, for every cluster | Agent; in-cluster agents use a local service account |
-| What an attacker gains by compromising CI | Direct write to clusters | Write to Git, which is reviewed, versioned and visible; still serious ([[::restricted::]]) |
+| What an attacker gains by compromising CI | Direct write to clusters | Write to Git, which is reviewed, versioned and visible; still serious ([[02 - Supply Chain and Source Integrity]]) |
 | Inbound network exposure of the cluster | API server reachable from CI runners | None needed for an in-cluster agent |
 | Drift detection | None between runs | Continuous |
 | Latency from merge to deploy | Immediate when the pipeline runs | Next refresh, or seconds with webhooks |
