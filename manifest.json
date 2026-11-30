@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "8f7e2909433261c73f8e3ddaf02045556489a3fa"
+    "commit": "ae190a8148e4f8acb08ea6c26a99e4cb12a8c9f1"
   },
   "folders": [
     "posts",
@@ -117,6 +117,536 @@
       "id": "c05940",
       "published": "2026-11-21T16:53:46+05:30",
       "updated": "2026-11-28T21:55:16+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/00 - How to Read This Book.md": {
+      "id": "838aef",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/_landing.md": {
+      "id": "dda962",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/01 - What GitOps Is.md": {
+      "id": "04249d",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/02 - Desired State and Reconciliation Loops.md": {
+      "id": "bb6dcd",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/03 - Push vs Pull Delivery.md": {
+      "id": "c04ccc",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/04 - Git as the Source of Truth.md": {
+      "id": "b4d85f",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/05 - Repository Layouts.md": {
+      "id": "383cdc",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/06 - Environments and Promotion Models.md": {
+      "id": "823ff3",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/07 - Drift and Self-Healing.md": {
+      "id": "29d947",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/08 - The GitOps Tool Landscape.md": {
+      "id": "e75f1e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/01 GitOps Foundations/_landing.md": {
+      "id": "257ec1",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/_landing.md": {
+      "id": "a3e705",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/01 - Argo CD Architecture Overview.md": {
+      "id": "ec1f0d",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/02 - The Application Resource End to End.md": {
+      "id": "c2b433",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/03 - The API Server.md": {
+      "id": "d28e5a",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/04 - The Repo Server.md": {
+      "id": "a4da0a",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/05 - The Application Controller.md": {
+      "id": "a5c19c",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/06 - The Cluster Cache.md": {
+      "id": "dbd9f4",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/07 - Redis and the Caching Layers.md": {
+      "id": "2ef510",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/08 - The Commit Server.md": {
+      "id": "451cdc",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/09 - Configuration Surfaces.md": {
+      "id": "a606b4",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/10 - Installation Flavours.md": {
+      "id": "cd566c",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/_landing.md": {
+      "id": "4232c4",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/01 - Application Sources and Tool Detection.md": {
+      "id": "a4f090",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/02 - Directories and Jsonnet.md": {
+      "id": "e01d37",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/03 - Kustomize in Argo CD.md": {
+      "id": "96c90e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/04 - Helm in Argo CD.md": {
+      "id": "fce447",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/05 - OCI Sources.md": {
+      "id": "925c0d",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/06 - Multiple Sources.md": {
+      "id": "51ec01",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/07 - Config Management Plugins.md": {
+      "id": "33ac0e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/08 - Private Repositories and Credential Templates.md": {
+      "id": "a7f84c",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/09 - The Source Hydrator.md": {
+      "id": "18caed",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/02 Sources and Manifest Generation/_landing.md": {
+      "id": "12af08",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/01 - Refresh, Hard Refresh and Sync.md": {
+      "id": "c8c033",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/02 - How Diffing Works.md": {
+      "id": "2bad5e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/03 - Diff Customization and ignoreDifferences.md": {
+      "id": "af3eac",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/04 - Resource Tracking.md": {
+      "id": "0e3c8c",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/05 - Sync Options.md": {
+      "id": "7a1449",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/06 - Sync Phases, Waves and Hooks.md": {
+      "id": "366a6a",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/07 - Automated Sync, Self-Heal and Prune.md": {
+      "id": "3c974a",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/08 - Selective Sync, Sync Windows and Skip Reconcile.md": {
+      "id": "12c3f4",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/09 - Health Assessment and Lua Health Checks.md": {
+      "id": "294976",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/10 - Resource Actions.md": {
+      "id": "e65ca7",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/11 - Orphaned Resources, Finalizers and Application Deletion.md": {
+      "id": "edc481",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/12 - Reconciliation Timing and Webhooks.md": {
+      "id": "cfbc3b",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/03 Sync, Diff and Health/_landing.md": {
+      "id": "c0ee97",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/04 Projects, RBAC and Multi-Tenancy/01 - AppProjects.md": {
+      "id": "da8aa8",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/04 Projects, RBAC and Multi-Tenancy/02 - The RBAC Model and Policy Language.md": {
+      "id": "a57441",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/04 Projects, RBAC and Multi-Tenancy/03 - Local Users, Accounts and API Tokens.md": {
+      "id": "a19a7a",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/04 Projects, RBAC and Multi-Tenancy/04 - SSO in Argo CD.md": {
+      "id": "cff72e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/04 Projects, RBAC and Multi-Tenancy/05 - Applications in Any Namespace.md": {
+      "id": "f39016",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/04 Projects, RBAC and Multi-Tenancy/06 - Sync Impersonation and Multi-Tenant Designs.md": {
+      "id": "a45ca3",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/04 Projects, RBAC and Multi-Tenancy/_landing.md": {
+      "id": "e202dd",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/01 - ApplicationSet Controller Architecture.md": {
+      "id": "99265d",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/02 - List, Cluster and Git Generators.md": {
+      "id": "bf69a5",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/03 - SCM Provider, Pull Request and Other Generators.md": {
+      "id": "a2cd64",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/04 - Matrix, Merge and Post Selectors.md": {
+      "id": "f19504",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/05 - ApplicationSet Templates and Go Templates.md": {
+      "id": "a91f35",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/06 - Controlling Resource Modification and Deletion.md": {
+      "id": "14ef67",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/07 - Progressive Syncs.md": {
+      "id": "661d08",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/08 - ApplicationSet Security.md": {
+      "id": "29b933",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/05 ApplicationSets/_landing.md": {
+      "id": "9f032e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/01 - Cluster Management and Credentials.md": {
+      "id": "cbce1a",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/02 - App of Apps and Cluster Bootstrapping.md": {
+      "id": "649a09",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/03 - Hub-and-Spoke vs Instance per Cluster.md": {
+      "id": "6d74c8",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/04 - Controller Sharding and Dynamic Cluster Distribution.md": {
+      "id": "9acb55",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/05 - Manifest Generation at Scale.md": {
+      "id": "e0a0bd",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/06 - Argo CD High Availability.md": {
+      "id": "bd2c79",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/07 - The Argo CD Agent.md": {
+      "id": "059a9e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/_landing.md": {
+      "id": "08425e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/01 - Declarative Setup and Self-Management.md": {
+      "id": "ed58dd",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/02 - Upgrades and Breaking Changes.md": {
+      "id": "d564f7",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/03 - Argo CD Metrics and Alerting.md": {
+      "id": "12e790",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/04 - Logs, Tracing and Observability.md": {
+      "id": "833a9e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/05 - Argo CD Disaster Recovery and Backups.md": {
+      "id": "d41878",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/06 - Performance Tuning.md": {
+      "id": "b11d50",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/07 - The Troubleshooting Playbook.md": {
+      "id": "8120a7",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/08 - CI Integration and the argocd CLI.md": {
+      "id": "96bfe0",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/09 - Release Cadence, Support and Feature Maturity.md": {
+      "id": "33e9df",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/07 Operations/_landing.md": {
+      "id": "a0dcbe",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/08 Extending Argo CD/01 - Notifications.md": {
+      "id": "0f5d6a",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/08 Extending Argo CD/02 - Notifications Internals and Troubleshooting.md": {
+      "id": "2e844e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/08 Extending Argo CD/03 - UI Extensions and Proxy Extensions.md": {
+      "id": "060c9c",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/08 Extending Argo CD/04 - Deep Links, External URLs, Badges and UI Customization.md": {
+      "id": "0e936c",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/08 Extending Argo CD/05 - The Web-Based Terminal.md": {
+      "id": "a10f16",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/02 Argo CD/08 Extending Argo CD/_landing.md": {
+      "id": "d437a3",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/01 - Why Progressive Delivery.md": {
+      "id": "ed53a8",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/02 - Rollouts Architecture and the Rollout Resource.md": {
+      "id": "dee94e",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/03 - Blue-Green Deployments.md": {
+      "id": "57c5d2",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/04 - Canary Deployments.md": {
+      "id": "f57be6",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/05 - Traffic Management and Plugins.md": {
+      "id": "2317a0",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/06 - Analysis and Metric Providers.md": {
+      "id": "dc19e7",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/07 - Experiments.md": {
+      "id": "66e061",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/08 - Rollouts with Argo CD.md": {
+      "id": "136955",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/09 - Operating Rollouts.md": {
+      "id": "4c92e8",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/10 - Migrating Deployments to Rollouts.md": {
+      "id": "8c50b7",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/03 Argo Rollouts/_landing.md": {
+      "id": "315552",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/01 - Workflow Concepts and Architecture.md": {
+      "id": "55c7ab",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/02 - Template Types.md": {
+      "id": "867ede",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/03 - Steps and DAGs.md": {
+      "id": "58a646",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/04 - Parameters, Variables and Expressions.md": {
+      "id": "cf2b5f",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/05 - Artifacts and Artifact Repositories.md": {
+      "id": "becdc6",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/06 - WorkflowTemplates and CronWorkflows.md": {
+      "id": "97517d",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/07 - Retries, Exit Handlers, Lifecycle Hooks and Memoization.md": {
+      "id": "75ad53",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/08 - Synchronization, Parallelism and Workflow Restrictions.md": {
+      "id": "5a8aa1",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/10 - The Argo Server.md": {
+      "id": "dfab60",
+      "published": "2026-11-30T17:54:20+05:30",
+      "updated": "2026-11-30T17:54:20+05:30"
     },
     "learningDocs/IAM and Ory/00 - How to Use This Book.md": {
       "id": "853c1b",
