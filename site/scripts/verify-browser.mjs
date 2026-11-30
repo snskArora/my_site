@@ -86,14 +86,28 @@ if (await seriesFold.count()) {
       open: fold.open,
       first: !fold.parentElement.previousElementSibling?.matches('section'),
       loose: top.filter((li) => li.matches('.leaf')).length,
-      closedTop: top.filter((li) => li.matches('.branch') && !li.querySelector(':scope > details').open).length,
-      openNested: fold.querySelectorAll('ul.tree ul.tree details[open]').length,
+      openSeries: fold.querySelectorAll('ul.tree details[open]').length,
     };
   });
-  if (!state.open || !state.first || state.loose || state.closedTop || state.openNested) problems.push(`[interact] Series box is wrong: ${JSON.stringify(state)}`);
+  if (!state.open || !state.first || state.loose || state.openSeries) problems.push(`[interact] Series box is wrong: ${JSON.stringify(state)}`);
   await seriesFold.locator(':scope > summary').click();
   if (await seriesFold.evaluate((d) => d.open)) problems.push('[interact] Series box did not collapse');
   await seriesFold.locator(':scope > summary').click();
+}
+const branch = page.locator('[data-fold="series"] li.branch').first();
+if (await branch.count()) {
+  const details = branch.locator(':scope > details');
+  const toggle = details.locator(':scope > summary > .toggle');
+  const before = page.url();
+  for (const open of [true, false]) {
+    await toggle.click();
+    if ((await details.evaluate((d) => d.open)) !== open || page.url() !== before) problems.push(`[interact] series arrow did not ${open ? 'expand' : 'collapse'} in place`);
+  }
+  const link = details.locator(':scope > summary > a.label');
+  const target = new URL(await link.getAttribute('href'), origin).pathname;
+  await link.click();
+  await page.waitForURL((url) => url.pathname === target, { timeout: 5000 }).catch(() => problems.push(`[interact] series name did not open ${target}`));
+  await page.goto(`${origin}${base}`, { waitUntil: 'networkidle' });
 }
 const latestCount = await page.locator('section[aria-labelledby="latest-heading"] time').count();
 if (latestCount < 1 || latestCount > 6) problems.push(`[interact] Latest shows ${latestCount} posts, expected 1 to 6`);

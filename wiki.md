@@ -68,7 +68,8 @@ Moving a post between series keeps its URL. Renaming the file changes the slug p
 ### Ordering
 
 - Section index (`/blogs` and the notes index), top to bottom: intro, Series, Latest, "All posts" / "All notes", Tags.
-- Series box: collapsible and open by default, with each top-level series open and its sub-series closed. It leaves out posts that are not in a series, and is hidden when there are no series (D79).
+- Series box: collapsible and open by default, listing the top-level series, each closed until clicked. It leaves out posts that are not in a series, and is hidden when there are no series (D79).
+- In every tree, the arrow (or the empty part of the row) opens or closes a series, and its name links to the series page (D80).
 - Latest: the 6 newest posts by publish date, newest first.
 - The Series box, the "All posts" tree and series pages: series and sub-series alphabetically, then posts oldest to newest. Sub-series come before posts at every level.
 - Tag pages: newest first.
