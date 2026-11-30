@@ -474,6 +474,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[08 - ApplicationSet Security]] next: RollingSync gives the ApplicationSet controller the power to sync, which matters when you decide who may write ApplicationSets. Then compare RollingSync with the promotion designs in [[::restricted::]] and the fleet designs in [[::restricted::]].
+Read [[08 - ApplicationSet Security]] next: RollingSync gives the ApplicationSet controller the power to sync, which matters when you decide who may write ApplicationSets. Then compare RollingSync with the promotion designs in [[02 - Environment Promotion Patterns]] and the fleet designs in [[04 - Fleet Management Across Many Clusters]].
 
 **Next:** [[08 - ApplicationSet Security]]

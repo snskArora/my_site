@@ -36,7 +36,7 @@ flowchart TD
 | Shared agent pod | `http`, `plugin` | `HTTP`, `Plugin` | `executeHTTPTemplate`, `executePluginTemplate` add the template to `woc.taskSet`; `taskSetReconciliation` writes the `WorkflowTaskSet` and creates the agent pod |
 | No pod | `suspend` | `Suspend` | `executeSuspend` marks the node `Running` and requeues the workflow at the resume time |
 
-`Template.IsPodType` in `pkg/apis/workflow/v1alpha1/workflow_types.go` is true for exactly the first two rows, and `Template.GetNodeType` returns `Pod` for all five of those types (or `Retry` if the template has a `retryStrategy`). The pod model itself, including the `init`, `wait` and `main` containers and the Beta init-less layout, is the subject of [[::restricted::]].
+`Template.IsPodType` in `pkg/apis/workflow/v1alpha1/workflow_types.go` is true for exactly the first two rows, and `Template.GetNodeType` returns `Pod` for all five of those types (or `Retry` if the template has a `retryStrategy`). The pod model itself, including the `init`, `wait` and `main` containers and the Beta init-less layout, is the subject of [[09 - Executors, the Pod Model and Security Context]].
 
 ## Container
 
@@ -214,8 +214,8 @@ The `Template` struct carries fields beyond the type-specific block. Some apply 
 | `activeDeadlineSeconds` | Leaf templates ("only valid for leaf templates") | The pod's `activeDeadlineSeconds` | |
 | `metadata` | Pod templates | Labels and annotations on the pod | |
 | `nodeSelector`, `affinity`, `tolerations`, `schedulerName`, `priorityClassName` | Pod templates | Scheduling | |
-| `serviceAccountName`, `automountServiceAccountToken`, `securityContext`, `podSpecPatch`, `podResources`, `resourceClaims` | Pod templates | Pod identity and pod spec overrides; `podResources` and `resourceClaims` are new in v4.1 | [[::restricted::]] |
-| `volumes`, `initContainers`, `sidecars` | Pod templates | Extra volumes and containers. When all main containers have exited (or one exits non-zero) the controller terminates the pod's remaining containers (`podHasContainerNeedingTermination`, `cleanUpPod`) | [[::restricted::]] |
+| `serviceAccountName`, `automountServiceAccountToken`, `securityContext`, `podSpecPatch`, `podResources`, `resourceClaims` | Pod templates | Pod identity and pod spec overrides; `podResources` and `resourceClaims` are new in v4.1 | [[09 - Executors, the Pod Model and Security Context]] |
+| `volumes`, `initContainers`, `sidecars` | Pod templates | Extra volumes and containers. When all main containers have exited (or one exits non-zero) the controller terminates the pod's remaining containers (`podHasContainerNeedingTermination`, `cleanUpPod`) | [[09 - Executors, the Pod Model and Security Context]] |
 | `daemon` | Pod templates | The node counts as done once the pod is running and ready, and the pod is killed when the enclosing steps or DAG scope ends (`killDaemonedChildren`), "useful for starting up services to be tested" | |
 | `archiveLocation` | Pod templates | Where logs and artifacts go | [[05 - Artifacts and Artifact Repositories]] |
 | `parallelism`, `failFast` | Steps and DAG only (`validateLeaf` rejects `parallelism` on leaves) | Limit concurrent children | [[03 - Steps and DAGs]] |

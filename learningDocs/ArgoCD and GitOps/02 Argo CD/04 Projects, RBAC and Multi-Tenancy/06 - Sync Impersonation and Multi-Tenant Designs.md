@@ -127,7 +127,7 @@ Five common designs, from loosest to strictest:
 4. **An instance per tenant or per environment.** A namespace-scoped or cluster-scoped Argo CD per team, each with its own credentials. Strong isolation, at the price of many control planes to upgrade and observe.
 5. **Hub with agents.** The Argo CD Agent splits control plane and workload clusters differently ([[07 - The Argo CD Agent]]); it changes where credentials live rather than replacing projects and RBAC.
 
-What stays shared even in design 3, and deserves its own review: the repo server runs every tenant's manifest generation, including config management plugins ([[04 - The Repo Server]], [[::restricted::]]); repository and cluster credentials are visible to anyone who can reference them through a project, unless they are project-scoped; and anyone who can edit an AppProject can widen every boundary at once. The full pattern is in [[::restricted::]] and the attacker's view in [[::restricted::]].
+What stays shared even in design 3, and deserves its own review: the repo server runs every tenant's manifest generation, including config management plugins ([[04 - The Repo Server]], [[05 - Threat Model - Repo Server and Manifest Generation]]); repository and cluster credentials are visible to anyone who can reference them through a project, unless they are project-scoped; and anyone who can edit an AppProject can widen every boundary at once. The full pattern is in [[03 - Platform-Team Multi-Tenancy]] and the attacker's view in [[::restricted::]].
 
 ## Example
 
@@ -369,6 +369,6 @@ What can go wrong?
 
 ## What to build next
 
-Write `destinationServiceAccounts` and the matching Kubernetes RBAC for one real team, and test them with `kubectl auth can-i --as`. Then move on to [[02 Argo CD/05 ApplicationSets/_landing]], where Applications are generated rather than written, and come back to [[::restricted::]] and [[::restricted::]] for the complete design and its attack surface.
+Write `destinationServiceAccounts` and the matching Kubernetes RBAC for one real team, and test them with `kubectl auth can-i --as`. Then move on to [[02 Argo CD/05 ApplicationSets/_landing]], where Applications are generated rather than written, and come back to [[03 - Platform-Team Multi-Tenancy]] and [[::restricted::]] for the complete design and its attack surface.
 
 **Next:** [[02 Argo CD/05 ApplicationSets/_landing]]

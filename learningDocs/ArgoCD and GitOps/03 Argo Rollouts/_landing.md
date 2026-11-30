@@ -52,6 +52,6 @@ Explain, in five minutes and with a diagram, what happens between a merged image
 
 ### What to build next
 
-Read [[::restricted::]] next for container-native pipelines, or go back to [[02 Argo CD/_landing]] to see the Argo CD side of the join.
+Read [[04 Argo Workflows/_landing]] next for container-native pipelines, or go back to [[02 Argo CD/_landing]] to see the Argo CD side of the join.
 
 **Next:** [[01 - Why Progressive Delivery]]

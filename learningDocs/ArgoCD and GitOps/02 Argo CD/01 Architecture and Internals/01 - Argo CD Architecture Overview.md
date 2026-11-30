@@ -400,7 +400,7 @@ The order in which a component comes to life, using the API server and repo serv
 ## Exercises
 
 1. Open `manifests/install.yaml` at v3.6.3 and list every container image it pulls. Explain why the Dex pod has an init container that uses the Argo CD image.
-2. Read `argocd-repo-server-network-policy`, then design a NetworkPolicy that lets an Argo CD Image Updater pod call the repo server, and decide whether you would also require mutual TLS.
+2. Read `argocd-repo-server-network-policy`, then list which components it admits and why, then design a NetworkPolicy that lets a hypothetical new in-cluster client reach the repo server, and decide whether you would also require mutual TLS. (Argo CD Image Updater does not need such a rule: it talks to the Kubernetes API and Git directly, see [[01 - Image Updater Architecture]].)
 3. Draw from memory the connection diagram in this chapter, including ports. Compare and fix.
 4. Read `server/server.go`, `newArgoCDServiceSet`, and list which services receive the repo server client. Predict which UI screens break if the repo server is down but the controller is healthy.
 5. On your own cluster, if you have one, compare the effective `argocd-cmd-params-cm` with the defaults in the example and explain each difference.
@@ -423,7 +423,7 @@ What can go wrong?
 > - **Repo server on a LoadBalancer:** it authenticates no one by default and will render any repository with any credentials sent to it, and run Helm, Kustomize and plugins on the input. Anyone who can reach it can use it as a rendering and fetch service inside your network, and probe internal Git hosts. Keep it internal, and if another client needs it, use a NetworkPolicy plus mutual TLS.
 > - **No enforced NetworkPolicies:** every pod in the cluster can reach the repo server and Redis. The Redis password helps, but Redis then becomes a target for cache poisoning attempts.
 > - **Insecure API server behind plain HTTP:** with `server.insecure`, the session cookie is set without the `Secure` flag (`setTokenCookie` passes `!server.Insecure`), so any plain-HTTP path to the same host can leak it. Terminate TLS everywhere and redirect HTTP to HTTPS at the ingress.
-> - **`argocd-secret` in public Git:** it holds `server.secretkey`, the HMAC key that signs every local session and API token. Anyone with it can mint an admin token. Use a secrets manager or sealed secrets ([[::restricted::]]).
+> - **`argocd-secret` in public Git:** it holds `server.secretkey`, the HMAC key that signs every local session and API token. Anyone with it can mint an admin token. Use a secrets manager or sealed secrets ([[05 - Secrets in GitOps]]).
 
 ## Common interview and system-design question
 

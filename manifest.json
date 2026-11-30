@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "ae190a8148e4f8acb08ea6c26a99e4cb12a8c9f1"
+    "commit": "3ef10dc02526157d84eb4cff389be51fc6ba428c"
   },
   "folders": [
     "posts",
@@ -181,7 +181,7 @@
     "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/01 - Argo CD Architecture Overview.md": {
       "id": "ec1f0d",
       "published": "2026-11-30T17:54:20+05:30",
-      "updated": "2026-11-30T17:54:20+05:30"
+      "updated": "2026-11-30T19:01:30+05:30"
     },
     "learningDocs/ArgoCD and GitOps/02 Argo CD/01 Architecture and Internals/02 - The Application Resource End to End.md": {
       "id": "c2b433",
@@ -436,7 +436,7 @@
     "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/02 - App of Apps and Cluster Bootstrapping.md": {
       "id": "649a09",
       "published": "2026-11-30T17:54:20+05:30",
-      "updated": "2026-11-30T17:54:20+05:30"
+      "updated": "2026-11-30T19:01:30+05:30"
     },
     "learningDocs/ArgoCD and GitOps/02 Argo CD/06 Multi-Cluster and Scale/03 - Hub-and-Spoke vs Instance per Cluster.md": {
       "id": "6d74c8",
@@ -606,7 +606,7 @@
     "learningDocs/ArgoCD and GitOps/04 Argo Workflows/01 - Workflow Concepts and Architecture.md": {
       "id": "55c7ab",
       "published": "2026-11-30T17:54:20+05:30",
-      "updated": "2026-11-30T17:54:20+05:30"
+      "updated": "2026-11-30T19:01:30+05:30"
     },
     "learningDocs/ArgoCD and GitOps/04 Argo Workflows/02 - Template Types.md": {
       "id": "867ede",
@@ -643,10 +643,140 @@
       "published": "2026-11-30T17:54:20+05:30",
       "updated": "2026-11-30T17:54:20+05:30"
     },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/09 - Executors, the Pod Model and Security Context.md": {
+      "id": "b157a3",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
     "learningDocs/ArgoCD and GitOps/04 Argo Workflows/10 - The Argo Server.md": {
       "id": "dfab60",
       "published": "2026-11-30T17:54:20+05:30",
-      "updated": "2026-11-30T17:54:20+05:30"
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/11 - Scaling and Operating Argo Workflows.md": {
+      "id": "ffe047",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/04 Argo Workflows/_landing.md": {
+      "id": "fa2df2",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/01 - Event-Driven Architecture with Argo Events.md": {
+      "id": "2771d0",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/02 - The EventBus.md": {
+      "id": "176e5c",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/03 - EventSources and Webhook Authentication.md": {
+      "id": "d79a0e",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/04 - Sensors, Dependencies and Filters.md": {
+      "id": "7c5cf3",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/05 - Triggers and Trigger Conditions.md": {
+      "id": "4ec3ef",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/06 - Argo Events Security and Service Accounts.md": {
+      "id": "8689dc",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/07 - Argo Events HA, DR and Operations.md": {
+      "id": "afdf70",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/05 Argo Events/_landing.md": {
+      "id": "f76a01",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/06 Image Updater and Promotion/01 - Image Updater Architecture.md": {
+      "id": "cfa9bd",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/06 Image Updater and Promotion/02 - Update Strategies and Write-Back Methods.md": {
+      "id": "1422c9",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/06 Image Updater and Promotion/03 - Registries and Authentication.md": {
+      "id": "4a347e",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/06 Image Updater and Promotion/04 - Promotion Pipelines.md": {
+      "id": "c0e23d",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/06 Image Updater and Promotion/_landing.md": {
+      "id": "481f20",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/01 - App of Apps vs ApplicationSets.md": {
+      "id": "a82deb",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/02 - Environment Promotion Patterns.md": {
+      "id": "fbb101",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/03 - Platform-Team Multi-Tenancy.md": {
+      "id": "ec494d",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/04 - Fleet Management Across Many Clusters.md": {
+      "id": "7c6abb",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/05 - Secrets in GitOps.md": {
+      "id": "edc77a",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/00 - How These Argo Threat Models Work.md": {
+      "id": "5180ec",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/02 - Argo CD Security Model and Hardening.md": {
+      "id": "c3c929",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/03 - Supply Chain and Source Integrity.md": {
+      "id": "573073",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/04 - Threat Model - Argo CD Control Plane.md": {
+      "id": "d39fc9",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
+    },
+    "learningDocs/ArgoCD and GitOps/08 Security and Threat Models/05 - Threat Model - Repo Server and Manifest Generation.md": {
+      "id": "7fce9a",
+      "published": "2026-11-30T19:01:30+05:30",
+      "updated": "2026-11-30T19:01:30+05:30"
     },
     "learningDocs/IAM and Ory/00 - How to Use This Book.md": {
       "id": "853c1b",

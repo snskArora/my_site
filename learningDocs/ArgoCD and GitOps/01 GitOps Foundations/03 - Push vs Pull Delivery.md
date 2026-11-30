@@ -91,7 +91,7 @@ Properties:
 | Concern | Push (CI deploys) | Pull (agent reconciles) |
 |---|---|---|
 | Where cluster credentials live | CI system, for every cluster | Agent; in-cluster agents use a local service account |
-| What an attacker gains by compromising CI | Direct write to clusters | Write to Git, which is reviewed, versioned and visible; still serious ([[::restricted::]]) |
+| What an attacker gains by compromising CI | Direct write to clusters | Write to Git, which is reviewed, versioned and visible; still serious ([[03 - Supply Chain and Source Integrity]]) |
 | Inbound network exposure of the cluster | API server reachable from CI runners | None needed for an in-cluster agent |
 | Drift detection | None between runs | Continuous |
 | Latency from merge to deploy | Immediate when the pipeline runs | Next refresh, or seconds with webhooks |
@@ -164,7 +164,7 @@ In practice, almost every GitOps setup still has CI. The split that keeps the be
 3. Argo CD pulls the new commit and reconciles.
 4. CI optionally waits for the result through the Argo CD API (`argocd app wait --health`), using a token scoped to read the one Application.
 
-What CI should *not* do is hold cluster credentials or call `argocd app sync --local`, which deploys manifests that never reached Git ([[01 - What GitOps Is]]). Calling `argocd app sync` without `--local` is a push *trigger* for a pull: Argo CD still syncs from Git. Automated image promotion is covered in [[::restricted::]] and [[::restricted::]].
+What CI should *not* do is hold cluster credentials or call `argocd app sync --local`, which deploys manifests that never reached Git ([[01 - What GitOps Is]]). Calling `argocd app sync` without `--local` is a push *trigger* for a pull: Argo CD still syncs from Git. Automated image promotion is covered in [[01 - Image Updater Architecture]] and [[04 - Promotion Pipelines]].
 
 ## Example
 

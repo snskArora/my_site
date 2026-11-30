@@ -79,8 +79,8 @@ This is the default model for most teams, and the rest of this list are variatio
 
 A refinement of model 1: each environment's overlay or values file holds a small, well-known version field, and promotion changes only that field. Kustomize's `images` entry (`newTag` or `digest`) or a Helm values key such as `image.tag` are the usual places.
 
-- **Mechanism options:** CI (`kustomize edit set image` in the target directory, then a pull request, as in [[03 - Push vs Pull Delivery]]); or Argo CD Image Updater, which watches a registry and writes new versions back ([[::restricted::]]).
-- **Image Updater write-back:** its `git` method "will create a Git commit in your Application's Git repository", optionally as a pull request; its `argocd` method "directly modifies the Argo CD *Application* resource" and the docs call it "pseudo-persistent": changes vanish if the Application is re-created or re-synced from Git (`docs/basics/update-methods.md` in argocd-image-updater v1.5.1). For promotion, use the `git` method, so the promotion is a commit ([[::restricted::]]).
+- **Mechanism options:** CI (`kustomize edit set image` in the target directory, then a pull request, as in [[03 - Push vs Pull Delivery]]); or Argo CD Image Updater, which watches a registry and writes new versions back ([[01 - Image Updater Architecture]]).
+- **Image Updater write-back:** its `git` method "will create a Git commit in your Application's Git repository", optionally as a pull request; its `argocd` method "directly modifies the Argo CD *Application* resource" and the docs call it "pseudo-persistent": changes vanish if the Application is re-created or re-synced from Git (`docs/basics/update-methods.md` in argocd-image-updater v1.5.1). For promotion, use the `git` method, so the promotion is a commit ([[02 - Update Strategies and Write-Back Methods]]).
 - **Strengths:** small diffs, easy automation, configuration and version changes kept apart. **Weakness:** configuration changes still need model 1.
 
 ### 3. Pin `targetRevision` per environment
@@ -117,7 +117,7 @@ Sometimes the right unit is "this change, everywhere, but in order": a shared ba
 
 ### 7. Dedicated promotion tools
 
-When promotions involve many services, several artifacts that must move together, and approval workflows, teams add a tool whose job is promotion. Argo CD Image Updater (model 2) is the Argo project's tool for image versions. Kargo, from Akuity, is not an Argo project; at v1.11.12 it describes itself as "a Kubernetes-native continuous promotion platform that orchestrates the movement of artifacts through environments in GitOps workflows". Its *warehouses* watch repositories and package new revisions of images, charts and Git commits into *freight* ("boxes containing multiple artifacts"), which moves through linked *stages*, while Argo CD remains the agent that deploys each stage's desired state. Module 06 compares these designs in [[::restricted::]] and [[::restricted::]].
+When promotions involve many services, several artifacts that must move together, and approval workflows, teams add a tool whose job is promotion. Argo CD Image Updater (model 2) is the Argo project's tool for image versions. Kargo, from Akuity, is not an Argo project; at v1.11.12 it describes itself as "a Kubernetes-native continuous promotion platform that orchestrates the movement of artifacts through environments in GitOps workflows". Its *warehouses* watch repositories and package new revisions of images, charts and Git commits into *freight* ("boxes containing multiple artifacts"), which moves through linked *stages*, while Argo CD remains the agent that deploys each stage's desired state. Module 06 compares these designs in [[04 - Promotion Pipelines]] and [[02 - Environment Promotion Patterns]].
 
 ### The models side by side
 

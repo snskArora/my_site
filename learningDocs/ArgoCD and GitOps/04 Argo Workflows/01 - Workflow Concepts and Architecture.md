@@ -191,10 +191,10 @@ The architecture page says there are "two Deployments: Workflow Controller and A
 | Workflow controller | `cmd/workflow-controller`, the reconciler for Workflows, CronWorkflows, pod clean-up, TTL deletion, archiving | Yes |
 | Argo Server | `argo server`: REST and gRPC API, the UI, SSO, webhooks, archive access ([[10 - The Argo Server]]) | Optional; required for the UI, the archive through the CLI, and large-workflow support in the CLI |
 | `argo` CLI | Submits, watches, stops, retries, lints. Talks to the Kubernetes API directly by default ("Kubernetes API Mode (default)") or to the Argo Server when `ARGO_SERVER` is set | Optional but the normal user interface |
-| `argoexec` | The executor binary, injected into every workflow pod. In the default layout an `init` container fetches inputs, the user's `main` container runs under `argoexec emissary`, and a `wait` container saves outputs ([[::restricted::]]) | Yes, automatically |
+| `argoexec` | The executor binary, injected into every workflow pod. In the default layout an `init` container fetches inputs, the user's `main` container runs under `argoexec emissary`, and a `wait` container saves outputs ([[09 - Executors, the Pod Model and Security Context]]) | Yes, automatically |
 | Agent pod | One per workflow that uses HTTP or plugin templates; runs those templates outside a per-step pod ([[02 - Template Types]]) | Only for HTTP and plugin templates |
 | `workflow-controller-configmap` | Controller configuration: parallelism limits, artifact repository, executor settings, workflow defaults, persistence, instance ID (`common.ConfigMapName`) | Yes (the shipped one is empty) |
-| SQL database | PostgreSQL or MySQL, for the workflow archive and for offloading node status that is too large ([[::restricted::]]) | Optional |
+| SQL database | PostgreSQL or MySQL, for the workflow archive and for offloading node status that is too large ([[11 - Scaling and Operating Argo Workflows]]) | Optional |
 
 ### The eight CRDs
 
@@ -204,9 +204,9 @@ All are in API group `argoproj.io`, version `v1alpha1` (`pkg/apis/workflow/regis
 |---|---|---|---|
 | `Workflow` | `wf` | Users, CronWorkflows, Argo Events, the Argo Server | One run |
 | `WorkflowTemplate` | `wftmpl` | Users | Reusable, namespaced templates ([[06 - WorkflowTemplates and CronWorkflows]]) |
-| `ClusterWorkflowTemplate` | `cwftmpl` | Platform admins | Cluster-wide templates |
-| `CronWorkflow` | `cronwf` | Users | Creates Workflows on schedules |
-| `WorkflowEventBinding` | none | Users | Maps events received by the Argo Server to Workflow submissions ([[10 - The Argo Server]]) |
+| `ClusterWorkflowTemplate` | `clusterwftmpl`, `cwft` | Platform admins | Cluster-wide templates |
+| `CronWorkflow` | `cronwf`, `cwf` | Users | Creates Workflows on schedules |
+| `WorkflowEventBinding` | `wfeb` | Users | Maps events received by the Argo Server to Workflow submissions ([[10 - The Argo Server]]) |
 | `WorkflowTaskSet` | `wfts` | Controller and agent | HTTP and plugin tasks for the agent, and their results |
 | `WorkflowTaskResult` | none | The `wait` container | Outputs (parameters, artifacts, logs) reported by each pod |
 | `WorkflowArtifactGCTask` | `wfat` | Controller and GC pods | Artifact deletion work ([[05 - Artifacts and Artifact Repositories]]) |
@@ -240,7 +240,7 @@ Readers coming from v3 should not assume v3 behaviour. From `docs/upgrading.md`,
 | `nil` output expressions fail | v4.0.7 | An output `valueFrom.expression` that evaluates to `nil` fails the node unless it has a `valueFrom.default`; it used to produce the string `<nil>` |
 | `managedFields` stripped from informer caches | v4.1 | Lower controller memory; no change to stored objects |
 | `INFORMER_WRITE_BACK` removed | v4.1 | Safe to delete from your configuration |
-| Init-less pod layout, Beta | v4.1 | Opt-in `initlessPod.enabled: true` replaces `init` and `wait` with one `supervisor` container, using Kubernetes image volumes ([[::restricted::]]) |
+| Init-less pod layout, Beta | v4.1 | Opt-in `initlessPod.enabled: true` replaces `init` and `wait` with one `supervisor` container, using Kubernetes image volumes ([[09 - Executors, the Pod Model and Security Context]]) |
 | `pendingTimeout` on templates | v4.1 | Fails a node that stays `Pending` too long ([[02 - Template Types]]) |
 
 ## Example
@@ -443,7 +443,7 @@ sequenceDiagram
 | Phase `Running`, all pods `Pending` | Unschedulable pods, missing image pull secrets, quota. The `gauge` metric doc warns "A workflow can be stuck in `Running` with pending pods for a long time" | `kubectl describe pod`; set `pendingTimeout` (v4.1) or `activeDeadlineSeconds` |
 | Workflow takes many seconds between short steps | Each requeue waits `DEFAULT_REQUEUE_TIME` (10 s) | Lower it (the source suggests "as low as 2s" for short nodes) at the cost of more API load |
 | Controller pod restarted by its liveness probe | `/healthz` fails when, on the leader, unreconciled Workflows (no phase label) are older than `HEALTHZ_AGE` (5 min) and none made progress since the last check | Look for why reconciliation stalled: API throttling, a crash loop, a stuck worker |
-| "workflow is longer than maximum allowed size" | Node status exceeds 1 MiB even after compression and no offload database is configured | Configure persistence with node status offloading, or reduce node count ([[::restricted::]]) |
+| "workflow is longer than maximum allowed size" | Node status exceeds 1 MiB even after compression and no offload database is configured | Configure persistence with node status offloading, or reduce node count ([[11 - Scaling and Operating Argo Workflows]]) |
 | Stop did not run cleanup | `argo terminate` was used | Use `argo stop` when exit handlers must run |
 | Finished Workflows pile up | No `ttlStrategy` and no default TTL | Set `ttlStrategy` per Workflow or in `workflowDefaults` |
 
@@ -456,7 +456,7 @@ sequenceDiagram
 - **Lint before submitting.** `argo lint ci.yaml` runs the same `validate.Workflow` checks the controller runs (`--offline` lints without contacting a cluster, resolving template references only from the files given).
 - **Controller logs.** Each reconcile logs "Processing workflow" with `phase` and `resourceVersion`, phase changes log "updated phase" with `fromPhase` and `toPhase`, writes log "Workflow update successful", conflicts log "Re-applying updates on latest version and retrying update", and throttling logs "Workflow processing has been postponed due to max parallelism limit". At start-up "Starting Workflow Controller" logs the instance ID and `defaultRequeueTime`, and "Current Worker Numbers" logs the worker counts.
 - **Events.** Workflow events are on by default (`workflowEvents.enabled` unset means enabled): `WorkflowRunning`, `WorkflowSucceeded`, `WorkflowFailed`, `WorkflowTimedOut`, and per-node phase events. `kubectl -n pipelines get events --field-selector involvedObject.name=ci-abc12`.
-- **Metrics** (service `workflow-controller-metrics`, port 9090, `/metrics`, names prefixed `argo_workflows_`): `gauge{phase}` (Workflows per phase), `queue_depth_gauge{queue_name}` (if it grows, "the workflow controller is not keeping up"), `queue_latency`, `operation_duration_seconds`, `workers_busy_count`, `error_count{cause}` (for example `OperationPanic`), `pod_missing`, `is_leader`, `deprecated_feature`.
+- **Metrics** (port 9090, `/metrics`, served over HTTPS with a self-signed certificate by default; the base manifests install no metrics Service, only the quick-start manifests reference `workflow-controller-metrics`, see [[11 - Scaling and Operating Argo Workflows]]; names prefixed `argo_workflows_`): `gauge{phase}` (Workflows per phase), `queue_depth_gauge{queue_name}` (if it grows, "the workflow controller is not keeping up"), `queue_latency`, `operation_duration_seconds`, `workers_busy_count`, `error_count{cause}` (for example `OperationPanic`), `pod_missing`, `is_leader`, `deprecated_feature`.
 
 ## When to use Argo Workflows
 
@@ -465,7 +465,7 @@ sequenceDiagram
 | Keep a service's manifests in sync with Git | Argo CD | Continuous reconciliation, drift detection ([[01 - Argo CD Architecture Overview]]) |
 | A single batch task with retries | Kubernetes `Job` | No extra controller needed |
 | Multi-step pipelines, fan-out and fan-in, data passing, conditionals | Argo Workflows | Steps and DAG templates, parameters, artifacts |
-| CI in the cluster that builds and tests in pods | Argo Workflows (often triggered by Argo Events, [[::restricted::]]) | Each step is a container with its own image and resources |
+| CI in the cluster that builds and tests in pods | Argo Workflows (often triggered by Argo Events, [[01 - Event-Driven Architecture with Argo Events]]) | Each step is a container with its own image and resources |
 | Pre- or post-deploy jobs during an Argo CD sync | Argo CD hooks, which can be Jobs or Workflows ([[06 - Sync Phases, Waves and Hooks]]) | The hook's health gates the sync |
 | Progressive delivery with metric analysis | Argo Rollouts ([[01 - Why Progressive Delivery]]) | Built for traffic shifting, not pipelines |
 | Recurring jobs | CronWorkflow ([[06 - WorkflowTemplates and CronWorkflows]]) | A schedule that creates Workflows |

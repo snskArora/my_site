@@ -97,9 +97,9 @@ Its drift handling is report-first. Configuration drift detection "periodically 
 
 Promotion tools write desired state; they need an agent to apply it.
 
-- **Argo CD Image Updater** (v1.5.1, `argoproj-labs`) watches registries and updates image versions for Argo CD Applications, writing back to Git or to the Application. It is covered in Module 06 ([[::restricted::]]).
+- **Argo CD Image Updater** (v1.5.1, `argoproj-labs`) watches registries and updates image versions for Argo CD Applications, writing back to Git or to the Application. It is covered in Module 06 ([[01 - Image Updater Architecture]]).
 - **Flux's image automation controllers** (`ImageRepository`, `ImagePolicy`, `ImageUpdateAutomation`) do the same job inside Flux, writing to Git.
-- **Kargo**, from Akuity, is not an Argo project. This book cites v1.11.12, whose README says it "builds upon GitOps principles to manage and automate the promotion of software artifacts through the many stages of their lifecycle". It packages new artifact versions into *freight* that moves through *stages*, while Argo CD remains the agent that deploys each stage's desired state ([[06 - Environments and Promotion Models]], [[::restricted::]]).
+- **Kargo**, from Akuity, is not an Argo project. This book cites v1.11.12, whose README says it "builds upon GitOps principles to manage and automate the promotion of software artifacts through the many stages of their lifecycle". It packages new artifact versions into *freight* that moves through *stages*, while Argo CD remains the agent that deploys each stage's desired state ([[06 - Environments and Promotion Models]], [[04 - Promotion Pipelines]]).
 
 Kargo does not replace Argo CD, and Image Updater does not replace a promotion process. Both answer "what should the next environment run?"; the agent answers "make it so, and keep it so".
 

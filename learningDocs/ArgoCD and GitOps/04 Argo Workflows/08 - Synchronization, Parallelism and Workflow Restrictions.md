@@ -86,7 +86,7 @@ resourceRateLimit: |
   burst: 25
 ```
 
-Unset, `GetResourceRateLimit` returns an effectively unlimited rate. A throttled pod creation surfaces as "resource creation rate-limit reached" and is retried. Tuning it together with the controller's `--qps` and `--burst` is covered in [[::restricted::]].
+Unset, `GetResourceRateLimit` returns an effectively unlimited rate. A throttled pod creation surfaces as "resource creation rate-limit reached" and is retried. Tuning it together with the controller's `--qps` and `--burst` is covered in [[11 - Scaling and Operating Argo Workflows]].
 
 ## Mutexes and semaphores
 
@@ -209,7 +209,7 @@ The lessons carry over to any design that merges user input over an admin templa
 
 - **They are enforced by the controller, after admission.** The API server accepts any valid Workflow; the controller then marks a non-compliant one `Error`. Nothing is created for it, but the object exists and shows up in listings.
 - **They do not protect the templates.** `Strict` is only as strong as the RBAC on WorkflowTemplates and ClusterWorkflowTemplates. A user who can create or edit a WorkflowTemplate in their namespace can write any spec into it and reference it. Give submitters `create` on `workflows` and only `get`/`list` on templates.
-- **They do not restrict what the template's own service account can do.** A hardened template that runs as a powerful service account is still powerful; restrictions only stop the submitter from changing it. Pod-level hardening is in [[::restricted::]].
+- **They do not restrict what the template's own service account can do.** A hardened template that runs as a powerful service account is still powerful; restrictions only stop the submitter from changing it. Pod-level hardening is in [[09 - Executors, the Pod Model and Security Context]].
 - **`Strict` does not pin a template version.** If the template changes while a workflow runs, `Strict` carries on with the spec stored in `status.storedWorkflowSpec` on the first reconcile (after that, `needsStoredWfSpecUpdate` only re-merges when `suspend` or `shutdown` change, and it merges against the stored spec, not a fresh copy of the template); `Secure` errors the workflow instead.
 - **CronWorkflows are not exempt.** They create Workflows, so under `Strict` their `workflowSpec` must use `workflowTemplateRef` too ([[06 - WorkflowTemplates and CronWorkflows]]).
 
@@ -424,7 +424,7 @@ sequenceDiagram
 | At most N concurrent users of an external system, across workflows | Template-level semaphore sized in a ConfigMap | `spec.parallelism`, which ignores other workflows |
 | A manual gate that closes all runs of something | Semaphore with size `0`, raised to open | Suspending each workflow by hand |
 | Coordinate across clusters or controllers | Database mutexes and semaphores | Local locks, which are per controller |
-| Keep the API server healthy during huge fan-outs | `resourceRateLimit`, plus controller `--qps`/`--burst` ([[::restricted::]]) | Very high parallelism with no rate limit |
+| Keep the API server healthy during huge fan-outs | `resourceRateLimit`, plus controller `--qps`/`--burst` ([[11 - Scaling and Operating Argo Workflows]]) | Very high parallelism with no rate limit |
 | Only admin-approved definitions may run | `templateReferencing: Strict` plus RBAC that stops submitters writing templates | Restrictions without template RBAC |
 | Also stop templates changing under running workflows | `templateReferencing: Secure` | Editing templates in place while runs are active |
 | Hard isolation between tenants | Separate namespaces, service accounts and RBAC; separate controllers with instance IDs ([[01 - Workflow Concepts and Architecture]]) | Locks, which any submitter can name |
@@ -523,6 +523,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[::restricted::]], which looks inside the pods these limits let through: the `init`, `wait` and `main` containers, the emissary executor, pod security contexts, and the service accounts and RBAC every workflow pod runs with.
+Read [[09 - Executors, the Pod Model and Security Context]], which looks inside the pods these limits let through: the `init`, `wait` and `main` containers, the emissary executor, pod security contexts, and the service accounts and RBAC every workflow pod runs with.
 
-**Next:** [[::restricted::]]
+**Next:** [[09 - Executors, the Pod Model and Security Context]]

@@ -230,7 +230,7 @@ How it plays out:
 | Upstream chart, values reviewed in your own Git repository | Multiple sources: chart plus a `ref` source | The canonical use; no chart copy |
 | Upstream chart plus a handful of extra objects | Multiple sources with a Git `path` source, or Kustomize `helmCharts` | Both work; Kustomize can also patch chart output, multiple sources cannot |
 | Changing fields in objects a chart renders | Chart values, or Kustomize patches ([[03 - Kustomize in Argo CD]]) | Multi-source duplicates replace whole objects |
-| Deploying several unrelated components together | ApplicationSet or App of Apps ([[::restricted::]]) | Separate Applications get separate health, sync and RBAC; upstream warns against grouping with `sources` |
+| Deploying several unrelated components together | ApplicationSet or App of Apps ([[01 - App of Apps vs ApplicationSets]]) | Separate Applications get separate health, sync and RBAC; upstream warns against grouping with `sources` |
 | Values from a Helm repository or an OCI artifact | Not supported; move values to Git | `ref` sources must be Git |
 | You need one revision record for everything | A single source (an umbrella chart or a Kustomize overlay) | Multi-source keeps one revision per source |
 

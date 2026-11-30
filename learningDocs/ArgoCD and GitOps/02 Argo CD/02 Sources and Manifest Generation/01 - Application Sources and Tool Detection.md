@@ -95,7 +95,7 @@ flowchart TD
 
 After merging, `repoURL`, `path`, `chart` and `targetRevision` are restored from the original source, so the files can change tool settings but not where the source points. They can, however, add a tool block. That makes them part of detection: a `kustomize:` key in `.argocd-source.yaml` turns a directory into an explicit Kustomize source.
 
-These files exist so that tools can write overrides back to Git instead of to the Application object. The Argo CD Image Updater's Git write-back method uses this mechanism ([[::restricted::]]). The upstream page is `docs/user-guide/parameters.md`, "Store Overrides In Git".
+These files exist so that tools can write overrides back to Git instead of to the Application object. The Argo CD Image Updater's Git write-back method uses this mechanism ([[02 - Update Strategies and Write-Back Methods]]). The upstream page is `docs/user-guide/parameters.md`, "Store Overrides In Git".
 
 > [!warning] Anyone who can push to the path can change tool settings
 > The override files are read from the checked-out commit. Whoever can push to that directory can change Helm values, Kustomize images or plugin parameters without touching the Application, and without the change being visible in the Application spec. If Application-level parameters are reviewed but the repository is not, this is a gap. A symlinked override file that points outside the repository is caught by the repo server's out-of-bounds symlink check (GHSA-v9xr-fwqf-mgq4, fixed in v2.5.0); setting `--allow-oob-symlinks` removes that protection.

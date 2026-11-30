@@ -404,6 +404,6 @@ What can go wrong?
 
 ## What to build next
 
-You have finished the Argo Rollouts part. Continue with [[::restricted::]] for container-native pipelines, or revisit [[08 - Rollouts with Argo CD]] with your migration plan in mind.
+You have finished the Argo Rollouts part. Continue with [[04 Argo Workflows/_landing]] for container-native pipelines, or revisit [[08 - Rollouts with Argo CD]] with your migration plan in mind.
 
-**Next:** [[::restricted::]]
+**Next:** [[04 Argo Workflows/_landing]]

@@ -36,7 +36,7 @@ sequenceDiagram
     Note over C,S: "Later: artifact GC pods delete objects on completion or deletion"
 ```
 
-The roles inside a pod (`init`, `main`, `wait`) are explained in [[::restricted::]]. What matters here:
+The roles inside a pod (`init`, `main`, `wait`) are explained in [[09 - Executors, the Pod Model and Security Context]]. What matters here:
 
 - **Inputs** are downloaded by the `init` container before `main` starts, into a shared volume that is mounted into `main` at the artifact's `path` (`loadArtifact` in `workflow/executor/executor.go`). If the path overlaps a volume you mounted yourself, the artifact is written into that volume instead.
 - **Outputs** are collected by the `wait` container after `main` exits (`SaveArtifacts`, `saveArtifact`, `stageArchiveFile`). If the path is on a shared volume, `wait` reads it directly; otherwise it copies it out of the main container's filesystem.
@@ -44,7 +44,7 @@ The roles inside a pod (`init`, `main`, `wait`) are explained in [[::restricted:
 - **Credentials** are Kubernetes Secrets referenced by the artifact location. The controller mounts them as read-only volumes under `/argo/secret/<secret-name>/` into the `init` and `wait` containers only, not into `main` (except for data templates) (`createSecretVolumesAndMounts` and the loop after it in `workflow/controller/workflowpod.go`). The drivers read them from there (`GetSecret` in `executor.go`). Because they are pod volumes, the Secrets must exist in the workflow's namespace.
 
 > [!info] v4.1: init-less pod layout (Beta)
-> With `initlessPod.enabled: true` in the controller ConfigMap, a `supervisor` container takes over input download and output upload and there is no `init` container (`docs/new-features.md`). The secret volumes are mounted into `supervisor` in that layout (same loop in `workflowpod.go`). It is Beta and off by default; [[::restricted::]] covers it.
+> With `initlessPod.enabled: true` in the controller ConfigMap, a `supervisor` container takes over input download and output upload and there is no `init` container (`docs/new-features.md`). The secret volumes are mounted into `supervisor` in that layout (same loop in `workflowpod.go`). It is Beta and off by default; [[09 - Executors, the Pod Model and Security Context]] covers it.
 
 ## The Artifact type
 

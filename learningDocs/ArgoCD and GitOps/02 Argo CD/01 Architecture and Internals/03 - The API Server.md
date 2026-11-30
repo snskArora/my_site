@@ -130,7 +130,7 @@ Unary calls pass these interceptors in order (`newGRPCServer`):
 Stream calls use the same chain without the first interceptor. All calls also pass an OpenTelemetry stats handler. Message size limits are 200 MiB in both directions by default (`apiclient.MaxGRPCMessageSize`, from `ARGOCD_GRPC_MAX_SIZE_MB`, default `200`), although the code comment above it still says 100MB.
 
 > [!danger] Payload logs can contain secrets
-> Only the methods in `sensitiveMethods` are excluded from payload logging. Others, such as `ApplicationService/Create` or `Update`, are logged at info level with their full body. An Application with inline Helm `values` containing a password puts that password in the API server's logs. Keep secrets out of Application specs ([[::restricted::]]) and treat API server logs as sensitive.
+> Only the methods in `sensitiveMethods` are excluded from payload logging. Others, such as `ApplicationService/Create` or `Update`, are logged at info level with their full body. An Application with inline Helm `values` containing a password puts that password in the API server's logs. Keep secrets out of Application specs ([[05 - Secrets in GitOps]]) and treat API server logs as sensitive.
 
 ## Authentication
 

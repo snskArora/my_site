@@ -139,7 +139,7 @@ Rules that follow from the code:
 - The docs describe `ARGOCD_GPG_ENABLED=false` (on the server, repo-server, controller and ApplicationSet controller) as disabling the GnuPG feature. With a policy still declared, `lookupGit` logs "SourceIntegrity criteria for git+gpg declared, but it is turned off by ARGOCD_GPG_ENABLED" and skips the check, but at v3.6.3 it skips only on the call that logs the warning (guarded by the package variable `_gpgDisabledLoggedAlready`); later calls in the same process return the verifying check again. Remove or set `mode: none` on policies rather than relying on the switch.
 
 > [!warning] A signature proves possession of a key, not review
-> A valid signature says "the holder of key X created this object". It does not say anyone reviewed it, and a compromised laptop with an unlocked key signs malicious commits perfectly. `head` mode also says nothing about the commits behind the tip: an unsigned commit merged earlier is still in the tree you deploy. Use signatures together with branch protection and review, and prefer `strict` for repositories where history matters. [[::restricted::]] covers the threat model.
+> A valid signature says "the holder of key X created this object". It does not say anyone reviewed it, and a compromised laptop with an unlocked key signs malicious commits perfectly. `head` mode also says nothing about the commits behind the tip: an unsigned commit merged earlier is still in the tree you deploy. Use signatures together with branch protection and review, and prefer `strict` for repositories where history matters. [[03 - Supply Chain and Source Integrity]] covers the threat model.
 
 > [!question] Verify against current documentation
 > How `strict` mode behaves on a repository configured for shallow clones (`depth` on the repository) is not described in the docs at v3.6.3. Git's `rev-list` cannot walk past a shallow boundary, so verify the behaviour before combining the two.
@@ -160,7 +160,7 @@ The image row matters most at runtime: Argo CD compares manifests, so a re-pushe
 
 ## What does not belong in Git
 
-- **Plaintext secrets.** Git history is forever and widely replicated. Store encrypted secrets (SOPS, Sealed Secrets) or references to an external secret store (External Secrets Operator) instead ([[::restricted::]]).
+- **Plaintext secrets.** Git history is forever and widely replicated. Store encrypted secrets (SOPS, Sealed Secrets) or references to an external secret store (External Secrets Operator) instead ([[05 - Secrets in GitOps]]).
 - **Persistent data.** Desired state excludes "persistent application data, eg. database contents" (OpenGitOps glossary, Desired State).
 - **Fields another controller owns.** `replicas` under an autoscaler is the classic example; the best-practices page says "you would not want to track `replicas` in Git" in that case.
 - **Generated noise you never review.** If a CI job commits rendered output nobody reads, review loses its meaning. Either review the rendered output (the point of the rendered-manifests pattern) or keep only inputs in Git.

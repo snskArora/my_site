@@ -207,7 +207,7 @@ When the server creates a Workflow it labels it with the caller (`creator.LabelC
 
 ## Events, WorkflowEventBinding and webhooks
 
-The Argo Server has its own small event feature, unrelated to Argo Events despite the name ([[::restricted::]] covers that project). `POST /api/v1/events/{namespace}/{discriminator}` accepts any JSON and can submit a WorkflowTemplate or ClusterWorkflowTemplate (`docs/events.md`).
+The Argo Server has its own small event feature, unrelated to Argo Events despite the name ([[01 - Event-Driven Architecture with Argo Events]] covers that project). `POST /api/v1/events/{namespace}/{discriminator}` accepts any JSON and can submit a WorkflowTemplate or ClusterWorkflowTemplate (`docs/events.md`).
 
 **Authorization.** The endpoint runs as the caller. `ReceiveEvent` lists `WorkflowEventBinding`s in the namespace with the caller's client, and each match creates a Workflow with the caller's client, so the caller needs `list` on `workfloweventbindings`, `get` on the template, and `create` on `workflows` (`manifests/quick-start/base/webhooks/submit-workflow-template-role.yaml`). The new Workflow is labelled with the creator and with `workflows.argoproj.io/workflow-event-binding: <binding name>`.
 
@@ -245,7 +245,7 @@ sequenceDiagram
 
 **TLS.** `--secure` defaults to `true`. With no certificate configured the server generates a self-signed certificate in memory at start-up, valid for 365 days (`tlsutils.GenerateX509KeyPairTLSConfig`). With `--tls-certificate-secret-name` it loads `tls.crt` and `tls.key` from that Secret in its namespace (`GetServerTLSConfigFromSecret`). `TLS_MIN_VERSION` sets the minimum version, default 771 (TLS 1.2). With TLS, `--hsts` (default `true`) adds `Strict-Transport-Security: max-age=31536000` to UI responses. `--secure=false` serves plain HTTP and logs "You are running in insecure mode". `docs/tls.md` ranks the options: plain text for development, the self-signed default for development and test, and for production a proper certificate, either in a fronting HTTPS proxy or with your own certificate on the server. An Ingress in front of the default server must be told that the backend speaks HTTPS (for example `nginx.ingress.kubernetes.io/backend-protocol: https`), and the shipped readiness probe already uses `scheme: HTTPS`. Since v4.1 the CLI supports mutual TLS to the server with `--client-certificate`, `--client-key` and `--certificate-authority`, which have no `ARGO_*` environment variables.
 
-**Headers.** UI responses set `X-Frame-Options` from `--x-frame-options` (default `DENY`) and `Content-Security-Policy: default-src 'self' 'unsafe-inline'; img-src 'self' data:`; `--access-control-allow-origin` (default empty) enables CORS (cross-origin resource sharing) with credentials (`server/static/static.go`). Artifact responses get their own policy, by default `sandbox allow-same-origin; base-uri 'none'; default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'` and `X-Frame-Options: SAMEORIGIN`, overridable with `ARGO_ARTIFACT_CONTENT_SECURITY_POLICY` and `ARGO_ARTIFACT_X_FRAME_OPTIONS` (`setSecurityHeaders`). `--allowed-link-protocol` (default `http`, `https`) restricts the URL schemes allowed in configured UI links (`config.Sanitize`).
+**Headers.** UI responses set `X-Frame-Options` from `--x-frame-options` (default `DENY`) and `Content-Security-Policy: default-src 'self' 'unsafe-inline'; img-src 'self' data:`; `--access-control-allow-origin` (default empty) sets the CORS (cross-origin resource sharing) `Access-Control-Allow-Origin` header on these responses and makes the file server answer preflight `OPTIONS` requests (`server/static/static.go`). These headers come from the UI file server on `/`, not from the `/api/` handlers. Artifact responses get their own policy, by default `sandbox allow-same-origin; base-uri 'none'; default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'` and `X-Frame-Options: SAMEORIGIN`, overridable with `ARGO_ARTIFACT_CONTENT_SECURITY_POLICY` and `ARGO_ARTIFACT_X_FRAME_OPTIONS` (`setSecurityHeaders`). `--allowed-link-protocol` (default `http`, `https`) restricts the URL schemes allowed in configured UI links (`config.Sanitize`).
 
 **Rate limiting.** One in-memory token-bucket store allows `--api-rate-limit` requests per key per second, default 1000 (`memorystore` with a one-second interval). HTTP requests are counted by middleware keyed on the client IP; gRPC calls are counted by an interceptor, after authentication, keyed on the connection's peer address (`getClientIP` in `util/grpc/interceptor.go`). Behind a proxy, set `IP_KEY_FUNC_HEADERS` (for example `X-Forwarded-For,X-Real-IP`) so the HTTP middleware reads the real client IP from those headers; otherwise every HTTP request is counted against the proxy's IP. The variable does not affect the gRPC interceptor. The server does not rate-limit authentication itself and does not log client IPs; `docs/argo-server.md` recommends doing both in the load balancer in front of it.
 
@@ -535,7 +535,7 @@ The server's life, in the order the code runs at v4.1.7.
 - **Access log.** Every HTTP request logs "HTTP request" with path, method, status and duration; use it to find 401s and 403s and correlate with the load balancer's IP logs.
 - **TLS.** `openssl s_client -connect workflows.example.com:443 -servername workflows.example.com` shows which certificate is served; a self-signed one with a one-year validity is the generated default.
 - **Version.** `argo version` in server mode, or the `argo-version` response header on a successful call.
-- **Metrics.** `/metrics` on port 2746 serves go-grpc-prometheus server metrics, with handling-time histograms enabled, and needs a valid credential unless `ARGO_SERVER_METRICS_AUTH=false`. `docs/telemetry.md` notes the server's metrics are "otherwise completely undocumented"; controller metrics are in [[::restricted::]].
+- **Metrics.** `/metrics` on port 2746 serves go-grpc-prometheus server metrics, with handling-time histograms enabled, and needs a valid credential unless `ARGO_SERVER_METRICS_AUTH=false`. `docs/telemetry.md` notes the server's metrics are "otherwise completely undocumented"; controller metrics are in [[11 - Scaling and Operating Argo Workflows]].
 
 ## When to use which mode
 
@@ -549,7 +549,7 @@ The server's life, in the order the code runs at v4.1.7.
 | Read-only dashboard for everyone | `server` with the `argo-server` role reduced to `get`, `list`, `watch`, behind network controls | No credentials needed, nothing writable |
 | Git server webhooks | `client` plus `argo-workflows-webhook-clients` | Signature-verified, mapped to a minimal service account |
 | Anything exposed beyond a trusted network | Never `server` | GHSA-rc7p-gmvh-xfx2 |
-| Event-driven pipelines with many sources, filtering, retries | Argo Events ([[::restricted::]]) | The server's events endpoint has no persistence or ordering |
+| Event-driven pipelines with many sources, filtering, retries | Argo Events ([[03 - EventSources and Webhook Authentication]]) | The server's events endpoint has no persistence or ordering |
 
 ## Sources
 
@@ -652,6 +652,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[::restricted::]], which covers the workflow archive and node-status offloading that the server reads, plus the metrics, garbage collection, upgrades and recovery of the whole installation. Then use [[::restricted::]] to attack the server and controller together.
+Read [[11 - Scaling and Operating Argo Workflows]], which covers the workflow archive and node-status offloading that the server reads, plus the metrics, garbage collection, upgrades and recovery of the whole installation. Then use [[::restricted::]] to attack the server and controller together.
 
-**Next:** [[::restricted::]]
+**Next:** [[11 - Scaling and Operating Argo Workflows]]

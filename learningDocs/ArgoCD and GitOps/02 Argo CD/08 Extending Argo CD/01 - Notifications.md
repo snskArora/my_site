@@ -445,7 +445,7 @@ The `argocd admin notifications` command group (`cmd/argocd/commands/admin/notif
 | Commit statuses, deployment records or PR comments on GitHub | Notifications `github` service or a webhook | Runs on Argo CD's own state, no extra pipeline |
 | Page on sustained bad health, with repeat and resolve semantics | Prometheus alerting on Argo CD metrics ([[03 - Argo CD Metrics and Alerting]]) | Alertmanager handles grouping, silencing and resolution; notifications only send edges |
 | Run something inside the cluster as part of a sync (smoke test, migration, cleanup on failure) | Sync hooks ([[06 - Sync Phases, Waves and Hooks]]) | Hooks are part of the sync and can fail it; notifications are fire-and-forget |
-| Start workflows or other automation from Argo CD events with filtering and retries | A webhook notification into Argo Events ([[::restricted::]]) | Notifications are not a workflow engine; hand off quickly |
+| Start workflows or other automation from Argo CD events with filtering and retries | A webhook notification into Argo Events ([[01 - Event-Driven Architecture with Argo Events]]) | Notifications are not a workflow engine; hand off quickly |
 | Let teams configure their own channels without admin help | Annotations with admin-defined triggers, or self-service config with apps in any namespace | Owners touch only their own objects |
 
 ## Sources
@@ -539,6 +539,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[02 - Notifications Internals and Troubleshooting]] to follow one Application through the controller loop, see exactly when the record annotation is written, and learn how to debug lost or duplicate notifications. Then wire a notification webhook into Argo Events ([[::restricted::]]) to trigger a post-deployment workflow.
+Read [[02 - Notifications Internals and Troubleshooting]] to follow one Application through the controller loop, see exactly when the record annotation is written, and learn how to debug lost or duplicate notifications. Then wire a notification webhook into Argo Events ([[01 - Event-Driven Architecture with Argo Events]]) to trigger a post-deployment workflow.
 
 **Next:** [[02 - Notifications Internals and Troubleshooting]]

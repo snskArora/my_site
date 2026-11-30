@@ -14,7 +14,7 @@
 
 Ravi's company has grown from one cluster to twelve: `in-cluster` (the management cluster where Argo CD runs today), `staging`, `prod` in three regions, and a handful of team and edge clusters. Every new cluster forces the same question: register it with the existing Argo CD, or install another Argo CD inside it? The first gives one UI, one RBAC model and one place to look. The second keeps every cluster self-contained. Both answers are common, both are supported, and both have failure modes that only show up at scale or during an incident.
 
-This chapter compares them from the code's point of view. The mechanics they build on are in [[01 - Cluster Management and Credentials]] (how a hub reaches a spoke) and [[02 - App of Apps and Cluster Bootstrapping]] (how a cluster gets its Applications). Scaling one hub is in [[04 - Controller Sharding and Dynamic Cluster Distribution]], [[05 - Manifest Generation at Scale]] and [[06 - Argo CD High Availability]]. The fleet-level architecture pattern is in [[::restricted::]].
+This chapter compares them from the code's point of view. The mechanics they build on are in [[01 - Cluster Management and Credentials]] (how a hub reaches a spoke) and [[02 - App of Apps and Cluster Bootstrapping]] (how a cluster gets its Applications). Scaling one hub is in [[04 - Controller Sharding and Dynamic Cluster Distribution]], [[05 - Manifest Generation at Scale]] and [[06 - Argo CD High Availability]]. The fleet-level architecture pattern is in [[04 - Fleet Management Across Many Clusters]].
 
 ## The two topologies
 
@@ -62,7 +62,7 @@ With an instance per cluster, the only outbound paths are to Git, Helm and OCI r
 
 ### Credentials and blast radius
 
-A hub holds a credential for every spoke, and those credentials are usually broad ([[01 - Cluster Management and Credentials]]: `argocd cluster add` installs a wildcard ClusterRole). Anyone who can read Secrets in the hub's Argo CD namespace, or who compromises the controller or API server, gets all of them. A hub is therefore a high-value target, and its threat model is that of the whole fleet ([[::restricted::]]). Cloud identity removes static secrets but not the hub's power: the hub's pods can still mint tokens for every cluster.
+A hub holds a credential for every spoke, and those credentials are usually broad ([[01 - Cluster Management and Credentials]]: `argocd cluster add` installs a wildcard ClusterRole). Anyone who can read Secrets in the hub's Argo CD namespace, or who compromises the controller or API server, gets all of them. A hub is therefore a high-value target, and its threat model is that of the whole fleet ([[04 - Threat Model - Argo CD Control Plane]]). Cloud identity removes static secrets but not the hub's power: the hub's pods can still mint tokens for every cluster.
 
 An instance per cluster holds no credentials to other clusters. Compromising one instance compromises one cluster. The price is that each cluster now runs an internet-facing (or at least SSO-facing) API server and UI of its own, unless you use Argo CD Core, which has no API server or UI at all ([[10 - Installation Flavours]]).
 
@@ -329,6 +329,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[04 - Controller Sharding and Dynamic Cluster Distribution]] to see how one hub scales, [[06 - Argo CD High Availability]] for keeping it available, and [[07 - The Argo CD Agent]] for the third way. Then read [[::restricted::]] for the full pattern. If you run a hub today, list every spoke, the identity behind its credential, and whether its API endpoint is reachable from anywhere other than the hub.
+Read [[04 - Controller Sharding and Dynamic Cluster Distribution]] to see how one hub scales, [[06 - Argo CD High Availability]] for keeping it available, and [[07 - The Argo CD Agent]] for the third way. Then read [[04 - Fleet Management Across Many Clusters]] for the full pattern. If you run a hub today, list every spoke, the identity behind its credential, and whether its API endpoint is reachable from anywhere other than the hub.
 
 **Next:** [[04 - Controller Sharding and Dynamic Cluster Distribution]]

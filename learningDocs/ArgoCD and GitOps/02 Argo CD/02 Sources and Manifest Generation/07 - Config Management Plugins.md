@@ -387,7 +387,7 @@ The plugin path, in the order the code runs (all `argo-cd` at v3.6.3):
 | Helm chart with values, Kustomize overlay, Jsonnet | Native support ([[03 - Kustomize in Argo CD]], [[04 - Helm in Argo CD]], [[02 - Directories and Jsonnet]]) | Cached, hardened, no extra container or trust |
 | Helm with values from another repository | Multiple sources with `$ref` ([[06 - Multiple Sources]]) | Native, no plugin needed |
 | A tool Argo CD does not ship (Helmfile, cdk8s, Tanka, in-house generators) | CMP | The supported way to run custom tools |
-| Decrypting secrets during rendering | CMP only with care, or a cluster-side secrets operator | Decrypted secrets end up in the manifest cache in Redis and in the UI's desired state; [[::restricted::]] compares the options |
+| Decrypting secrets during rendering | CMP only with care, or a cluster-side secrets operator | Decrypted secrets end up in the manifest cache in Redis and in the UI's desired state; [[05 - Secrets in GitOps]] compares the options |
 | Rendering should be reviewable as plain YAML in Git | Source hydrator or CI rendering ([[09 - The Source Hydrator]]) | The rendered output is committed and diffable; no tool runs at sync time |
 | Untrusted tenants choose repositories and parameters | Native tools, or a plugin designed for hostile input | A plugin is code you run on tenant input |
 
@@ -493,6 +493,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[08 - Private Repositories and Credential Templates]] to see where the credentials a plugin might receive come from and how to scope them. Then read [[::restricted::]] for the full attack surface of manifest generation, including plugins. On your own cluster, if you have one, install the example plugin by name and use the debugging copy step to see exactly which files and variables it receives.
+Read [[08 - Private Repositories and Credential Templates]] to see where the credentials a plugin might receive come from and how to scope them. Then read [[05 - Threat Model - Repo Server and Manifest Generation]] for the full attack surface of manifest generation, including plugins. On your own cluster, if you have one, install the example plugin by name and use the debugging copy step to see exactly which files and variables it receives.
 
 **Next:** [[08 - Private Repositories and Credential Templates]]

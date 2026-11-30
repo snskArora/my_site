@@ -93,7 +93,7 @@ The edits modify the checked-out working tree, so two renders of the same commit
 The upstream monorepo guidance (`docs/operator-manual/high_availability.md`) says there is no workaround for many Kustomize Applications with parameter overrides in one repository. If you see renders queue up on a monorepo, look for Application-level overrides first and move them into overlays in Git.
 
 > [!tip] Overrides belong in Git when they are permanent
-> Application-level overrides are useful for short-lived variations (a preview environment, a quick test of a tag) and for ApplicationSet templates that patch per cluster. A permanent difference between environments is easier to review, diff and reproduce as an overlay. Image promotion tools that write `.argocd-source-<app>.yaml` files ([[::restricted::]]) produce `kustomize.images` overrides too, applied by the same `kustomize edit` path.
+> Application-level overrides are useful for short-lived variations (a preview environment, a quick test of a tag) and for ApplicationSet templates that patch per cluster. A permanent difference between environments is easier to review, diff and reproduce as an overlay. Image promotion tools that write `.argocd-source-<app>.yaml` files ([[02 - Update Strategies and Write-Back Methods]]) produce `kustomize.images` overrides too, applied by the same `kustomize edit` path.
 
 ## Kustomize versions and build options
 

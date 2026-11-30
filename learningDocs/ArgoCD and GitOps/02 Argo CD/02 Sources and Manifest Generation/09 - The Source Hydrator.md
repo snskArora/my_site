@@ -160,7 +160,7 @@ Some consequences are easy to miss:
 
 Without `hydrateTo`, the hydrator pushes straight to the branch the Application syncs from: a merged dry change is rendered and, with automated sync, deployed. With `hydrateTo`, it pushes to a staging branch and stops. Argo CD "will not create a PR or otherwise facilitate moving those changes to the `syncSource` branch"; something else must move them, typically a pull request from `environments/prod-next` to `environments/prod` that a human or a promotion tool reviews and merges. Because the pull request diff is rendered YAML, the reviewer sees exactly which resources change. A webhook for the sync repository then triggers a normal refresh and sync.
 
-This is one of several promotion designs; [[06 - Environments and Promotion Models]] compares them and [[::restricted::]] shows them end to end. The upstream docs mention GitOps Promoter (in `argoproj-labs`) as one tool that merges `hydrateTo` branches.
+This is one of several promotion designs; [[06 - Environments and Promotion Models]] compares them and [[04 - Promotion Pipelines]] shows them end to end. The upstream docs mention GitOps Promoter (in `argoproj-labs`) as one tool that merges `hydrateTo` branches.
 
 ## Commit tracing
 
@@ -183,7 +183,7 @@ So anyone who can create or edit an Application in a project that permits reposi
 
 Two further security notes:
 
-- **Secrets must not be rendered.** Anything the dry render produces is committed. The docs: "Do not use the source hydrator with any tool that injects secrets into your manifests as part of the hydration process (for example, Helm with SOPS or the Argo CD Vault Plugin). These secrets would be committed to git." Use a secrets operator on the cluster ([[::restricted::]]).
+- **Secrets must not be rendered.** Anything the dry render produces is committed. The docs: "Do not use the source hydrator with any tool that injects secrets into your manifests as part of the hydration process (for example, Helm with SOPS or the Argo CD Vault Plugin). These secrets would be committed to git." Use a secrets operator on the cluster ([[05 - Secrets in GitOps]]).
 - **The commit server holds write credentials and listens without TLS.** The controller sends the write credentials in each gRPC request over a plaintext connection (`commitserver/apiclient/clientset.go` uses insecure transport credentials). The stock NetworkPolicy (`manifests/base/commit-server/argocd-commit-server-network-policy.yaml`) admits port 8086 only from the application controller. Keep it.
 
 ### Signing and verification (Alpha)
@@ -488,6 +488,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[08 - The Commit Server]] for the component that does the pushing, then [[06 - Environments and Promotion Models]] and [[::restricted::]] to place `hydrateTo` among the promotion designs. Next in this book is the sync, diff and health sub-module, starting with [[02 Argo CD/03 Sync, Diff and Health/_landing]]. If you have a test instance, hydrate one small Application into a scratch repository and read the resulting `hydrator.metadata`, README and git notes.
+Read [[08 - The Commit Server]] for the component that does the pushing, then [[06 - Environments and Promotion Models]] and [[02 - Environment Promotion Patterns]] to place `hydrateTo` among the promotion designs. Next in this book is the sync, diff and health sub-module, starting with [[02 Argo CD/03 Sync, Diff and Health/_landing]]. If you have a test instance, hydrate one small Application into a scratch repository and read the resulting `hydrator.metadata`, README and git notes.
 
 **Next:** [[02 Argo CD/03 Sync, Diff and Health/_landing]]

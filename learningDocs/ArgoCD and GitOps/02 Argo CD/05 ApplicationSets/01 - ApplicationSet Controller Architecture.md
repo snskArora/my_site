@@ -356,7 +356,7 @@ Event wiring: `SetupWithManager`, `getApplicationSetOwnsHandler`, `shouldRequeue
 | Bootstrapping a cluster's add-ons | ApplicationSet with cluster labels (the docs' recommendation), or app of apps | Manual installs ([[02 - App of Apps and Cluster Bootstrapping]]) |
 | Ordering rollouts across environments | RollingSync (Beta) | Many ApplicationSets synced by hand ([[07 - Progressive Syncs]]) |
 
-The design trade-offs between the two composition models are in [[::restricted::]].
+The design trade-offs between the two composition models are in [[01 - App of Apps vs ApplicationSets]].
 
 ## Sources
 

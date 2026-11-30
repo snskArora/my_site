@@ -376,6 +376,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[09 - Release Cadence, Support and Feature Maturity]] to plan CLI and server upgrades together, then [[::restricted::]] for the full command reference, and [[::restricted::]] for how pipelines like this one move a change from `staging` to `prod`.
+Read [[09 - Release Cadence, Support and Feature Maturity]] to plan CLI and server upgrades together, then [[::restricted::]] for the full command reference, and [[02 - Environment Promotion Patterns]] for how pipelines like this one move a change from `staging` to `prod`.
 
 **Next:** [[09 - Release Cadence, Support and Feature Maturity]]

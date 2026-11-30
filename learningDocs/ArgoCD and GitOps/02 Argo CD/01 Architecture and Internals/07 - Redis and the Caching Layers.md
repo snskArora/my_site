@@ -215,7 +215,7 @@ The controls, in order of importance:
 | TLS to Redis | Off | Protects the password and manifests in transit, required for external Redis over untrusted networks |
 | Dedicated Redis per instance | Yes, unless you share | A shared Redis makes every instance's cache writable by every other instance's components |
 
-Threat modelling of the control plane, including Redis, continues in [[::restricted::]].
+Threat modelling of the control plane, including Redis, continues in [[04 - Threat Model - Argo CD Control Plane]].
 
 ## Example
 
@@ -290,7 +290,7 @@ stringData:
 To split large resource trees into keys of 100 nodes, add the environment variable `ARGOCD_APPLICATION_TREE_SHARD_SIZE=100` to the controller; it has no ConfigMap key.
 
 > [!info] Built from
-> `util/cache/cache.go` (`AddCacheFlagsToCmd`, `loadRedisCreds`), `util/cache/redis.go` (`envRedisKeyPrefix`), `docs/operator-manual/argocd-cmd-params-cm.yaml` (`redis.*` keys), `docs/faq.md` (removing the bundled Redis and supplying credentials), `docs/operator-manual/server-commands/argocd-server.md` (TLS flags) and the base manifests at v3.6.3, which read `REDIS_PASSWORD` from Secret `argocd-redis` key `auth`. In a real setup, keep the password out of Git (see [[::restricted::]]) and also set `installationID` in `argocd-cm` so manifest keys differ per instance even without a prefix.
+> `util/cache/cache.go` (`AddCacheFlagsToCmd`, `loadRedisCreds`), `util/cache/redis.go` (`envRedisKeyPrefix`), `docs/operator-manual/argocd-cmd-params-cm.yaml` (`redis.*` keys), `docs/faq.md` (removing the bundled Redis and supplying credentials), `docs/operator-manual/server-commands/argocd-server.md` (TLS flags) and the base manifests at v3.6.3, which read `REDIS_PASSWORD` from Secret `argocd-redis` key `auth`. In a real setup, keep the password out of Git (see [[05 - Secrets in GitOps]]) and also set `installationID` in `argocd-cm` so manifest keys differ per instance even without a prefix.
 
 ## Under the hood
 

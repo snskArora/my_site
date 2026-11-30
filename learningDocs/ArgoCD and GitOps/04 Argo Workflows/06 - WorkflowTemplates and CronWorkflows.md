@@ -310,7 +310,7 @@ What happens:
 | Missed run after an outage not executed | `startingDeadlineSeconds` unset or too small, first ever run, or schedule just changed | Set `startingDeadlineSeconds`; only the latest missed run is caught up |
 | Runs skipped every night | `Forbid` with a run that never finishes | Add `activeDeadlineSeconds` to the workflow; watch `cronworkflows_concurrencypolicy_triggered` |
 | `SubmissionError` condition, `status.failed` increasing | Workflow submission fails (validation, quota, admission webhook) | Read the condition message; submission errors also feed `stopStrategy` |
-| Old runs disappear | History limits (3 successful, 1 failed by default), backfills included | Raise the limits; archive workflows ([[::restricted::]]) |
+| Old runs disappear | History limits (3 successful, 1 failed by default), backfills included | Raise the limits; archive workflows ([[11 - Scaling and Operating Argo Workflows]]) |
 | Backfill fails validation | `workflowSpec` uses inputs, steps, tasks, item or workflow-parameter variables, or the CronWorkflow has several schedules | Use `workflowTemplateRef`; backfill multi-schedule crons with your own workflow |
 | Backfill never finishes | A backfilled run failed and its step waits while the failed Workflow exists | `argo stop` the backfill workflow; fix and re-run for the failed dates |
 | Backfilled runs use the wrong dates | `spec.timezone` ignored; `--start` zone used; non-UTC abbreviations parsed as `+0000` | Give `--start` in the intended zone with an offset layout via `--format` |
@@ -340,7 +340,7 @@ What happens:
 | Run N times then stop, or stop after repeated failures | `stopStrategy.expression` | Built in, survives restarts (state in status) |
 | Re-run past dates, single schedule | `argo cron backfill` (Alpha) | Generates the runs and serialises them |
 | Re-run past dates, several schedules or independent of the cron | Your own Workflow with `withSequence` | Full control; runs do not count as the cron's |
-| Event-triggered rather than time-triggered | Argo Events ([[::restricted::]]) | A Sensor submits a WorkflowTemplate on an event |
+| Event-triggered rather than time-triggered | Argo Events ([[01 - Event-Driven Architecture with Argo Events]]) | A Sensor submits a WorkflowTemplate on an event |
 
 ## Sources
 
