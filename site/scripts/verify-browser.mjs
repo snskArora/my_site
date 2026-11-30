@@ -78,21 +78,43 @@ await page.reload({ waitUntil: 'networkidle' });
 if ((await page.getAttribute('html', 'data-theme')) !== 'light') problems.push('[interact] theme choice did not persist');
 await page.screenshot({ path: path.join(outDir, 'interact-light-blogs.png'), fullPage: true });
 await page.click('[data-theme-toggle]');
-await page.click('details.fold > summary');
-if (!(await page.locator('details.fold').first().evaluate((d) => d.open))) problems.push('[interact] All posts did not expand');
-const leafTitles = () => page.$$eval('details.fold ul.tree > li.leaf > a, details.fold ul.tree > li.branch > details > summary .label', (els) => els.map((el) => el.textContent.trim()));
-if (await page.isHidden('[data-sort-control]')) problems.push('[interact] sort control is not shown');
+const seriesFold = page.locator('[data-fold="series"]');
+if (await seriesFold.count()) {
+  const state = await seriesFold.evaluate((fold) => {
+    const top = [...fold.querySelectorAll('.fold-body > ul.tree > li')];
+    return {
+      open: fold.open,
+      first: !fold.parentElement.previousElementSibling?.matches('section'),
+      loose: top.filter((li) => li.matches('.leaf')).length,
+      closedTop: top.filter((li) => li.matches('.branch') && !li.querySelector(':scope > details').open).length,
+      openNested: fold.querySelectorAll('ul.tree ul.tree details[open]').length,
+    };
+  });
+  if (!state.open || !state.first || state.loose || state.closedTop || state.openNested) problems.push(`[interact] Series box is wrong: ${JSON.stringify(state)}`);
+  await seriesFold.locator(':scope > summary').click();
+  if (await seriesFold.evaluate((d) => d.open)) problems.push('[interact] Series box did not collapse');
+  await seriesFold.locator(':scope > summary').click();
+}
+const latestCount = await page.locator('section[aria-labelledby="latest-heading"] time').count();
+if (latestCount < 1 || latestCount > 6) problems.push(`[interact] Latest shows ${latestCount} posts, expected 1 to 6`);
+const allFold = page.locator('[data-fold="all"]');
+const sortSelect = allFold.locator('[data-sort-select]');
+await allFold.locator(':scope > summary').click();
+if (!(await allFold.evaluate((d) => d.open))) problems.push('[interact] All posts did not expand');
+const leafTitles = () => page.$$eval('[data-fold="all"] ul.tree > li.leaf > a, [data-fold="all"] ul.tree > li.branch > details > summary .label', (els) => els.map((el) => el.textContent.trim()));
+if (await allFold.locator('[data-sort-control]').isHidden()) problems.push('[interact] sort control is not shown');
 const before = await leafTitles();
-await page.selectOption('[data-sort-select]', 'title-desc');
+await sortSelect.selectOption('title-desc');
+if ((await page.$$eval('[data-sort-select]', (els) => els.map((el) => el.value))).some((v) => v !== 'title-desc')) problems.push('[interact] sort controls are out of sync');
 const after = await leafTitles();
 await page.reload({ waitUntil: 'networkidle' });
-await page.click('details.fold > summary');
-if ((await page.inputValue('[data-sort-select]')) !== 'title-desc') problems.push('[interact] sort choice did not persist');
+await allFold.locator(':scope > summary').click();
+if ((await sortSelect.inputValue()) !== 'title-desc') problems.push('[interact] sort choice did not persist');
 if (JSON.stringify(await leafTitles()) !== JSON.stringify(after)) problems.push('[interact] saved sort order was not applied after reload');
 if (before.length > 2 && JSON.stringify(before) === JSON.stringify(after)) problems.push('[interact] sorting by title Z-A did not change the order');
-await page.selectOption('[data-sort-select]', 'default');
+await sortSelect.selectOption('default');
 if (JSON.stringify(await leafTitles()) !== JSON.stringify(before)) problems.push('[interact] default order was not restored');
-await page.click('details.fold > summary');
+await allFold.locator(':scope > summary').click();
 await page.keyboard.press('/');
 await page.fill('[data-search-input]', searchTerm);
 try {

@@ -7,7 +7,7 @@ import { config } from '../../lib/config';
 import { latest, loadSite } from '../../lib/content';
 
 const site = loadSite();
-const recent = latest(site, 10);
+const recent = latest(site, 6);
 const nouns = `${config.noun}s`;
 ---
 
@@ -29,13 +29,30 @@ const nouns = `${config.noun}s`;
       </p>
     </header>
 
+    {
+      site.root.children.length > 0 && (
+        <section aria-label="Series" class="series">
+          <details class="fold" data-fold="series" open>
+            <summary>
+              <span>Series</span>
+              <span class="count">{site.root.children.length}</span>
+            </summary>
+            <div class="fold-body">
+              <SortControl />
+              <Tree series={site.root} expanded seriesOnly />
+            </div>
+          </details>
+        </section>
+      )
+    }
+
     <section aria-labelledby="latest-heading">
       <h2 id="latest-heading" class="section-title">Latest</h2>
       <PostList notes={recent} describe />
     </section>
 
     <section aria-label={`All ${nouns}`} class="block">
-      <details class="fold">
+      <details class="fold" data-fold="all">
         <summary>
           <span>All {nouns}</span>
           <span class="count">{site.notes.length}</span>
@@ -95,6 +112,10 @@ const nouns = `${config.noun}s`;
     text-transform: uppercase;
     color: var(--muted);
     font-weight: 500;
+  }
+
+  .series {
+    margin-bottom: 2.5rem;
   }
 
   .block {

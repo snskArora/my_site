@@ -69,17 +69,20 @@ const options = [
     }
   }
 
-  const control = document.querySelector<HTMLElement>('[data-sort-control]');
-  const select = control?.querySelector<HTMLSelectElement>('[data-sort-select]');
-  if (control && select) {
+  const controls = [...document.querySelectorAll<HTMLElement>('[data-sort-control]')];
+  const selects = controls.flatMap((control) => [...control.querySelectorAll<HTMLSelectElement>('[data-sort-select]')]);
+  if (selects.length) {
     const mode = readMode();
-    select.value = mode;
     if (mode !== 'default') apply(mode);
-    control.hidden = false;
-    select.addEventListener('change', () => {
-      saveMode(select.value, control.dataset.cookieDomain ?? '');
-      apply(select.value);
-    });
+    for (const select of selects) {
+      select.value = mode;
+      select.addEventListener('change', () => {
+        for (const other of selects) other.value = select.value;
+        saveMode(select.value, controls[0].dataset.cookieDomain ?? '');
+        apply(select.value);
+      });
+    }
+    for (const control of controls) control.hidden = false;
   }
 </script>
 

@@ -67,11 +67,13 @@ Moving a post between series keeps its URL. Renaming the file changes the slug p
 
 ### Ordering
 
-- Blog index: the latest 10 posts by publish date, newest first.
-- The "All posts" tree and series pages: series and sub-series alphabetically, then posts oldest to newest. Sub-series come before posts at every level.
+- Section index (`/blogs` and the notes index), top to bottom: intro, Series, Latest, "All posts" / "All notes", Tags.
+- Series box: collapsible and open by default, with each top-level series open and its sub-series closed. It leaves out posts that are not in a series, and is hidden when there are no series (D79).
+- Latest: the 6 newest posts by publish date, newest first.
+- The Series box, the "All posts" tree and series pages: series and sub-series alphabetically, then posts oldest to newest. Sub-series come before posts at every level.
 - Tag pages: newest first.
 - The notes site defaults to title A to Z for notes in the tree, series pages and tag pages (D67); its "Latest" list stays newest first.
-- A sort control above the tree and on tag pages switches between the default order, newest/oldest published, most/least recently updated and title A to Z/Z to A. Series keep coming before posts, and a series sorts by its earliest publish date, latest update and title. The choice is stored in a `sort` cookie on `sanskararora.in`, so it applies on both sites; without JavaScript the default order is shown (D66).
+- A sort control above each tree and on tag pages (kept in sync when a page has two) switches between the default order, newest/oldest published, most/least recently updated and title A to Z/Z to A. Series keep coming before posts, and a series sorts by its earliest publish date, latest update and title. The choice is stored in a `sort` cookie on `sanskararora.in`, so it applies on both sites; without JavaScript the default order is shown (D66).
 - Alphabetical and tie-breaking comparisons ignore leading emoji and use natural number order (Episode 2 before Episode 10). Posts published on the same day (IST) are ordered by filename, whatever the time of day.
 
 ## Obsidian support

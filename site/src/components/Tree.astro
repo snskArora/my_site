@@ -4,9 +4,12 @@ import { formatDate } from '../lib/format';
 
 interface Props {
   series: Series;
+  expanded?: boolean;
+  seriesOnly?: boolean;
 }
 
-const { series } = Astro.props;
+const { series, expanded = false, seriesOnly = false } = Astro.props;
+const posts = seriesOnly ? [] : series.posts;
 
 function notesIn(s: Series): Note[] {
   return [...s.posts, ...s.children.flatMap(notesIn)];
@@ -24,7 +27,7 @@ function dates(s: Series): { published: string; updated: string } {
   {
     series.children.map((child, i) => (
       <li class="branch" data-group="series" data-order={i} data-title={titleKey(child.title)} data-published={dates(child).published} data-updated={dates(child).updated}>
-        <details>
+        <details open={expanded}>
           <summary>
             <span class="label">{child.title}</span>
             <span class="count">{countPosts(child)}</span>
@@ -40,7 +43,7 @@ function dates(s: Series): { published: string; updated: string } {
     ))
   }
   {
-    series.posts.map((note, i) => (
+    posts.map((note, i) => (
       <li class="leaf" data-group="posts" data-order={i} data-title={titleKey(note.title)} data-published={note.published.toISOString()} data-updated={note.updated.toISOString()}>
         <a href={note.url}>{note.title}</a>
         <time datetime={note.published.toISOString()}>{formatDate(note.published)}</time>
