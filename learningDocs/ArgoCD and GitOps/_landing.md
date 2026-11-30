@@ -11,8 +11,8 @@
 
 A book on GitOps and the Argo projects, written for an engineer who already works with Kubernetes and wants to know Argo CD both as an operator and from the inside. Every behaviour, default and configuration key in it is taken from the Argo source code at the pinned release tags, from the official documentation, or from the specification it depends on, and each one is cited where it is used. The book is purely informational: examples are illustrative manifests and code built from the source and docs, not captured runs.
 
-> [!info] Status: being written
-> The plan was approved on 2026-11-30. Chapters are written module by module; a link that shows as unresolved is a chapter that does not exist yet. A Flux part will follow the Argo part.
+> [!info] Status: Argo part complete
+> The plan was approved on 2026-11-30 and every Argo chapter, pattern, threat model and reference page in the table of contents below is written. A Flux part will follow the Argo part.
 
 ## Versions this book targets
 
@@ -199,10 +199,10 @@ Read Module 01 and the Argo CD part in order. Modules 03 to 06 can be read in an
 - [[::restricted::]]
 ### [[::restricted::]]
 - [[00 - How These Argo Threat Models Work]]
-- [[02 - Argo CD Security Model and Hardening]]
-- [[03 - Supply Chain and Source Integrity]]
-- [[04 - Threat Model - Argo CD Control Plane]]
-- [[05 - Threat Model - Repo Server and Manifest Generation]]
+- [[::restricted::]]
+- [[::restricted::]]
+- [[::restricted::]]
+- [[::restricted::]]
 - [[::restricted::]]
 - [[::restricted::]]
 - [[::restricted::]]

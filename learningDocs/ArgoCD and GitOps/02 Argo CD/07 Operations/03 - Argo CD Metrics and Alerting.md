@@ -104,7 +104,7 @@ The controller also registers the client-go adapters in `util/metrics/kubectl` (
 
 ### Workqueue metrics
 
-Argo CD ships as one multi-call binary (`cmd/main.go` picks the component from the binary name). Because the ApplicationSet controller code links controller-runtime, controller-runtime's `pkg/internal/metrics` package runs its `init`, which registers the workqueue metrics on controller-runtime's registry and installs them as the client-go workqueue metrics provider. Every named client-go workqueue in any component then reports, with labels `name` and `controller` both set to the queue name. The application controller's named queues (`controller/appcontroller.go`) are `app_reconciliation_queue`, `app_operation_processing_queue`, `project_reconciliation_queue`, `app_hydration_queue` and `manifest_hydration_queue`.
+Argo CD ships as one multi-call binary (`cmd/main.go` picks the component from the binary name). Because the ApplicationSet controller code links controller-runtime, controller-runtime's `pkg/internal/metrics` package runs its `init`, which registers the workqueue metrics on controller-runtime's registry and installs them as the client-go workqueue metrics provider. Every named client-go workqueue in any component then reports, with labels `name` and `controller` both set to the queue name (`workqueue_depth` also carries a `priority` label in controller-runtime v0.24.1, `pkg/internal/metrics/workqueue.go`). The application controller's named queues (`controller/appcontroller.go`) are `app_reconciliation_queue`, `app_operation_processing_queue`, `project_reconciliation_queue`, `app_hydration_queue` and `manifest_hydration_queue`.
 
 | Metric | Use |
 |---|---|

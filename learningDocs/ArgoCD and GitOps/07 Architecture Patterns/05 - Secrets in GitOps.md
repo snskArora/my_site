@@ -317,7 +317,7 @@ If this file is rendered by Helm, the `{{ .token }}` must be escaped so Helm doe
 | Sealing key backups exist and are protected | Backup location, its access list, date of last renewal versus last backup | A lost key forces regenerating every secret; a leaked one exposes every sealed file |
 | Argo CD's controller cannot read more than it needs | Controller credential's permissions on Secrets; `resource.respectRBAC` | The cluster cache lists whatever the credential allows ([[06 - The Cluster Cache]]) |
 
-The repo server side of design C is analysed as an attack surface in [[05 - Threat Model - Repo Server and Manifest Generation]].
+The repo server side of design C is analysed as an attack surface in [[::restricted::]].
 
 ## When to use each design
 
@@ -420,6 +420,6 @@ What can go wrong?
 
 ## What to build next
 
-Inventory every secret your Argo CD platform uses and classify it as design A, B or C, then pick the first design-C Application to migrate. Next, read [[::restricted::]], which puts all the Argo projects into one delivery pipeline, and later [[05 - Threat Model - Repo Server and Manifest Generation]] for what an attacker does with secrets in the render path.
+Inventory every secret your Argo CD platform uses and classify it as design A, B or C, then pick the first design-C Application to migrate. Next, read [[::restricted::]], which puts all the Argo projects into one delivery pipeline, and later [[::restricted::]] for what an attacker does with secrets in the render path.
 
 **Next:** [[::restricted::]]

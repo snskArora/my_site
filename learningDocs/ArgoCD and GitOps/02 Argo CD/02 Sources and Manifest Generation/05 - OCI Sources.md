@@ -125,7 +125,7 @@ The Application's project must permit the source: `sourceRepos` patterns are glo
 
 ## Limits and what OCI does not give you
 
-- **No signature verification.** At v3.6.3, Argo CD's source integrity policies cover Git only (`SourceIntegrity` has just a `git` field, `pkg/apis/application/v1alpha1/source_integrity.go`). Pinning `targetRevision` to a digest guarantees which bytes are deployed, not who produced them. Verifying signatures needs an admission controller or a plugin ([[03 - Supply Chain and Source Integrity]]).
+- **No signature verification.** At v3.6.3, Argo CD's source integrity policies cover Git only (`SourceIntegrity` has just a `git` field, `pkg/apis/application/v1alpha1/source_integrity.go`). Pinning `targetRevision` to a digest guarantees which bytes are deployed, not who produced them. Verifying signatures needs an admission controller or a plugin ([[::restricted::]]).
 - **Not a Source Hydrator source.** The hydrator docs state that `oci://` repositories cannot be used as a `drySource` or as a hydration destination (`docs/user-guide/source-hydrator.md`, [[09 - The Source Hydrator]]).
 - **Not a value-file source.** In a multi-source Application, `$ref` value files are resolved and checked out with the Git client only ([[06 - Multiple Sources]]).
 - **ApplicationSets.** The ApplicationSet controller has an OCI generator that reads files and directories inside an artifact, the OCI counterpart of the Git generator (`docs/operator-manual/applicationset/Generators-OCI.md`), covered with the other generators in [[03 - SCM Provider, Pull Request and Other Generators]].

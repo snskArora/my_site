@@ -85,7 +85,7 @@ With the hydrator, the promotion unit is a rendered commit. A common layout give
 
 Two more consequences for the pipeline:
 
-- **Signatures.** If hydrated commits are signed and source integrity is enforced, a merge into `environments/prod` creates a commit signed by the merger. The docs warn that verification "will fail unless the merger's public key is also trusted" ([[03 - Supply Chain and Source Integrity]]).
+- **Signatures.** If hydrated commits are signed and source integrity is enforced, a merge into `environments/prod` creates a commit signed by the merger. The docs warn that verification "will fail unless the merger's public key is also trusted" ([[::restricted::]]).
 - **The dry change still needs a writer.** The hydrator renders what the dry source says; something still has to change the dry source for a new image. That is CI or Image Updater, so the hydrator is a review and gating layer on top of engine 1 or 2, not a replacement for them.
 
 ## Kargo, briefly

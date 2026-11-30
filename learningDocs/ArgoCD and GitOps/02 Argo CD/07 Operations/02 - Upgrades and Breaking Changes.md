@@ -152,7 +152,7 @@ The 3.2 notes open with a warning about repo server lock contention in large mon
 | gRPC event-listing methods return an Argo CD `EventList` type | Generated gRPC clients calling `ListResourceEvents` or `ListEvents` | Regenerate clients; REST and the CLI are unaffected |
 | **Impersonation (Beta) extended to API server operations**: logs, events, resource get/patch/delete and actions use the project's `destinationServiceAccounts` | Impersonation enabled | Grant those service accounts the listed verbs ([[06 - Sync Impersonation and Multi-Tenant Designs]]) |
 | SSH repositories without credentials now verify host keys against `argocd-ssh-known-hosts-cm` | Host keys baked into a custom repo server image | Move them into the ConfigMap |
-| GnuPG verification replaced by Source Integrity; `.spec.signatureKeys` and `argocd proj add-signature-key` deprecated | Projects with signature keys | Migrate to `sourceIntegrity` ([[03 - Supply Chain and Source Integrity]]) |
+| GnuPG verification replaced by Source Integrity; `.spec.signatureKeys` and `argocd proj add-signature-key` deprecated | Projects with signature keys | Migrate to `sourceIntegrity` ([[::restricted::]]) |
 | `--repo-server-strict-tls` deprecated in favour of `--repo-server-ca-cert-path`; opt-in repo server mTLS through the `argocd-repo-server-mtls` Secret | The old flag in your manifests | Migrate; at v3.6.3 the flag still exists and is marked deprecated in every component |
 | `sbom.tar.gz` UI dependency list is now SPDX 2.3 JSON | Supply-chain tooling reading only `*.spdx` | Handle the new file |
 

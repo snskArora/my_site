@@ -16,7 +16,7 @@ Ravi wants Asha's team to manage their own preview environments: one Application
 
 An ApplicationSet is not "a template for Applications". It is an instruction to a privileged controller: read Secrets, call external APIs with them, clone repositories with Argo CD's credentials, list every registered cluster, and create, update and delete Applications, which the application controller then deploys with its own cluster credentials. The ApplicationSet controller does this on behalf of whoever wrote the ApplicationSet, and on behalf of whoever controls the data its generators read. Both are trust boundaries, and both have produced real vulnerabilities.
 
-This chapter covers who may write ApplicationSets, what the people who feed their generators can do, and what Argo CD v3.6.3 does to limit both. The platform-wide view is in [[02 - Argo CD Security Model and Hardening]], and a full threat model of SCM-driven ApplicationSets is in [[::restricted::]].
+This chapter covers who may write ApplicationSets, what the people who feed their generators can do, and what Argo CD v3.6.3 does to limit both. The platform-wide view is in [[::restricted::]], and a full threat model of SCM-driven ApplicationSets is in [[::restricted::]].
 
 ## What an ApplicationSet author can do
 

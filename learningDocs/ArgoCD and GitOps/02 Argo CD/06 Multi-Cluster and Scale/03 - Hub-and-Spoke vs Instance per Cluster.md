@@ -62,7 +62,7 @@ With an instance per cluster, the only outbound paths are to Git, Helm and OCI r
 
 ### Credentials and blast radius
 
-A hub holds a credential for every spoke, and those credentials are usually broad ([[01 - Cluster Management and Credentials]]: `argocd cluster add` installs a wildcard ClusterRole). Anyone who can read Secrets in the hub's Argo CD namespace, or who compromises the controller or API server, gets all of them. A hub is therefore a high-value target, and its threat model is that of the whole fleet ([[04 - Threat Model - Argo CD Control Plane]]). Cloud identity removes static secrets but not the hub's power: the hub's pods can still mint tokens for every cluster.
+A hub holds a credential for every spoke, and those credentials are usually broad ([[01 - Cluster Management and Credentials]]: `argocd cluster add` installs a wildcard ClusterRole). Anyone who can read Secrets in the hub's Argo CD namespace, or who compromises the controller or API server, gets all of them. A hub is therefore a high-value target, and its threat model is that of the whole fleet ([[::restricted::]]). Cloud identity removes static secrets but not the hub's power: the hub's pods can still mint tokens for every cluster.
 
 An instance per cluster holds no credentials to other clusters. Compromising one instance compromises one cluster. The price is that each cluster now runs an internet-facing (or at least SSO-facing) API server and UI of its own, unless you use Argo CD Core, which has no API server or UI at all ([[10 - Installation Flavours]]).
 

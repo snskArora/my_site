@@ -33,7 +33,7 @@ The type is `AppProjectSpec` in `pkg/apis/application/v1alpha1/types.go`; method
 | `syncWindows` | When syncs may or may not run | [[08 - Selective Sync, Sync Windows and Skip Reconcile]] |
 | `orphanedResources` | Warn about, or ignore, resources in destination namespaces that no Application manages | [[11 - Orphaned Resources, Finalizers and Application Deletion]] |
 | `destinationServiceAccounts` (**Beta**) | Service account to impersonate per destination during sync | [[06 - Sync Impersonation and Multi-Tenant Designs]] |
-| `sourceIntegrity`, `signatureKeys` (deprecated) | GnuPG signature verification of Git sources | [[03 - Supply Chain and Source Integrity]] |
+| `sourceIntegrity`, `signatureKeys` (deprecated) | GnuPG signature verification of Git sources | [[::restricted::]] |
 | `description` | Free text, at most 255 characters (CRD validation) | |
 | `status.jwtTokensByRole` | Metadata (issued-at, expiry, ID) of tokens issued for each role | [[03 - Local Users, Accounts and API Tokens]] |
 

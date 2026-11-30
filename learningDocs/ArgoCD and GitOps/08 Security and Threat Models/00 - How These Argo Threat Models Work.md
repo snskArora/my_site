@@ -91,7 +91,7 @@ The same documented defaults turn up in model after model. Rather than re-derive
 
 | Component | Default at v3.6.3 | Explained in |
 |---|---|---|
-| Application controller | The in-cluster ClusterRole grants every verb on every resource (`manifests/cluster-rbac/application-controller/argocd-application-controller-clusterrole.yaml`), and `argocd cluster add` installs an equally broad `argocd-manager-role` on each managed cluster (`util/clusterauth/clusterauth.go`). The security docs say write access can be narrowed | [[01 - Cluster Management and Credentials]], [[02 - Argo CD Security Model and Hardening]] |
+| Application controller | The in-cluster ClusterRole grants every verb on every resource (`manifests/cluster-rbac/application-controller/argocd-application-controller-clusterrole.yaml`), and `argocd cluster add` installs an equally broad `argocd-manager-role` on each managed cluster (`util/clusterauth/clusterauth.go`). The security docs say write access can be narrowed | [[01 - Cluster Management and Credentials]], [[::restricted::]] |
 | `argocd cluster add` | Creates a non-expiring ServiceAccount token Secret on clusters running Kubernetes 1.24 or later (`docs/operator-manual/security.md`) | [[01 - Cluster Management and Credentials]] |
 | `default` AppProject | Created automatically with any source repository, any destination and every cluster-scoped kind (`docs/user-guide/projects.md`) | [[01 - AppProjects]] |
 | Local `admin` | Enabled, with a generated password stored in clear text in `argocd-initial-admin-secret` until you delete it (`docs/getting_started.md`) | [[03 - Local Users, Accounts and API Tokens]] |
@@ -102,8 +102,8 @@ The same documented defaults turn up in model after model. Rather than re-derive
 | NetworkPolicies | Shipped for every component. `argocd-server` admits all ingress; the repo server admits port 8081 only from the server, controller, notifications and ApplicationSet controller pods; Redis admits 6379 only from server, repo server and controller; metrics ports admit any namespace (`manifests/base/*/*-network-policy.yaml`) | [[01 - Argo CD Architecture Overview]] |
 | API server | `/api/webhook`, `/swagger-ui`, `/healthz` and the UI's static files need no session; webhook secrets are optional (`docs/operator-manual/webhook.md`) | [[03 - The API Server]], [[12 - Reconciliation Timing and Webhooks]] |
 | API server | Logs most request bodies at info level, except a fixed list of sensitive methods (`docs/operator-manual/security.md`, "API Logs") | [[03 - The API Server]] |
-| Manifest sources | The project's repository allow-list restricts only the first repository cloned; Kustomize remote bases and Helm dependencies can pull from elsewhere (`docs/operator-manual/security.md`) | [[03 - Supply Chain and Source Integrity]] |
-| Source integrity | Off unless an AppProject declares `sourceIntegrity`; Git sources only (`util/sourceintegrity/source_integrity.go`, `HasCriteria`) | [[03 - Supply Chain and Source Integrity]], [[04 - Git as the Source of Truth]] |
+| Manifest sources | The project's repository allow-list restricts only the first repository cloned; Kustomize remote bases and Helm dependencies can pull from elsewhere (`docs/operator-manual/security.md`) | [[::restricted::]] |
+| Source integrity | Off unless an AppProject declares `sourceIntegrity`; Git sources only (`util/sourceintegrity/source_integrity.go`, `HasCriteria`) | [[::restricted::]], [[04 - Git as the Source of Truth]] |
 | Optional surfaces | Anonymous access, the web terminal (`exec.enabled`), proxy extensions (Beta) and status badges are all off by default | [[03 - The API Server]], [[05 - The Web-Based Terminal]], [[03 - UI Extensions and Proxy Extensions]] |
 
 > [!question] Verify against current documentation
@@ -163,8 +163,8 @@ Advisories are the best evidence of where real attacks land. The models use them
 
 | If you run or review… | Read |
 |---|---|
-| Any Argo CD installation | [[02 - Argo CD Security Model and Hardening]], then [[04 - Threat Model - Argo CD Control Plane]] |
-| An installation where tenants control repositories or plugins | [[05 - Threat Model - Repo Server and Manifest Generation]], with [[03 - Supply Chain and Source Integrity]] |
+| Any Argo CD installation | [[::restricted::]], then [[::restricted::]] |
+| An installation where tenants control repositories or plugins | [[::restricted::]], with [[::restricted::]] |
 | One Argo CD shared by several teams | [[::restricted::]] |
 | ApplicationSets that create Applications from SCM providers or pull requests | [[::restricted::]] |
 | Argo Workflows for CI, data or ML jobs | [[::restricted::]] |
@@ -285,6 +285,6 @@ What can go wrong?
 
 ## What to build next
 
-Read [[02 - Argo CD Security Model and Hardening]] next: it is the documented security model and the hardening checklist that the control-plane, repo-server and multi-tenant models refer to for their controls. Then do exercise 3 for your own installation, and keep it open while you read the models.
+Read [[::restricted::]] next: it is the documented security model and the hardening checklist that the control-plane, repo-server and multi-tenant models refer to for their controls. Then do exercise 3 for your own installation, and keep it open while you read the models.
 
-**Next:** [[02 - Argo CD Security Model and Hardening]]
+**Next:** [[::restricted::]]
