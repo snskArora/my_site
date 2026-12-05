@@ -1,7 +1,7 @@
 The vocabulary and mental models every later module rests on. By the end of this module you can say precisely what an identity, account, credential and session are; separate authentication, authorization and auditing; reason about passwords, MFA and passkeys; read the cryptography that identity protocols use; name the roles in any federation diagram; explain what SSO actually is; and read a threat model.
 
 > [!tip] Time
-> About 8 hours of reading and 2 hours of hands-on work. Only Go and Python are needed; Docker and Kubernetes start in Module 02.
+> About 8 hours of reading and 2 hours of hands-on work. Only Go, Python, `curl` and `openssl` are needed; containers start in Module 03.
 
 ## Reading order
 

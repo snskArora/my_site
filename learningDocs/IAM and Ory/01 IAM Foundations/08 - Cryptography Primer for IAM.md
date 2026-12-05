@@ -1,4 +1,4 @@
-#iam #cryptography #hashing #hmac #digital-signatures #x509 #tls #randomness #ory-kratos
+#iam-ory #foundations
 
 # Cryptography primer for IAM
 
@@ -38,7 +38,7 @@ Two consequences to remember:
 
 Base64, base64url and hex turn bytes into text so they can travel in headers, URLs and JSON. Anyone can reverse them. JWTs, SAML messages and WebAuthn payloads are all encoded, and none of them are encrypted unless a separate encryption layer is used.
 
-> [!example] Captured: Python 3.13, 2026-11-28
+> [!example] Captured: `python3 encoding.py` (in `demos/01-iam-foundations/08-crypto/`), Python 3.13, 2026-11-28
 > ```text
 > token (signature omitted): eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyOmFzaGEiLCJlbWFpbCI6ImFzaGFAZXhhbXBsZS5jb20iLCJyb2xlIjoidmlld2VyIn0.<sig>
 > anyone can read the payload: {"sub":"user:asha","email":"asha@example.com","role":"viewer"}
@@ -73,13 +73,14 @@ import hashlib, hmac, secrets
 key = secrets.token_bytes(32)
 msg = b'{"user":"asha","role":"viewer"}'
 tag = hmac.new(key, msg, hashlib.sha256).hexdigest()
+print("hmac tag      :", tag)
 forged = b'{"user":"asha","role":"admin"}'
 # Mallory does not have `key`, so the best she can do is guess one:
 print("forged valid? :", hmac.compare_digest(tag, hmac.new(secrets.token_bytes(32), forged, hashlib.sha256).hexdigest()))
 print("original valid:", hmac.compare_digest(tag, hmac.new(key, msg, hashlib.sha256).hexdigest()))
 ```
 
-> [!example] Captured: Python 3.13, 2026-11-28
+> [!example] Captured: Python 3.13, 2026-11-28 (the key is random, so the tag differs on every run)
 > ```text
 > hmac tag      : d3f4b9c6e9938e51bdc153e414444013f05daae7bfcfd6e4945ffbafd009d87c
 > forged valid? : False
@@ -94,7 +95,7 @@ Where IAM uses HMAC: TOTP and HOTP codes, HS256 JWTs, signed cookies, webhook si
 
 Modern symmetric encryption is **authenticated encryption** (AEAD): it provides confidentiality *and* detects tampering. AES-GCM and ChaCha20-Poly1305 are the standard choices. Each encryption needs a **nonce** (a number used once) that must never repeat under the same key.
 
-> [!example] Captured: Go 1.27.4, `crypto/aes` and `crypto/cipher`, 2026-11-28
+> [!example] Captured: Go 1.27.4, `crypto/aes` and `crypto/cipher`, 2026-11-28 (key and nonce are random, so the ciphertext differs on every run)
 > ```text
 > ciphertext+tag (51 bytes): 4bb890eeb2f24741a51d43b0eccc5379...
 > decrypt original: {"sub":"user:asha","role":"viewer"} err=<nil>
@@ -178,7 +179,7 @@ func main() {
 }
 ```
 
-> [!example] Captured: Go 1.27.4, 2026-11-28
+> [!example] Captured: Go 1.27.4, 2026-11-28 (the key pair is random, so the key and signature differ on every run)
 > ```text
 > public key : Fz9xzUq-dQVOtDV3U0HAPH3vW_jJQ_q68cPwsmv2oN8
 > signature  : QlC2PN1Tn7bg_k2BKAqmJ8wVQsrEpa_Pj9L81Jhzku6MZow1rU2E6hg2TXI-AegunufviuPwg5LY1gILBJ1zBA
@@ -203,7 +204,7 @@ The last line is the one that matters most in practice. **A valid signature is o
 The JOSE names are defined in [RFC 7518](https://www.rfc-editor.org/rfc/rfc7518) (JSON Web Algorithms). As rough equivalents, RSA-2048 gives about 112 bits of security and P-256 and Ed25519 about 128 bits.
 
 > [!info] Standard versus implementation: "fully specified" algorithm names
-> [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864) (October 2025) objects to names that leave a choice open. `EdDSA` does not say which curve (Ed25519 or Ed448), and COSE `-7` does not pin the curve. It registers fully specified replacements: JOSE and COSE `Ed25519` (COSE `-19`), and COSE `ESP256` (`-9`) for ECDSA on P-256. It marks JOSE `EdDSA` and COSE `-7`, `-8`, `-35` and `-36` as *Deprecated*, which it defines as "SHOULD be utilized in new deployments in preference", not as forbidden. JOSE `ES256` was already fully specified and is unchanged. WebAuthn Level 3 ([§5.4](https://www.w3.org/TR/webauthn-3/#dictionary-makecredentialoptions)) goes the other way for passkeys: it calls the new `-9` and `-19` "NOT RECOMMENDED" in `pubKeyCredParams` and says to keep using `-7` and `-8`, because "many implementations support the latter identifiers but not the former ones." So in 2026 you will see `EdDSA` slowly become `Ed25519` in JWT libraries, while passkeys keep `-7`, `-8` and `-257`. Checked against the [IANA COSE Algorithms registry](https://www.iana.org/assignments/cose/cose.xhtml#algorithms) on 2026-11-28.
+> [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864) (October 2025) objects to names that leave a choice open. `EdDSA` does not say which curve (Ed25519 or Ed448), and COSE `-7` does not pin the curve. It registers fully specified replacements: JOSE and COSE `Ed25519` (COSE `-19`), and COSE `ESP256` (`-9`) for ECDSA on P-256. It marks JOSE `EdDSA` and COSE `-7`, `-8`, `-35` and `-36` as *Deprecated*, which it defines as having replacement functionality that "SHOULD be utilized in new deployments in preference to the deprecated identifier", not as forbidden. JOSE `ES256` was already fully specified and is unchanged. WebAuthn Level 3 ([§5.4](https://www.w3.org/TR/webauthn-3/#dictionary-makecredentialoptions)) goes the other way for passkeys: it calls the new `-9` and `-19` "NOT RECOMMENDED" in `pubKeyCredParams` and says to keep using `-7` and `-8`, because "many implementations support the latter identifiers but not the former ones." So in 2026 you will see `EdDSA` slowly become `Ed25519` in JWT libraries, while passkeys keep `-7`, `-8` and `-257`. Checked against the [IANA COSE Algorithms registry](https://www.iana.org/assignments/cose/cose.xhtml#algorithms) on 2026-11-28.
 
 > [!info] Standard versus implementation
 > Post-quantum cryptography is arriving: NIST published ML-KEM (FIPS 203) for key exchange and ML-DSA (FIPS 204) for signatures in August 2024, and hybrid post-quantum key exchange is being deployed in TLS. The signature algorithms used by identity protocols in this book (JWT, WebAuthn, SAML) are still classical. Watch for changes in the protocols you run, rather than changing anything yourself.
@@ -220,7 +221,7 @@ sequenceDiagram
     participant S as auth.example.com
     B->>S: ClientHello: supported versions and ciphers, ECDHE public key
     S-->>B: ServerHello: chosen cipher, ECDHE public key
-    Note over B,S: Both compute the shared secret; the rest is encrypted
+    Note over B,S: Both compute the shared secret, and the rest is encrypted
     S-->>B: Certificate chain (server's public key, signed by a CA)
     S-->>B: CertificateVerify: signature over the handshake with the server's private key
     S-->>B: Finished
@@ -265,12 +266,14 @@ openssl req -x509 -new -key lab-ca.key -sha256 -days 30 -subj "/CN=Example Lab R
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out auth.key
 openssl req -new -key auth.key -subj "/CN=auth.example.com" -addext "subjectAltName=DNS:auth.example.com" -out auth.csr
 openssl x509 -req -in auth.csr -CA lab-ca.crt -CAkey lab-ca.key -CAcreateserial -days 7 -sha256 -copy_extensions copy -out auth.crt
+# An unrelated CA, to see verification fail
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout other.key -subj "/CN=Other Lab CA" -days 30 -out other.crt
 openssl verify -CAfile lab-ca.crt auth.crt
-openssl verify -CAfile other.crt auth.crt      # other.crt: an unrelated CA
+openssl verify -CAfile other.crt auth.crt
 openssl x509 -in auth.crt -noout -subject -issuer -dates -ext subjectAltName -fingerprint -sha256
 ```
 
-> [!example] Captured: OpenSSL 3.5.6, 2026-11-28
+> [!example] Captured: OpenSSL 3.5.6, 2026-11-28 (output of the last three commands only; `openssl verify` also prints the failing certificate's subject, `CN=auth.example.com`, before its error line; dates and fingerprint differ on every run)
 > ```text
 > auth.crt: OK
 > error 20 at 0 depth lookup: unable to get local issuer certificate
@@ -319,14 +322,14 @@ Ory components use the primitives in this chapter in predictable places:
 
 Kratos's own secrets, from the v26.2.0 config schema (`secrets.*`):
 
-| Key | Purpose | Minimum length |
+| Key | Purpose | Length |
 |---|---|---|
-| `secrets.default` | Signing and encrypting general values | 16 characters |
-| `secrets.cookie` | Encrypting cookies | 16 characters |
-| `secrets.cipher` | Encrypting data at rest (for example, tokens obtained from social sign-in providers) | 32 characters |
-| `secrets.pagination` | Encrypting pagination tokens | 16 characters |
+| `secrets.default` | Signing and encrypting general values | At least 16 characters |
+| `secrets.cookie` | Encrypting cookies | At least 16 characters |
+| `secrets.cipher` | Encrypting data at rest (for example, tokens obtained from social sign-in providers) | Exactly 32 characters |
+| `secrets.pagination` | Encrypting pagination tokens | At least 16 characters |
 
-Each is a **list**. The schema describes the rotation pattern directly: the first entry is used to sign or encrypt, and the remaining entries are only used to verify or decrypt older values. To rotate, put the new secret first and keep the old one second until everything protected by it has expired.
+Each is a **list**. For `default`, `cookie` and `cipher` the schema describes the rotation pattern directly: the first entry is used to sign or encrypt, and the remaining entries are only used to verify or decrypt older values. To rotate, put the new secret first and keep the old one second until everything protected by it has expired.
 
 > [!danger] Production-critical
 > Generate these secrets with a CSPRNG (`openssl rand -base64 48`), store them in a secrets manager, and never change them by *replacing* the list. Replacing `secrets.cookie` instead of prepending to it invalidates every existing session cookie at once, which shows up as "everyone was logged out after the deploy". [[::restricted::]] covers this failure.
@@ -423,6 +426,6 @@ Explain why an API that receives a JWT signed with HS256 by the identity provide
 
 ## What to build next
 
-Exercise 4, then store the secrets the way you intend to in production. You will use them in [[::restricted::]]. Keep the Ed25519 example: in [[::restricted::]] you will extend it into a JWT verifier and then break it.
+Exercise 4, then store the secrets the way you intend to in production. You will use them in [[::restricted::]]. Keep the Ed25519 example in mind: in [[::restricted::]] a hand-written JWT verifier checks RS256 signatures from Hydra's published keys the same way, and you then break it by making it trust the wrong key.
 
 **Next:** [[09 - Identity Providers and the Role Map]]

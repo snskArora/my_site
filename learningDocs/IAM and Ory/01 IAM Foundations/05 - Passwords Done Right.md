@@ -1,4 +1,4 @@
-#iam #passwords #password-hashing #argon2 #bcrypt #credential-stuffing #account-recovery #ory-kratos
+#iam-ory #foundations
 
 # Passwords done right
 
@@ -54,7 +54,7 @@ SHA-256 is a good hash function for many purposes. It is a terrible password has
 > argon2id OWASP min (19MiB,t=2,p=1)  20.616417ms  $argon2id$v=19$m=19456,t=2,p=1$Jzw2JEeymm7zaxVX88Lk9Q$3D49KHJFDL7J7jU0/io2T8inrUxjnnVeSuYKU3PDM84
 > argon2id Kratos default (128MB,t=1)  27.621401ms  $argon2id$v=19$m=131072,t=1,p=24$Jzw2JEeymm7zaxVX88Lk9Q$gc4ko0KLBsJnYDvqbdrOEI4edoFqiOazkUZbPjyiDcs
 > ```
-> Averages over 100,000 runs for SHA-256 and 5 runs for the others. One machine, one run; treat as orders of magnitude.
+> Averages over 100,000 runs for SHA-256 and 5 runs for the others. The program's last line, the CPU count and Go version, is left out. One machine, one run; treat as orders of magnitude.
 
 On this laptop, one bcrypt hash at cost 12 costs as much time as about 2.6 million SHA-256 hashes. A login that takes 175 ms is barely noticeable to Asha. For Mallory, testing a billion guesses against one bcrypt-12 hash would take this laptop about 5.5 years of CPU time, against about a minute for SHA-256. Attackers use GPUs rather than laptops, which shifts both numbers, but the *ratio* is what you control.
 
@@ -66,7 +66,7 @@ On this laptop, one bcrypt hash at cost 12 costs as much time as about 2.6 milli
 
 **Memory hardness.** GPUs and custom hardware are very good at running many small computations in parallel. A function that requires a large block of memory per guess (Argon2, scrypt) removes much of that advantage, because memory is expensive to parallelise. bcrypt and PBKDF2 are not memory-hard.
 
-**Pepper (optional).** A secret value shared by all passwords and stored *outside* the database, for example in a secrets manager or a hardware security module. If the database is stolen without the pepper, the hashes cannot be cracked at all. OWASP describes two variants: adding the pepper to the password before hashing, or HMAC-ing the finished hash with the pepper as the key. The catch is rotation: a pepper cannot be changed without each user's password, so a compromised pepper means forcing resets ([OWASP, peppering](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#peppering)). OWASP lists it as defence in depth that provides no security on its own.
+**Pepper (optional).** A secret value shared by all passwords and stored *outside* the database, for example in a secrets manager or a hardware security module. If the database is stolen without the pepper, the hashes cannot be cracked at all. OWASP describes two variants: adding the pepper to the password before hashing, or HMAC-ing the finished hash with the pepper as the key. The catch is rotation: a pepper cannot be changed without each user's password, so a compromised pepper means forcing resets ([OWASP, peppering](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#peppering)). OWASP lists it as defence in depth that provides no security on its own. NIST SP 800-63B-4 is firmer: verifiers SHOULD add such a keyed hashing step, with the key stored separately from the hashes and ideally inside a hardware security module ([SP 800-63B-4, password verifiers](https://pages.nist.gov/800-63-4/sp800-63b.html)).
 
 ### Which algorithm, which parameters
 
@@ -215,7 +215,7 @@ func TestUnknownUserTiming(t *testing.T) {
 }
 ```
 
-> [!example] Captured: `go test -v`, Go 1.27.4, `golang.org/x/crypto` v0.59.0, `golang.org/x/text` v0.44.0, 2026-11-28
+> [!example] Captured: `go test -v`, Go 1.27.4, `golang.org/x/crypto` v0.59.0, `golang.org/x/text` v0.44.0, 2026-11-28 (the `=== RUN` lines are left out; the salt, the hash and the timings differ on every run)
 > ```text
 >     pwstore_test.go:10: stored: $argon2id$v=19$m=19456,t=2,p=1$WdKq4NxqbljFZacHtJ6mwA$gvPEbnpjLtD3BOpLR/mFPp1Ohs5oSzqS+IKD8LU/x60
 >     pwstore_test.go:20: old-params hash verifies with NFD input: ok=true needsRehash=true
@@ -423,7 +423,7 @@ Passwords are still the most widely understood first factor and the easiest to s
 > 1. Online: rate limiting, breach checks, MFA, no enumeration. Offline: slow, salted, memory-hard hashing, and optionally a pepper. Stuffing uses the correct password from another breach, so the server accepts it after one hash computation no matter how slow.
 > 2. A salt makes every hash unique, so identical passwords do not share hashes and precomputed tables do not work. A pepper makes the hashes uncrackable if the database is stolen without it. It costs operational complexity, and if it leaks, everyone must reset their password.
 > 3. bcrypt uses only the first 72 bytes, so characters after that are silently ignored.
-> 4. Any four of: no composition rules; no periodic rotation; minimum 15 characters for single-factor use; must allow at least 64 characters; must accept spaces and Unicode; must check a blocklist; no hints or security questions.
+> 4. Any four of: no composition rules; no periodic rotation; minimum 15 characters for single-factor use; should allow at least 64 characters; should accept spaces and Unicode; must check a blocklist; no hints or security questions.
 > 5. Only the first five hex characters of the SHA-1 hash are sent. The response contains hundreds or thousands of matching suffixes, and the comparison happens locally.
 > 6. Mallory can send a reset request for Asha with a forged `Host` header, causing the emailed link to point to Mallory's server. When Asha clicks it, the token goes to Mallory.
 > 7. Raise `min_password_length` to 15 (unless MFA is mandatory), set `ignore_network_errors: false` if you prefer failing closed, consider `algorithm: argon2`, and above all put a rate limiter in front of the public endpoints, because Kratos has none.

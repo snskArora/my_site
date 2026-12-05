@@ -1,4 +1,4 @@
-#iam #sso #federation #sessions #logout #oidc #ory-kratos #ory-hydra #ory-polis
+#iam-ory #foundations
 
 # SSO concepts
 
@@ -410,7 +410,7 @@ go build -o sso . && (./sso 2>server.log &) && sleep 0.5
 pkill -x sso; cat server.log
 ```
 
-> [!example] Captured: Go 1.27.4, curl 8.14.1, 2026-11-28
+> [!example] Captured: Go 1.27.4, curl 8.14.1, 2026-11-28 (the `state` and `code` values are random and differ on every run)
 > The browser's view:
 > ```text
 > # 1. Visit app1 with no sessions anywhere
@@ -522,7 +522,7 @@ SSO reuses an old authentication. Sometimes an app needs a recent one, for examp
 
 OpenID Connect provides the parameters: the RP sends `max_age` (maximum seconds since the last real login) or `prompt=login` (always re-authenticate), and the ID token carries `auth_time`. The opposite request, `prompt=none`, asks the IdP to answer *without* showing any page, and to fail if it would need to, which is how an app silently checks "is this user still logged in at the IdP?". [[::restricted::]] and [[::restricted::]] cover them.
 
-NIST also sets ceilings on how long a session may go without reauthentication: an overall timeout that "SHOULD be no more than 30 days at AAL1" and no more than 24 hours at AAL2 (with an inactivity timeout of no more than 1 hour), and at AAL3 an overall limit that "SHALL be no more than 12 hours" with inactivity of no more than 15 minutes ([SP 800-63B-4 §2.2.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal2reauth)). In an SSO system these limits apply to the IdP session, because that is what gets reused.
+NIST also sets ceilings on how long a session may go without reauthentication: an overall timeout that "SHOULD be no more than 30 days at AAL1" and no more than 24 hours at AAL2 (with an inactivity timeout of no more than 1 hour), and at AAL3 an overall limit that "SHALL be no more than 12 hours" with inactivity of no more than 15 minutes ([SP 800-63B-4 §2.1.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal1reauth), [§2.2.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal2reauth), [§2.3.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal3reauth)). In an SSO system these limits apply to the IdP session, because that is what gets reused.
 
 > [!info] Standard versus implementation: persistent session cookies
 > NIST SP 800-63B-4 says session secrets used as bearer tokens "SHOULD NOT be persistent (i.e., retained across a restart of the associated application or a reboot of the host device)" ([§5, Session Management](https://pages.nist.gov/800-63-4/sp800-63b.html#sessmgmt)). Kratos v26.2.0 defaults `session.cookie.persistent` to `true`, which stores the session cookie with a `max-age` equal to `session.lifespan`, so it survives a browser restart. The schema adds that this setting "affects the Ory OAuth2 and OpenID Provider's remember feature as well". Neither choice is wrong for a homelab, but it should be a decision rather than a default; the capstone raises it as one.
@@ -655,6 +655,6 @@ What can go wrong?
 
 ## What to build next
 
-Do exercise 1, so your toy IdP has a back-channel logout of its own. Then keep the program: in [[::restricted::]] you will replace its made-up endpoints with real OpenID Connect against Keycloak, and in [[::restricted::]] you will watch the same steps between Hydra, Kratos and a client, with the same two logout surprises waiting for you.
+Do exercise 1, so your toy IdP has a back-channel logout of its own. Then keep the program: in [[::restricted::]] you will replace its made-up endpoints with real OpenID Connect against a local Hydra, and in [[::restricted::]] you will watch the same steps between Hydra, Kratos and a client, with the same two logout surprises waiting for you.
 
 **Next:** [[11 - Trust Boundaries and Threat Modeling Basics]]

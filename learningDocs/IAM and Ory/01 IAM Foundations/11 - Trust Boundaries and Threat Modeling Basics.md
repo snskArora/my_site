@@ -1,4 +1,4 @@
-#iam #threat-modeling #trust-boundaries #stride #security-review #ory-kratos #ory-hydra #ory-keto #ory-oathkeeper #homelab
+#iam-ory #foundations
 
 # Trust boundaries and threat modeling basics
 
@@ -17,7 +17,7 @@ Remember the red-team exercise at the end of [[02 - Authentication, Authorizatio
 
 Generic security checklists do not catch this kind of flaw. "Use HTTPS", "validate input" and "enable MFA" were all true of that design. What catches it is asking, systematically, at every place where one part of a system receives something from another: *what does this side assume about that side, and what enforces the assumption?*
 
-That question is the core of threat modeling, and the places where it matters most are called **trust boundaries**. In identity systems, nearly every serious vulnerability is a broken assumption at a trust boundary: a header trusted from the wrong network, a token accepted from the wrong issuer, a redirect accepted to the wrong host, an admin API reachable from the wrong place, an attribute trusted from a provider that never verified it. This chapter teaches the method you will use for the rest of the book to find those assumptions before an attacker does, and the format of the sixteen threat models in Module 08.
+That question is the core of threat modeling, and the places where it matters most are called **trust boundaries**. In identity systems, nearly every serious vulnerability is a broken assumption at a trust boundary: a header trusted from the wrong network, a token accepted from the wrong issuer, a redirect accepted to the wrong host, an admin API reachable from the wrong place, an attribute trusted from a provider that never verified it. This chapter teaches the method you will use for the rest of the book to find those assumptions before an attacker does, and the format of the fifteen threat models in Module 08.
 
 ## The mental model: borders and customs
 
@@ -370,7 +370,7 @@ Reading the output:
 
 ## Reading the threat models in Module 08
 
-Every threat model in Module 08 follows the same eight-part format, which the brief for this book specified and the plan in the [[IAM and Ory/_landing|table of contents]] records. Knowing what each part should contain lets you read one quickly and spot when a section is weak.
+Every threat model in Module 08 follows the same eight-part format, which the plan in the [[IAM and Ory/_landing|table of contents]] records. Knowing what each part should contain lets you read one quickly and spot when a section is weak.
 
 | Part | What it contains | What good looks like |
 |---|---|---|

@@ -1,4 +1,4 @@
-#iam #authentication #authorization #auditing #http-status #ory-keto #ory-kratos
+#iam-ory #foundations
 
 # Authentication, authorization and auditing
 
@@ -145,7 +145,7 @@ func main() {
 }
 ```
 
-> [!example] Captured: Go 1.27.4, 2026-11-28
+> [!example] Captured: Go 1.27.4, 2026-11-28 (response headers other than the status line removed; the times in the audit log differ on every run)
 > ```text
 > $ curl -i http://127.0.0.1:8081/reports
 > HTTP/1.1 401 Unauthorized

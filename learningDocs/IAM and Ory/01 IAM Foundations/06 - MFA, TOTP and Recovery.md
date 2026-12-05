@@ -1,4 +1,4 @@
-#iam #mfa #totp #hotp #recovery-codes #account-recovery #risk-based-authentication #ory-kratos
+#iam-ory #foundations
 
 # MFA, TOTP and recovery
 
@@ -111,7 +111,7 @@ sequenceDiagram
     A->>P: Scan QR
     P-->>A: Current code 588503
     A->>S: Submit 588503
-    S->>S: Verify; on success store secret encrypted, mark TOTP active
+    S->>S: Verify, then on success store secret encrypted and mark TOTP active
     S-->>A: TOTP enabled + recovery codes (shown once)
     S->>A: Notification email: "Two-factor authentication was enabled"
 ```
@@ -325,6 +325,6 @@ Explain why "we have MFA" is meaningless without describing recovery. Use the ex
 
 ## What to build next
 
-Finish exercise 1 and add it to your Python token toolbox. In [[::restricted::]] you will enrol TOTP in Kratos, read the stored credential with the admin API, and confirm the replay behaviour described above.
+Finish exercise 1 and add it to your Python token toolbox. In [[::restricted::]] you will enrol TOTP in Kratos and read the stored credential with the admin API. The replay behaviour described above is confirmed by the capstone's test harness (check H28 in [[::restricted::]]): the same code works for a second login.
 
 **Next:** [[07 - Passkeys and WebAuthn]]

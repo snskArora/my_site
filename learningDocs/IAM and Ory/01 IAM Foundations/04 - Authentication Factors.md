@@ -1,4 +1,4 @@
-#iam #authentication #mfa #factors #phishing-resistance #nist-800-63 #ory-kratos
+#iam-ory #foundations
 
 # Authentication factors
 
@@ -34,7 +34,7 @@ Location, IP reputation, device fingerprint, time of day and typing rhythm are *
 
 ### Biometrics are local activation, not a credential sent to the server
 
-NIST does not recognise a biometric characteristic as an authenticator by itself. A biometric counts only when used together with a physical authenticator, and NIST prefers local biometric matching, where your fingerprint unlocks a key on your own device, over sending biometric data to a server ([SP 800-63B-4, AAL2 requirements](https://pages.nist.gov/800-63-4/sp800-63b.html)). This is exactly how passkeys work: your face or fingerprint never leaves your phone; it only *activates* the private key. The server sees a signature, not your face.
+NIST does not recognise a biometric characteristic as an authenticator by itself. A biometric counts only when used together with a physical authenticator, and NIST prefers local biometric matching, where your fingerprint unlocks a key on your own device, over sending biometric data to a server ([SP 800-63B-4, AAL2 requirements and section 3.2.3](https://pages.nist.gov/800-63-4/sp800-63b.html)). This is exactly how passkeys work: your face or fingerprint never leaves your phone; it only *activates* the private key. The server sees a signature, not your face.
 
 ## Phishing resistance
 
@@ -68,7 +68,7 @@ NIST states plainly that passwords, out-of-band methods and OTPs are not phishin
 | Method | Factor category | Phishing-resistant | Shared secret on server? | Main weaknesses | NIST SP 800-63B-4 notes |
 |---|---|---|---|---|---|
 | Password | Knowledge | No | Hash only (if done right) | Reuse, phishing, guessing | Allowed; strict rules for length and blocklists ([[05 - Passwords Done Right]]) |
-| Security questions | Knowledge | No | Yes, often plaintext | Answers are public or guessable | Not a listed authenticator type; verifiers shall not prompt for them when passwords are chosen, and knowledge-based verification shall not be used for identity proofing ([SP 800-63A-4](https://pages.nist.gov/800-63-4/sp800-63a.html)) |
+| Security questions | Knowledge | No | Yes, often plaintext | Answers are public or guessable | Not a listed authenticator type; verifiers shall not prompt for them when passwords are chosen, and knowledge-based verification shall not be used for identity verification during proofing ([SP 800-63A-4](https://pages.nist.gov/800-63-4/sp800-63a.html)) |
 | Email code or magic link | Possession of a mailbox | No | Short-lived code | Mailbox often protected only by a password; interception | Shall not be used for out-of-band authentication |
 | SMS or voice code | Possession of a phone number | No | Short-lived code | SIM swap, number porting, interception, relay | The only *restricted* authenticator: allowed with extra conditions ([section 3.2.9](https://pages.nist.gov/800-63-4/sp800-63b.html)) |
 | TOTP app | Possession | No | **Yes**: the seed | Relay phishing; seed theft from the server | Single-factor OTP |
@@ -105,7 +105,7 @@ What each method counts as, read from each strategy's `CompletedAuthenticationMe
 |---|---|---|---|
 | `password` | First factor | `aal1` | Knowledge |
 | `oidc` (social or enterprise login) | First factor | `aal1` | Whatever the upstream provider required, which Kratos does not see by default |
-| `code` (one-time code by email or SMS) | Passwordless first factor, or second factor when configured for MFA | `aal1` normally, `aal2` when used as the second factor | Possession of a mailbox or phone number |
+| `code` (one-time code by email or SMS) | Passwordless first factor, or second factor when configured for MFA | `aal1`, or `aal2` whenever the method's `mfa_enabled` setting is on | Possession of a mailbox or phone number |
 | `passkey` | First factor (passwordless) | `aal1` | Possession plus local activation |
 | `webauthn` | Second factor, or a passwordless first factor when `passwordless` is enabled | `aal2` normally, `aal1` in passwordless mode | Possession plus local activation |
 | `totp` | Second factor | `aal2` | Possession |

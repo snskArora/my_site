@@ -1,4 +1,4 @@
-#iam #passkeys #webauthn #fido2 #phishing-resistance #public-key-cryptography #ory-kratos
+#iam-ory #foundations
 
 # Passkeys and WebAuthn
 
@@ -41,7 +41,7 @@ flowchart LR
     AU -- "3. local check: fingerprint, face or PIN" --> AU
     AU -- "4. signature over (RP ID hash, flags, counter, hash of challenge + origin)" --> BR
     BR -- "5. signature + signed data" --> RP
-    RP -- "6. verify signature with stored public key; check challenge, origin, RP ID, flags" --> RP
+    RP -- "6. verify signature with stored public key, then check challenge, origin, RP ID, flags" --> RP
 ```
 
 Three properties do the work:
@@ -68,7 +68,7 @@ sequenceDiagram
     A->>A: Generate a new key pair for this RP ID and user
     A-->>B: credential ID + public key + authenticator data (+ attestation)
     B-->>S: attestationObject + clientDataJSON
-    S->>S: Verify challenge, origin, RP ID hash, flags; store credential ID + public key + flags
+    S->>S: Verify challenge, origin, RP ID hash and flags, then store credential ID, public key and flags
 ```
 
 > [!example] Illustrative: creation options sent by the server (structure from [WebAuthn Level 3, section 5.4](https://www.w3.org/TR/webauthn-3/#dictionary-makecredentialoptions); binary fields shown base64url-encoded)
@@ -132,11 +132,11 @@ Condensed from [WebAuthn Level 3, section 7.2](https://www.w3.org/TR/webauthn-3/
 
 ## Hands-on: why phishing fails, in a simulation
 
-This Go program plays authenticator, browser and server in one process, using real P-256 ECDSA signatures and the real data layout, so you can see each check reject an attack. It is a simulation: real authenticators keep keys in hardware and real browsers use the Public Suffix List for the RP ID check. You will run the real ceremony against Kratos in [[::restricted::]].
+This Go program plays authenticator, browser and server in one process, using real P-256 ECDSA signatures and the real data layout, so you can see each check reject an attack. It is a simulation: real authenticators keep keys in hardware and real browsers use the Public Suffix List for the RP ID check. [[::restricted::]] runs the same ceremony against a real Kratos, with a software authenticator.
 
 ```go
 // A simulation of a WebAuthn assertion (login) ceremony: authenticator, browser and
-// relying-party verifier in one process. Not a real authenticator; see Lab 07 for that.
+// relying-party verifier in one process. Not a real authenticator.
 package main
 
 import (
@@ -283,7 +283,7 @@ func main() {
 }
 ```
 
-> [!example] Captured: Go 1.27.4 (standard library only), 2026-11-28
+> [!example] Captured: Go 1.27.4 (standard library only), 2026-11-28 (the challenge is random and differs on every run)
 > ```text
 > clientDataJSON: {"type":"webauthn.get","challenge":"Sp88-aRsENIt0sMLcpqSEW0_D7yM3av8DQA5F3FIqT8","origin":"https://auth.example.com","crossOrigin":false}
 > authenticatorData (37 bytes): rpIdHash=a379a6f6eeaf... flags=0x1d signCount=0
@@ -345,6 +345,8 @@ Kratos has two WebAuthn-based methods, configured under `selfservice.methods` (v
 | `webauthn` | Security keys as a second factor, or (with `passwordless: true`) a first factor | `config.passwordless`, `config.rp.id`, `config.rp.display_name`, `config.rp.origins` (and older `rp.origin`, `rp.icon`) | `aal2` as a second factor, `aal1` when passwordless |
 
 Kratos uses the [go-webauthn](https://github.com/go-webauthn/webauthn) library (v0.11.2 in Kratos v26.2.0's `go.mod`) for the protocol checks.
+
+An illustrative configuration for both methods (keys from the v26.2.0 config schema; `rp.id` and `rp.display_name` are required for `passkey`):
 
 ```yaml
 selfservice:
@@ -460,6 +462,6 @@ Explain, in two minutes, why a pixel-perfect copy of your login page at `auth.ex
 
 ## What to build next
 
-Do exercise 1, then keep the simulation as a reference implementation of the verification checks. In [[::restricted::]] you will register a real passkey in Kratos, capture the `create()` and `get()` payloads from DevTools, and match each field to what you built here.
+Do exercise 1, then keep the simulation as a reference implementation of the verification checks. In [[::restricted::]] a software authenticator registers and uses a passkey against a real Kratos; match each field of its payloads to what you built here. To see a browser do the same, register a passkey with a DevTools virtual authenticator (exercise 3) and watch the `create()` and `get()` calls.
 
 **Next:** [[08 - Cryptography Primer for IAM]]

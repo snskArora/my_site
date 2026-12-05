@@ -1,4 +1,4 @@
-#iam #identity #identifiers #identity-proofing #nist-800-63 #ory-kratos
+#iam-ory #foundations
 
 # What is identity
 
@@ -80,7 +80,7 @@ Two strings that look the same to a human may be different to a computer, and th
 > case differs                                 'Asha@Example.com'       == 'asha@example.com'       -> False
 > after .lower()                               'asha@example.com'       == 'asha@example.com'       -> True
 > Cyrillic 'а' (U+0430) vs Latin 'a'           'аsha'                   == 'asha'                   -> False
-> precomposed é vs e + combining accent        'josé'                   == 'josé'                  -> False
+> precomposed é vs e + combining accent        'josé'                   == 'josé'                  -> False
 > same pair after NFC                          'josé'                   == 'josé'                   -> True
 > 'ﬁ' ligature vs 'fi'                         'ﬁrst'                   == 'first'                  -> False
 > same pair after NFKC                         'first'                  == 'first'                  -> True
@@ -145,7 +145,7 @@ NIST SP 800-63-4 (final, July 2025, [CSRC page](https://csrc.nist.gov/pubs/sp/80
 | Dimension | Question it answers | Levels (summary of [SP 800-63-4](https://pages.nist.gov/800-63-4/sp800-63.html)) |
 |---|---|---|
 | **IAL**, identity assurance level | How confident are we that the applicant is the real person they claim to be? | IAL1: core attributes validated against credible sources. IAL2: additional evidence and more rigorous validation and verification. IAL3: adds an on-site, attended session with a trained proofing agent and collection of at least one biometric. There is also an explicit "no identity proofing" option for services that do not need to link an account to a real person ([SP 800-63A-4](https://pages.nist.gov/800-63-4/sp800-63a.html)). |
-| **AAL**, authenticator assurance level | How confident are we that the claimant controls the authenticators bound to the account? | AAL1: single-factor or multi-factor. AAL2: two distinct factors, and the service must offer a phishing-resistant option. AAL3: a phishing-resistant cryptographic authenticator with a non-exportable private key ([SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html)). |
+| **AAL**, authentication assurance level | How confident are we that the claimant controls the authenticators bound to the account? | AAL1: single-factor or multi-factor. AAL2: two distinct factors, and the service must offer a phishing-resistant option. AAL3: a phishing-resistant cryptographic authenticator with a non-exportable private key ([SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html)). |
 | **FAL**, federation assurance level | How well protected is the assertion that carries authentication and attributes from an IdP to the application? | FAL1 to FAL3, increasing protection against assertion injection and theft ([SP 800-63C-4](https://pages.nist.gov/800-63-4/sp800-63c.html)). |
 
 The three are independent. A homelab can have no IAL (no proofing), AAL2 (password plus passkey) and federation through OIDC. A bank might need IAL2 at account opening and AAL2 for every login. Ory Kratos uses AAL directly: its sessions record `aal1` or `aal2`, and features can require `highest_available` (see [[::restricted::]]).
@@ -167,7 +167,7 @@ Ory Kratos stores **identities**. An identity in Kratos has:
 - `external_id`: an optional identifier you assign, for example the user's ID in a legacy system you are migrating from.
 - `credentials`: the passwords, passkeys, OIDC links and so on bound to the identity, returned only by the admin API on request.
 
-> [!example] Illustrative: a Kratos identity (shape from the Kratos v26.2.0 source, `identity/identity.go`; values invented)
+> [!example] Illustrative: a Kratos identity, abridged (shape from the Kratos v26.2.0 source, `identity/identity.go`; values invented)
 > ```json
 > {
 >   "id": "9f1c2e4a-6b1d-4c1e-9a55-0d3f7b2c8e11",
@@ -179,13 +179,11 @@ Ory Kratos stores **identities**. An identity in Kratos has:
 >   ],
 >   "recovery_addresses": [ { "value": "asha@example.com", "via": "email" } ],
 >   "metadata_public": { "plan": "pro" },
->   "metadata_admin": null,
->   "external_id": null,
 >   "created_at": "2026-01-10T08:12:44Z",
 >   "updated_at": "2026-11-28T09:00:03Z"
 > }
 > ```
-> Lab 07 captures a real one.
+> `external_id` and `metadata_admin` are left out of the JSON when they are empty (`omitempty`), and a real response also carries `schema_url`, `state_changed_at` and `organization_id`. [[::restricted::]] captures the keys of a real one.
 
 What Kratos does with identifiers, read from the v26.2.0 source:
 

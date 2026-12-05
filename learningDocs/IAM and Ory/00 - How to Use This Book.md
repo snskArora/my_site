@@ -1,4 +1,4 @@
-#iam #ory #learning-path #conventions
+#iam-ory
 
 # How to use this book
 
@@ -16,7 +16,7 @@ Identity is the part of a system where small misunderstandings become breaches. 
 
 ## How the book is organised
 
-The book has ten modules plus this chapter and a glossary. The root [[_landing|landing page]] has the full table of contents, a dependency map and a time estimate per module.
+The book has ten modules plus this chapter and a glossary. The root [[IAM and Ory/_landing|landing page]] has the full table of contents, a dependency map and a time estimate per module.
 
 | Module | What it gives you |
 |---|---|
@@ -49,7 +49,7 @@ Every chapter follows the same shape, so you always know where to look:
 
 ## Paths through the book
 
-The [[_landing#How to read this book|landing page]] describes three paths: the full path, a homelab-first path that gets Ory in front of your own tools quickly, and a reference path. If you are unsure, take the full path. Modules 01 and 02 feel slow, but later modules get faster because of them. Readers who skip them tend to come back after their first redirect loop.
+The [[IAM and Ory/_landing#How to read this book|landing page]] describes three paths: the full path, a homelab-first path that gets Ory in front of your own tools quickly, and a reference path. If you are unsure, take the full path. Modules 01 and 02 feel slow, but later modules get faster because of them. Readers who skip them tend to come back after their first redirect loop.
 
 ## Conventions
 
@@ -127,13 +127,17 @@ Architecture diagrams draw trust boundaries as labelled boxes. Anything crossing
 
 ### Versions
 
-The book is pinned to Ory v26.2.0, the latest open-source release when it was written. The root [[_landing#Versions this book targets|landing page]] lists every pinned version and how each was checked. Configuration keys and defaults quoted in the text come from Ory's source code at the `v26.2.0` tag, because Ory's documentation website describes the current hosted product and is not versioned per release.
+The book is pinned to Ory v26.2.0, the latest open-source release when it was written. The root [[IAM and Ory/_landing#Versions this book targets|landing page]] lists every pinned version and how each was checked. Configuration keys and defaults quoted in the text come from Ory's source code at the `v26.2.0` tag, because Ory's documentation website describes the current hosted product and is not versioned per release.
 
 ### Output: measured, captured, illustrative
 
-- **Captured**: output pasted from a real run while writing. Labs and most hands-on sections are captured, with the date and environment stated.
+- **Captured**: output pasted from a real run while writing. Labs and most hands-on sections are captured, with the date and environment stated. Captures are dated from 2026-11-28 (Module 01) to 2026-12-03 (the later labs and the capstone), most of them 2026-11-29, and each block states its own date.
 - **Measured**: numbers from a benchmark on a stated machine. Treat them as orders of magnitude, not as targets.
 - **Illustrative**: an example shaped like the real thing but not taken from a run, for example a message structure copied from a specification. Illustrative output is always labelled.
+
+### Tags
+
+The first line of each chapter carries at most three tags: `#iam-ory`, then exactly one module tag (`#foundations`, `#web-security`, `#protocols`, `#ory-stack`, `#patterns`, `#labs`, `#ops`, `#threat-models`, `#reference` or `#capstone`), then optionally one Ory component tag (`#kratos`, `#hydra`, `#keto`, `#oathkeeper` or `#polis`) for the component the chapter uses most. Topics, protocols and RFCs are never tags; search the text or the [[::restricted::]] for those.
 
 ### Sources
 
@@ -148,7 +152,15 @@ The full setup is in [[::restricted::]]. In short:
 - Go and Python 3.
 - `curl`, `jq`, `openssl`, and a Chromium-based browser or Firefox with DevTools.
 
-Module 01 needs only Go and Python. Docker and Kubernetes come in from Module 02.
+Module 01 needs only Go, Python, `curl` and `openssl`. Module 02 adds the Ory binaries and headless Chrome. Containers come in from Module 03, and a Kubernetes cluster only where the topic is Kubernetes itself (workload identity, running Ory on Kubernetes, and the capstone).
+
+Rootless Podman works in place of Docker through its Docker-compatible socket. Set `export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock` and the plain `docker` and `docker compose` commands in every script reach Podman. Rootless engines publish only ports 1024 and above, so every demo binds `127.0.0.1` on a high port.
+
+### Runnable code
+
+Every captured example has its code under `demos/` next to the book: one folder per module (`demos/03-protocols/`, `demos/06-labs/`, `demos/10-capstone/` and so on), one subfolder per chapter or lab, each with its source, run script, configuration and the captured output the chapter quotes. `demos/README.md` is the index: every folder with its chapter, what it shows, what it needs and the command that runs it. Each module's landing page names its folder (Module 09 has none).
+
+The Ory binaries are built, not downloaded: `demos/build-ory.sh` clones Kratos, Hydra, Keto and Oathkeeper at the `v26.2.0` tag, builds each with SQLite support and the release version stamped in, and puts them in `demos/bin/`. Scripts find them through `${ORY_BIN:-../../bin}`, so set `ORY_BIN` to a directory of your own to use binaries from elsewhere. Some labs run Keto and Oathkeeper from the `oryd/keto:v26.2.0` and `oryd/oathkeeper:v26.2.0` images instead. Polis, PostgreSQL, Keycloak (as an image or a checksum-verified download) and the Ory reference UI are pinned in each script.
 
 ## How to study this
 
@@ -179,7 +191,7 @@ Module 02, Lab 16 and the threat models demonstrate real attacks: CSRF, session 
 
 - **"I can learn this from a library's README."** A library hides the protocol. That is fine until something fails, and then you need to know which of a dozen checks failed and why. This book teaches the protocol first and the library second.
 - **"Security is mostly cryptography."** Most identity breaches involve no broken cryptography. They come from a missing check, a confused role, an over-broad cookie or a redirect that goes somewhere it should not. The cryptography primer in Module 01 is deliberately short; the chapters on mechanics are long.
-- **"Using a well-known product makes us secure."** Ory, Keycloak and Auth0 implement the protocols correctly. Your integration can still be insecure: skipping a check on your side, trusting the wrong claim, or exposing an admin API. Most of this book is about the parts the product cannot do for you.
+- **"Using a well-known product makes us secure."** Mature products implement the protocols with care, but even they ship defaults and gaps you must configure around: later chapters show several in Ory v26.2.0, such as PKCE not being enforced by default in Hydra. And your integration can still be insecure: skipping a check on your side, trusting the wrong claim, or exposing an admin API. Most of this book is about the parts the product cannot do for you.
 
 ## Self-check
 
@@ -196,7 +208,7 @@ Module 02, Lab 16 and the threat models demonstrate real attacks: CSRF, session 
 
 - [ ] Go and Python 3 installed.
 - [ ] A browser whose DevTools you can open (F12).
-- [ ] An Obsidian vault or the published site open on the [[_landing|table of contents]].
+- [ ] An Obsidian vault or the published site open on the [[IAM and Ory/_landing|table of contents]].
 - [ ] A text file for your own misconception log.
 
 **Next:** [[01 - What Is Identity]]

@@ -1,4 +1,4 @@
-#iam #federation #identity-provider #relying-party #oauth2 #oidc #saml #ldap #scim #ory-kratos #ory-hydra #ory-polis #ory-oathkeeper
+#iam-ory #foundations
 
 # Identity providers and the role map
 
@@ -471,6 +471,6 @@ What can an attacker do? List every role-related mistake.
 
 ## What to build next
 
-Run `discover.py` against an OpenID Provider you will control. When you reach [[::restricted::]], point it at the local Keycloak, and in [[::restricted::]] at your own Hydra, and compare the documents line by line with Google's. Every field you do not understand is a pointer to a section of Module 03.
+Run `discover.py` against an OpenID Provider you will control. When you reach [[::restricted::]] and [[::restricted::]], point it at your own local Hydra, and in [[::restricted::]] at the local Keycloak, and compare the documents line by line with Google's. Every field you do not understand is a pointer to a section of Module 03.
 
 **Next:** [[10 - SSO Concepts]]

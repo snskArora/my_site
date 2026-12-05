@@ -1,4 +1,4 @@
-#iam #identity #accounts #credentials #sessions #data-model #ory-kratos
+#iam-ory #foundations
 
 # Users, identities, accounts and sessions
 
@@ -215,7 +215,7 @@ Ory Kratos implements this model almost exactly.
 
 **Identities** are the Kratos identity objects described in [[01 - What Is Identity]]: a UUID `id`, `traits` validated by your identity schema, `state`, metadata and addresses.
 
-**Credentials** hang off the identity, keyed by type. The credential types defined in the v26.2.0 source (`identity/credentials.go`) are `password`, `oidc`, `totp`, `lookup_secret` (recovery codes), `webauthn`, `passkey`, `code` (one-time codes by email or SMS), `profile`, `saml`, and two recovery-specific types. Each credential has a list of `identifiers` (what the user types, or the provider and subject for OIDC) and a type-specific `config` (for a password, the hash). The admin API returns credentials only when asked, and never returns password hashes in plain form to the browser.
+**Credentials** hang off the identity, keyed by type. The credential types defined in the v26.2.0 source (`identity/credentials.go`) are `password`, `oidc`, `totp`, `lookup_secret` (recovery codes), `webauthn`, `passkey`, `code` (one-time codes by email or SMS), `profile`, `saml`, and two recovery-specific types. Each credential has a list of `identifiers` (what the user types, or the provider and subject for OIDC) and a type-specific `config` (for a password, the hash). The admin API returns credentials, including the password hash, only when asked to (the `include_credential` query parameter); the public, browser-facing API never returns them.
 
 **Sessions** are first-class objects. The fields in the v26.2.0 source (`session/session.go`) include:
 

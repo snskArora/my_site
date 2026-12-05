@@ -1,7 +1,7 @@
 A book-length, hands-on course on identity and access management (IAM): how login, sessions, tokens, federation and permissions actually work, the protocols behind them (OAuth 2.0, OpenID Connect, SAML 2.0, LDAP, SCIM), and how to build and run all of it with the open-source Ory stack (Kratos, Hydra, Keto, Oathkeeper, Polis) on Kubernetes. It is written for a software engineer who knows HTTP, APIs, Docker and Kubernetes but has never worked on identity, and it ends with a capstone that puts every user-facing tool and API in a real homelab behind one Ory login.
 
-> [!info] Status: being written
-> The plan was approved on 2026-11-28. Chapters are written module by module; a link that shows as unresolved is a chapter that does not exist yet.
+> [!info] Status: complete
+> The plan was approved on 2026-11-28. As of 2026-12-03 the book is complete: every chapter, lab, threat model, cheatsheet and capstone chapter listed below exists, and their runnable code is under `demos/`.
 
 ## Versions this book targets
 
@@ -15,7 +15,7 @@ A book-length, hands-on course on identity and access management (IAM): how logi
 | Keycloak, OpenLDAP and other test tools | Pinned when each lab is written | Every lab states the exact image tags it was run with. |
 
 > [!danger] Open source versus Enterprise License: patch cadence
-> Ory sells an Ory Enterprise License (OEL) with its own builds. The OEL builds already have later patch releases (v26.3.x in the docs changelogs), while the open-source line has had no release since v26.2.0. Ory's own [OEL introduction](https://www.ory.com/docs/self-hosted/oel) describes open-source builds as suited to "deployments where occasional downtime for upgrades is acceptable and CVE patching is not required." This book uses the open-source builds only (your choice), and the operations module covers how to live with that: image scanning, rebuilding with patched dependencies, and network exposure that limits the blast radius.
+> Ory sells an Ory Enterprise License (OEL) with its own builds. The OEL builds already have later releases (26.3.0 to 26.3.4 between 2026-07-01 and 2026-07-28 in the OEL image-tag lists of Ory's documentation source), while the open-source line has had no release since v26.2.0. Ory's [OEL introduction](https://www.ory.com/docs/self-hosted/oel) described open-source builds as suited to "deployments where occasional downtime for upgrades is acceptable and CVE patching is not required" (documentation source, July 2026). Read again on 2026-12-04, the page says "deployments where occasional upgrade downtime is acceptable" and offers guaranteed CVE patching for open source through a separately sold Ory Continuous Security License. This book uses the open-source builds only (your choice), and the operations module covers how to live with that: image scanning, rebuilding with patched dependencies, and network exposure that limits the blast radius.
 
 ### What the open-source edition does not include
 
@@ -51,7 +51,7 @@ By the end you can:
 
 - Comfortable with HTTP (methods, headers, status codes), JSON, REST APIs and a relational database.
 - Can read Go and Python. Services, APIs and CLIs in the labs are Go (standard library `net/http` plus the official Ory Go SDK); scripts, token tooling and SCIM clients are Python (FastAPI where a server is needed).
-- Docker, Docker Compose, `kubectl` and Helm on the command line. Labs prefer Kubernetes; Compose is used only where a cluster adds nothing.
+- Docker, Docker Compose, `kubectl` and Helm on the command line. Most labs run the Ory binaries and containers directly on your machine; a Kubernetes cluster appears where the topic is Kubernetes itself (workload identity, running Ory on Kubernetes, the capstone).
 - No prior knowledge of security, cryptography, OAuth, OIDC, SAML, LDAP, JWT or Ory is assumed. Module 01 includes a cryptography primer.
 
 ## How to read this book
@@ -294,7 +294,7 @@ Every entry below is one Markdown file. Each module folder also gets its own `_l
 - [[::restricted::]]: session cookies, session tokens, `whoami`, lifespan, revocation, device sessions.
 - [[::restricted::]]: links versus codes, the courier, email templates.
 - [[::restricted::]]: OIDC providers (GitHub, Google, generic), Jsonnet claim mappers, linking and unlinking in settings.
-- [[::restricted::]]: TOTP, WebAuthn and passkeys, lookup secrets, authenticator assurance levels (AAL).
+- [[::restricted::]]: TOTP, WebAuthn and passkeys, lookup secrets, authentication assurance levels (AAL).
 - [[::restricted::]]: before and after hooks, web hooks, what you can and cannot change.
 - [[::restricted::]]: creating, importing and batch-managing identities, password import.
 - [[::restricted::]]: the configuration file section by section, checked against the v26.2.0 config schema.
@@ -367,22 +367,22 @@ Every lab has: objective, prerequisites, architecture diagram, step-by-step inst
 - [[::restricted::]]
 - [[::restricted::]]
 - [[::restricted::]]: curl and browser DevTools against a local authorization server.
-- [[::restricted::]]: Keycloak.
+- [[::restricted::]]: a local Hydra as the OpenID Provider, with a relying party built on go-oidc (Keycloak appears in Lab 12).
 - [[::restricted::]]: a Python tool that validates ID and access tokens properly.
 - [[::restricted::]]: registration, login, logout, recovery, verification, MFA.
 - [[::restricted::]]
 - [[::restricted::]]
 - [[::restricted::]]
-- [[::restricted::]]
+- [[::restricted::]]: Oathkeeper as a reverse proxy and as Envoy's `ext_authz` decision service, a `jwt` authenticator pinned to issuer, audience and scope, Keto through `remote_json`.
 - [[::restricted::]]: GitHub needs an OAuth app you register; Keycloak is local.
 - [[::restricted::]]: Keycloak as the SAML IdP, Polis as the bridge, Kratos as the app's identity layer.
-- [[::restricted::]]: binds, searches, groups, and Keycloak federating an LDAP directory.
-- [[::restricted::]]: a scripted SCIM client playing the customer IdP, Polis Directory Sync receiving it.
-- [[::restricted::]]: token theft, replay, CSRF, open redirect and session fixation in a controlled local setup, then the mitigations.
-- [[::restricted::]]: a Go CLI that logs in like `gh auth login` and stores tokens in the OS keychain.
-- [[::restricted::]]: Kubernetes ServiceAccount tokens and GitHub Actions OIDC tokens trusted by your own API.
-- [[::restricted::]]: whether Hydra v26.2.0 supports DPoP is checked first; if not, the lab implements both sides in Go to show the mechanism.
-- The capstone build lives in Module 11.
+- [[::restricted::]]: binds, searches, groups, Keycloak federating an LDAP directory, and moving its users into Kratos with the password migration hook.
+- [[::restricted::]]: a scripted SCIM client playing the customer IdP, Polis Directory Sync receiving it, and complete offboarding in Kratos and Hydra.
+- [[::restricted::]]: eight attacks against your own Kratos, Hydra and Oathkeeper (open redirect, session cookie in logs, login timing oracle, JWT algorithm confusion, ID token as access token, refresh-token reuse, gateway header bypass, authorizer payload injection), each followed by its fix.
+- [[::restricted::]]: a Go CLI that logs in like `gh auth login` against Hydra, keeps tokens in the OS keyring or a `0600` file, and revokes them.
+- [[::restricted::]]: Kubernetes ServiceAccount tokens and CI job tokens exchanged at Hydra with the JWT bearer grant (RFC 7523), trust pinned to one subject.
+- [[::restricted::]]: Hydra v26.2.0 ignores DPoP, so the lab implements both sides in Go: bound tokens, nonces, the replay cache and every way a stolen token fails.
+- The capstone build lives in Module 10.
 
 ### 07 Debugging and Operations
 
@@ -430,12 +430,12 @@ Each model has assets, actors, trust boundaries, attack vectors, impact, control
 - [[::restricted::]]
 - [[::restricted::]]
 - [[::restricted::]]: every standard cited in the book, with what it is for.
-- [[::restricted::]]: the Digital Personal Data Protection Act 2023, the CERT-In directions of April 2022 (incident reporting, log retention), what Indian enterprise customers typically ask of a B2B SaaS vendor; primary sources only, no invented legal claims.
+- [[::restricted::]]: the Digital Personal Data Protection Act 2023 and its 2025 Rules, the CERT-In directions of April 2022 (incident reporting, log retention), Aadhaar authentication, DigiLocker and the RBI's 2025 authentication directions, and what they mean for an identity platform and a B2B SaaS vendor; primary sources only, no invented legal claims.
 - [[::restricted::]]: every module's interview questions in one place, with answer outlines.
 
 ### 10 Capstone - Homelab Identity Platform
 
-The capstone is the real build: putting every user-facing tool and API in the homelab behind Ory, on the existing Flux, Envoy Gateway and CloudNativePG stack, with real hostnames under `sanskararora.in`. It covers the capstone requirements of the original brief that apply to a self-hosted platform: email and password login, email verification, password recovery, MFA with TOTP and passkeys, social login (GitHub), role-based and relationship-based permissions with Keto, API access with OAuth 2.0 and OIDC, refresh token handling, gateway protection, session management and logout, audit logging, a production deployment checklist, a threat model, a test plan, and load, failure and recovery considerations. The brief's B2B-only requirements (customer organizations, per-customer SAML and OIDC connections, SCIM, a tenant admin dashboard) are the optional last chapter, built on the same stack. Design decisions in this module are yours and are raised as questions when it is written.
+The capstone is the real build: putting every user-facing tool and API in the homelab behind Ory, on the existing Flux, Envoy Gateway and CloudNativePG stack, with real hostnames under `sanskararora.in`. It covers the capstone requirements of the original plan that apply to a self-hosted platform: email and password login, email verification, password recovery, MFA with TOTP and passkeys, social login (GitHub), role-based and relationship-based permissions with Keto, API access with OAuth 2.0 and OIDC, refresh token handling, gateway protection, session management and logout, audit logging, a production deployment checklist, a threat model, a test plan, and load, failure and recovery considerations. The plan's B2B-only requirements (customer organizations, per-customer SAML and OIDC connections, SCIM, a tenant admin dashboard) are the optional last chapter, built on the same stack. Design decisions in this module are yours: each chapter ends with options, trade-offs and a "Decisions for you" list instead of a recommendation.
 
 - [[::restricted::]]: today's apps and how each logs in (Grafana, Airflow, vmui, VictoriaLogs UI, GoatCounter, your own tools and APIs), who the users are, LAN versus public through the Cloudflare tunnel, and the requirement list.
 - [[::restricted::]]: gateway-level OIDC in Envoy Gateway versus external authorization through Oathkeeper versus each app speaking OIDC itself; Cloudflare Access as an outside alternative; trade-offs for you to choose from.
@@ -444,17 +444,17 @@ The capstone is the real build: putting every user-facing tool and API in the ho
 - [[::restricted::]]: every login, API, CLI and logout path in the finished system.
 - [[::restricted::]]: Helm releases, CloudNativePG databases, secrets, migrations.
 - [[::restricted::]]: GitHub as a social sign-in provider for Kratos.
-- [[::restricted::]]: the Envoy Gateway security policy item from the homelab todo list.
-- [[::restricted::]]
+- [[::restricted::]]: the login wall from the homelab todo list, in three designs (Envoy Gateway as Hydra's OIDC client, external authorization to Oathkeeper or to your own authorizer), each run in Envoy in front of the real tools.
+- [[::restricted::]]: both tools as OIDC clients of Hydra, written as patches to the lab's HelmReleases, with group-to-role mapping and logout.
 - [[::restricted::]]: Go middleware, device-flow login for CLIs, API tokens for automation, Keto where permissions get fine-grained.
-- [[::restricted::]]
-- [[::restricted::]]
+- [[::restricted::]]: the eight-part threat model applied to the whole platform, with every open decision, and the go-live blockers.
+- [[::restricted::]]: every requirement, gap and attack vector mapped to a check, and a runnable harness with configuration, local, live and manual checks.
 - [[::restricted::]]: backups, monitoring, upgrades, patching open-source images, break-glass access when the IdP is down, load, failure and recovery, the production checklist.
 - [[::restricted::]]: organizations and workspaces in your app and Keto, customer SAML and OIDC connections through Polis, SCIM directory sync, a tenant admin dashboard. Organizations and SCIM are not in open-source Kratos, so this is how to build them around it.
 
 ### Size
 
-About 218 files (chapters, labs, threat models, cheatsheets, front matter) plus a landing page for each of the 10 modules. At the depth of the existing notes in this vault, that is many working sessions. Progress is tracked between sessions so work resumes where it stopped.
+About 218 files (chapters, labs, threat models, cheatsheets, front matter) plus a landing page for each of the 10 modules. At the depth of the existing notes in this vault, that is many working sessions.
 
 ## Ready to move on when…
 
