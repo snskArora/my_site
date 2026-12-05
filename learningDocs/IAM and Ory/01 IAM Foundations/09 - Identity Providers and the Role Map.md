@@ -66,7 +66,7 @@ NIST SP 800-63-4 is explicit that the account store, verifier and IdP are functi
 
 Three distinctions do most of the work:
 
-1. **Authentication versus delegation.** An IdP tells an RP *who the user is*. An AS gives a client *permission to call an API*. These look similar on the wire, because OpenID Connect is built on OAuth 2.0 and one server often does both, but they answer different questions. Treating an OAuth access token as proof of login is one of the classic identity bugs. [[::restricted::]] covers it in detail.
+1. **Authentication versus delegation.** An IdP tells an RP *who the user is*. An AS gives a client *permission to call an API*. These look similar on the wire, because OpenID Connect is built on OAuth 2.0 and one server often does both, but they answer different questions. Treating an OAuth access token as proof of login is one of the classic identity bugs. [[01 - What OIDC Adds to OAuth]] covers it in detail.
 2. **Pull versus push of accounts.** An RP learns about a user at login time from an assertion (pull, *just in time*). A provisioning target learns about a user from the source ahead of time, and learns that the user left even if they never log in again (push). The SCIM requirements document draws this line in its introduction: SCIM "provides provisioning and de-provisioning of resources in a separate context from authentication" ([RFC 7642 §1](https://www.rfc-editor.org/rfc/rfc7642#section-1)).
 3. **Front channel versus back channel.** Some messages travel through the browser by redirects and form posts (the *front channel*). Others go directly between servers (the *back channel*). Anything in the front channel passes through the least trusted party in the system, which is why it must be signed, bound to the request that started it, or short-lived and redeemed over the back channel.
 
@@ -89,7 +89,7 @@ This is the table the rest of the book refers back to. Read across a row to tran
 
 The definitions behind each column are short enough to quote:
 
-- **OAuth 2.0** defines four roles: resource owner, resource server, client and authorization server. The authorization server issues "access tokens to the client after successfully authenticating the resource owner and obtaining authorization", and "the interaction between the authorization server and resource server is beyond the scope of this specification" ([RFC 6749 §1.1](https://www.rfc-editor.org/rfc/rfc6749#section-1.1)). That last sentence is why token validation at an API varies so much between products: the core spec never said how it works. [[::restricted::]] and the JWT access token profile fill the gap.
+- **OAuth 2.0** defines four roles: resource owner, resource server, client and authorization server. The authorization server issues "access tokens to the client after successfully authenticating the resource owner and obtaining authorization", and "the interaction between the authorization server and resource server is beyond the scope of this specification" ([RFC 6749 §1.1](https://www.rfc-editor.org/rfc/rfc6749#section-1.1)). That last sentence is why token validation at an API varies so much between products: the core spec never said how it works. [[09 - Introspection and Revocation]] and the JWT access token profile fill the gap.
 - **OpenID Connect** defines an OpenID Provider as an "OAuth 2.0 Authorization Server that is capable of Authenticating the End-User and providing Claims to a Relying Party", and a Relying Party as an "OAuth 2.0 Client application requiring End-User Authentication and Claims from an OpenID Provider" ([OIDC Core §1.2](https://openid.net/specs/openid-connect-core-1_0.html#Terminology)). The OIDC roles are OAuth roles with one extra job each.
 - **SAML** defines an Identity Provider as "a kind of service provider that creates, maintains, and manages identity information for principals and provides principal authentication to other service providers", and a Service Provider simply as "a role donned by a system entity where the system entity provides services to principals or other system entities" ([SAML 2.0 Glossary](https://docs.oasis-open.org/security/saml/v2.0/saml-glossary-2.0-os.pdf)). In SAML, the IdP is formally a special kind of SP, which is part of why people use "SP" loosely.
 - **SCIM** defines its Service Provider as "an HTTP web application that provides identity information via the SCIM protocol", and its Client as "a website or application that uses the SCIM protocol to manage identity data maintained by the service provider" ([RFC 7643 §1.2](https://www.rfc-editor.org/rfc/rfc7643#section-1.2)).
@@ -99,7 +99,7 @@ The definitions behind each column are short enough to quote:
 
 > [!warning] Trap: the same words, pointing in opposite directions
 > - **"Service provider" in SAML and in SCIM.** In SAML, the SP is the application that receives assertions, and the IdP is the source of truth. In SCIM, the service provider is the party that *receives* API calls and holds the accounts, and the identity provider is usually the SCIM *client* that calls it. When Okta provisions users into Slack, Okta is the SCIM client and Slack is the SCIM service provider; when the same user logs in, Okta is the SAML IdP and Slack is the SAML SP. The app is "SP" in both, but in SAML the IdP talks to the app through the browser, and in SCIM the IdP calls the app's API directly.
-> - **CSP.** Credential service provider (NIST), cloud service provider ([RFC 7642](https://www.rfc-editor.org/rfc/rfc7642)), Content Security Policy (browsers, [[::restricted::]]).
+> - **CSP.** Credential service provider (NIST), cloud service provider ([RFC 7642](https://www.rfc-editor.org/rfc/rfc7642)), Content Security Policy (browsers, [[07 - XSS, Clickjacking and CSP]]).
 > - **AS.** Authorization server (OAuth) versus Authentication Server (Kerberos). One issues permission to call APIs, the other issues proof of identity.
 > - **Client.** In OAuth, the client is the *application*, never the user and not the browser. A server-side web app is a client. So is a CLI.
 > - **"IdP" used loosely.** People say IdP for anything that holds users. Strictly, an IdP vouches for users *to other parties*. A login page in front of a single app's own database is an account store and verifier, not an IdP.
@@ -138,7 +138,7 @@ flowchart LR
     end
 ```
 
-The arrow in the API diagram from the resource server back to the authorization server is dotted because it is optional. A resource server can verify a signed JWT access token with the AS's public keys alone, or it can ask the AS about an opaque token through introspection ([RFC 7662](https://www.rfc-editor.org/rfc/rfc7662)). The trade-offs are the subject of [[::restricted::]] and [[::restricted::]].
+The arrow in the API diagram from the resource server back to the authorization server is dotted because it is optional. A resource server can verify a signed JWT access token with the AS's public keys alone, or it can ask the AS about an opaque token through introspection ([RFC 7662](https://www.rfc-editor.org/rfc/rfc7662)). The trade-offs are the subject of [[10 - Tokens vs Sessions]] and [[06 - Hydra Tokens - Opaque, JWT, Introspection and Revocation]].
 
 ## What each role trusts, and what it must check
 
@@ -154,7 +154,7 @@ Trust in identity is always *trust for something specific*. A relying party trus
 | LDAP client | The directory server | Group memberships and attributes | The server's TLS certificate; least-privilege service accounts for searches |
 | Everyone | Nobody in the user agent | Nothing | Anything the browser carries can be read, altered, replayed or injected into another session |
 
-The last row is the reason the protocols look the way they do. Signatures exist so that the browser cannot alter assertions. `state`, `nonce`, PKCE and `InResponseTo` exist so that an attacker cannot inject their own valid response into your session or replay yours. Short-lived codes redeemed over the back channel exist so that the thing the browser carries is useless on its own. Whenever you see a strange parameter in an identity protocol, ask which front-channel attack it blocks. [[::restricted::]] answers that question for OAuth and OIDC.
+The last row is the reason the protocols look the way they do. Signatures exist so that the browser cannot alter assertions. `state`, `nonce`, PKCE and `InResponseTo` exist so that an attacker cannot inject their own valid response into your session or replay yours. Short-lived codes redeemed over the back channel exist so that the thing the browser carries is useless on its own. Whenever you see a strange parameter in an identity protocol, ask which front-channel attack it blocks. [[05 - state, nonce and PKCE - Who Protects Against What]] answers that question for OAuth and OIDC.
 
 > [!danger] Production-critical: identifiers are only unique within an issuer
 > The `sub` value `12345` from GitHub and the `sub` value `12345` from Google are different people. OpenID Connect says the pair of issuer and subject is the only stable identifier ([OIDC Core §5.7](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)), as covered in [[01 - What Is Identity]]. An app that accepts more than one IdP and keys accounts on `sub` alone, or on email, lets one provider's user take over another provider's account. Kratos stores federated credentials under the identifier `<provider id>:<subject>`, for example `github:1234567` (`OIDCUniqueID` in [identity/credentials_oidc.go](https://github.com/ory/kratos/blob/v26.2.0/identity/credentials_oidc.go)). Note that the prefix is the provider `id` from *your* configuration, not the issuer URL: renaming that `id` later orphans every existing link.
@@ -163,7 +163,7 @@ The last row is the reason the protocols look the way they do. Signatures exist 
 
 An IdP is authoritative only for what it actually checked. GitHub can say with confidence "this person controls GitHub account 1234567". It can say "this account has the verified email address asha@example.com" only if GitHub verified it, which is why the API returns a `verified` flag per email. GitHub cannot say anything about the person's legal name, because users type whatever they like into the profile.
 
-The practical rule: before you use an attribute from an IdP for a security decision (linking accounts, granting a role, deciding tenancy), ask whether the IdP verified it and whether it can change. A mutable, unverified email claim used as the account key is the root cause of a whole family of account takeovers across providers. [[::restricted::]] works through the safe patterns.
+The practical rule: before you use an attribute from an IdP for a security decision (linking accounts, granting a role, deciding tenancy), ask whether the IdP verified it and whether it can change. A mutable, unverified email claim used as the account key is the root cause of a whole family of account takeovers across providers. [[04 - JIT Provisioning, Account Linking and Domain Claiming]] works through the safe patterns.
 
 ## Hands-on: reading what an identity provider publishes
 
@@ -264,7 +264,7 @@ Save it as `discover.py` and run `python3 discover.py`.
 What the output says, provider by provider:
 
 - **Google and GitLab** are complete OpenID Providers: they log users in through the browser, issue tokens over the back channel, run a UserInfo resource server and publish signing keys. Each `issuer` value matches the URL exactly, which every RP must check ([OpenID Connect Discovery 1.0 §4.3](https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderConfigurationValidation)).
-- **`token.actions.githubusercontent.com`** is an OpenID Provider with no browser endpoints at all. It issues ID tokens to *GitHub Actions workflow runs*, not to people: a running job asks the runner for a token, and a cloud provider or your own server verifies it with the published keys. It is an IdP for machines. Module 03's workload identity chapters ([[::restricted::]]) use it.
+- **`token.actions.githubusercontent.com`** is an OpenID Provider with no browser endpoints at all. It issues ID tokens to *GitHub Actions workflow runs*, not to people: a running job asks the runner for a token, and a cloud provider or your own server verifies it with the published keys. It is an IdP for machines. Module 03's workload identity chapters ([[03 - CI and CD Workload Identity Federation]]) use it.
 - **`github.com`** publishes no discovery document. For people, GitHub is an OAuth 2.0 authorization server plus a REST API, not an OpenID Provider. "Sign in with GitHub" therefore works by getting an OAuth access token and then *calling the API* to ask who the token belongs to. Nothing in that exchange is an assertion signed for your app.
 - **None of the four** advertises an `end_session_endpoint`, so none supports OIDC RP-initiated logout. Logging out of your app will not log anyone out of Google or GitLab. [[10 - SSO Concepts]] explains why that is usually the right behaviour.
 
@@ -294,7 +294,7 @@ Four details matter for the capstone:
 4. **Kratos refuses the login if any configured scope was not granted.** It splits the `scope` value returned with the token on commas and fails with a "scope missing" error if a scope you configured is absent. That is useful (you never silently lose the email), and it is also a debugging clue when a user unticks a permission on GitHub's consent screen.
 
 > [!info] Standard versus implementation
-> OpenID Connect gives an RP a signed ID token whose issuer, audience and expiry it verifies. OAuth 2.0 plus a profile API gives the RP an access token and a JSON response from an HTTPS call. The second is safe *if* the RP obtained the access token itself, through its own authorization code exchange over TLS, as Kratos does. It is unsafe if the RP accepts an access token handed to it by a client, because a token issued to some other application would work just as well. That second pattern is the classic "OAuth is not authentication" bug, and the OAuth security best current practice ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700), January 2025) and [[::restricted::]] cover it.
+> OpenID Connect gives an RP a signed ID token whose issuer, audience and expiry it verifies. OAuth 2.0 plus a profile API gives the RP an access token and a JSON response from an HTTPS call. The second is safe *if* the RP obtained the access token itself, through its own authorization code exchange over TLS, as Kratos does. It is unsafe if the RP accepts an access token handed to it by a client, because a token issued to some other application would work just as well. That second pattern is the classic "OAuth is not authentication" bug, and the OAuth security best current practice ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700), January 2025) and [[12 - OAuth Attacks and the Security BCP]] cover it.
 
 ## Federation proxies: what your homelab will be
 
@@ -344,7 +344,7 @@ Each Ory component plays a specific set of roles. Knowing which roles a componen
 | **Oathkeeper** | Policy enforcement point and identity-aware proxy. Its pipeline has *authenticators* (`cookie_session`, `bearer_token`, `jwt`, `oauth2_introspection`, `oauth2_client_credentials`, `anonymous`, `noop`, `unauthorized`), *authorizers* (`allow`, `deny`, `remote`, `remote_json`, `keto_engine_acp_ory`) and *mutators* (`header`, `cookie`, `id_token`, `hydrator`, `noop`), all listed under [pipeline/ at v26.2.0](https://github.com/ory/oathkeeper/tree/v26.2.0/pipeline) | Not an IdP for users. Its `id_token` mutator does sign a JWT for the upstream service, which makes it a small token issuer for the services behind it. | |
 | **Polis** | SAML service provider and OIDC relying party towards enterprise IdPs; OAuth 2.0 authorization server towards your app ("It implements SSO as an OAuth 2.0 flow", [Polis introduction](https://www.ory.com/docs/polis)); an OpenID Provider too when you configure ID token signing keys ([environment variables, OpenID configuration](https://www.ory.com/docs/polis/deploy/env-variables)); SCIM service provider for directory sync | Not a general user store. | Its SAML Federation feature, where Polis acts as a SAML IdP towards SPs, "is an enterprise feature" per the Polis docs. |
 
-Kratos's source also contains a `jackson` provider type (Jackson is Polis's former name), but it is not in the OSS configuration schema's `provider` enum, so self-hosted Kratos cannot select it. You connect self-hosted Kratos to Polis with the `generic` OIDC provider instead. [[::restricted::]] does exactly that.
+Kratos's source also contains a `jackson` provider type (Jackson is Polis's former name), but it is not in the OSS configuration schema's `provider` enum, so self-hosted Kratos cannot select it. You connect self-hosted Kratos to Polis with the `generic` OIDC provider instead. [[Lab 13 - SAML SSO Through Polis]] does exactly that.
 
 > [!question] Verify against current documentation
 > Edition boundaries move between releases. The statements above about SAML, SCIM and the `jackson` provider were checked against the Kratos v26.2.0 source and the Ory docs repository on 2026-11-28.
@@ -361,9 +361,9 @@ Applying the map to the real system that the capstone will build:
 | Kratos | (not deployed) | Account store, verifier for the second factor, RP to GitHub, session authority |
 | Hydra | (not deployed) | OpenID Provider for apps that speak OIDC |
 | Grafana | Its own account store, with an admin password | Relying party (OIDC client of Hydra) |
-| Airflow | Its own login, exposed publicly through the tunnel | Relying party if its auth manager is configured for OIDC, otherwise a protected resource behind a PEP. [[::restricted::]] checks which. |
+| Airflow | Its own login, exposed publicly through the tunnel | Relying party if its auth manager is configured for OIDC, otherwise a protected resource behind a PEP. [[09 - Grafana and Airflow via OIDC]] checks which. |
 | vmui and VictoriaLogs UI | Unprotected | Protected resources behind a PEP |
-| Envoy Gateway | Routing and TLS | Possibly the PEP, through its `SecurityPolicy`; [[::restricted::]] compares it with Oathkeeper |
+| Envoy Gateway | Routing and TLS | Possibly the PEP, through its `SecurityPolicy`; [[04 - Oathkeeper vs Envoy Gateway and When to Skip It]] compares it with Oathkeeper |
 | Your own Go tools and APIs | Various | Resource servers accepting Hydra access tokens or Kratos sessions |
 | Cloudflare tunnel | Transport | Still transport, not an identity role. It is a trust boundary, which [[11 - Trust Boundaries and Threat Modeling Basics]] covers. |
 
@@ -372,10 +372,10 @@ Applying the map to the real system that the capstone will build:
 Most role-related bugs are one of these:
 
 - **Using delegation as authentication.** An app accepts any valid access token for its API and treats the token's user as logged in. A token issued to a different client works too. Fix: authenticate with OIDC and check the ID token's audience, or validate that the access token was issued for your API.
-- **Wrong audience accepted.** An API accepts tokens meant for another API from the same AS, so a token stolen from a low-value service unlocks a high-value one. Fix: every RS checks that its own identifier is in `aud`. [[::restricted::]] covers how to request the right audience.
+- **Wrong audience accepted.** An API accepts tokens meant for another API from the same AS, so a token stolen from a low-value service unlocks a high-value one. Fix: every RS checks that its own identifier is in `aud`. [[03 - Resource Indicators and Audience]] covers how to request the right audience.
 - **Trusting attributes beyond the IdP's authority.** Linking accounts or granting admin based on an unverified or mutable email claim. Fix: key on issuer and subject; treat email as a contact attribute unless the IdP verified it and you trust that IdP's verification.
 - **Keying on `sub` without the issuer** in a multi-IdP app. Fix: always the pair.
-- **Authenticating against a directory with the user's password.** An app that binds to LDAP as the user receives the user's password in plain form. It is not federation and it spreads the password to every such app. [[::restricted::]] compares the options.
+- **Authenticating against a directory with the user's password.** An app that binds to LDAP as the user receives the user's password in plain form. It is not federation and it spreads the password to every such app. [[09 - Sync vs Federation vs Authenticating Against LDAP]] compares the options.
 - **Forgetting the proxy is in the path.** Revoking a user at the upstream IdP does not end their downstream sessions, and an outage of the proxy takes down every app.
 
 ## Debugging
@@ -384,9 +384,9 @@ When a federated login fails, find out which role rejected what.
 
 1. **Name the roles for this flow.** Write down who is the IdP, the RP, the AS and the RS for the failing request. Half of all "it does not work" reports end here, when someone realises they are calling an RS with an ID token.
 2. **Fetch the metadata.** `curl -s https://<issuer>/.well-known/openid-configuration | python3 -m json.tool`. Check that `issuer` matches your configuration character for character. A trailing slash is the most common mismatch.
-3. **Decode the token locally**, never on a website, and read `iss`, `aud`, `exp` and `sub`. "Invalid audience" almost always means the token was issued for a different role or client. [[::restricted::]] shows how.
+3. **Decode the token locally**, never on a website, and read `iss`, `aud`, `exp` and `sub`. "Invalid audience" almost always means the token was issued for a different role or client. [[02 - Inspecting and Validating Tokens Safely]] shows how.
 4. **For Kratos and GitHub,** a "scope missing" error means the user did not grant a scope you configured. A login that worked before and now creates a duplicate account usually means the provider `id` in your configuration changed.
-5. **For Hydra,** a redirect loop or a 404 at the login step usually means Hydra cannot reach the login and consent app, because Hydra has no login page of its own. [[::restricted::]] covers this.
+5. **For Hydra,** a redirect loop or a 404 at the login step usually means Hydra cannot reach the login and consent app, because Hydra has no login page of its own. [[11 - Common Hydra Mistakes and Debugging]] covers this.
 
 ## When to use which arrangement
 
@@ -471,6 +471,6 @@ What can an attacker do? List every role-related mistake.
 
 ## What to build next
 
-Run `discover.py` against an OpenID Provider you will control. When you reach [[::restricted::]] and [[::restricted::]], point it at your own local Hydra, and in [[::restricted::]] at the local Keycloak, and compare the documents line by line with Google's. Every field you do not understand is a pointer to a section of Module 03.
+Run `discover.py` against an OpenID Provider you will control. When you reach [[Lab 05 - OIDC Login Against a Local IdP]] and [[Lab 08 - Hydra Authorization Code with PKCE]], point it at your own local Hydra, and in [[Lab 12 - Federating GitHub and Keycloak via OIDC]] at the local Keycloak, and compare the documents line by line with Google's. Every field you do not understand is a pointer to a section of Module 03.
 
 **Next:** [[10 - SSO Concepts]]

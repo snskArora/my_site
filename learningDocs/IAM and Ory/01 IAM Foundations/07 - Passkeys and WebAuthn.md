@@ -132,7 +132,7 @@ Condensed from [WebAuthn Level 3, section 7.2](https://www.w3.org/TR/webauthn-3/
 
 ## Hands-on: why phishing fails, in a simulation
 
-This Go program plays authenticator, browser and server in one process, using real P-256 ECDSA signatures and the real data layout, so you can see each check reject an attack. It is a simulation: real authenticators keep keys in hardware and real browsers use the Public Suffix List for the RP ID check. [[::restricted::]] runs the same ceremony against a real Kratos, with a software authenticator.
+This Go program plays authenticator, browser and server in one process, using real P-256 ECDSA signatures and the real data layout, so you can see each check reject an attack. It is a simulation: real authenticators keep keys in hardware and real browsers use the Public Suffix List for the RP ID check. [[08 - MFA, Passkeys and Step-Up in Kratos]] runs the same ceremony against a real Kratos, with a software authenticator.
 
 ```go
 // A simulation of a WebAuthn assertion (login) ceremony: authenticator, browser and
@@ -462,6 +462,6 @@ Explain, in two minutes, why a pixel-perfect copy of your login page at `auth.ex
 
 ## What to build next
 
-Do exercise 1, then keep the simulation as a reference implementation of the verification checks. In [[::restricted::]] a software authenticator registers and uses a passkey against a real Kratos; match each field of its payloads to what you built here. To see a browser do the same, register a passkey with a DevTools virtual authenticator (exercise 3) and watch the `create()` and `get()` calls.
+Do exercise 1, then keep the simulation as a reference implementation of the verification checks. In [[08 - MFA, Passkeys and Step-Up in Kratos]] a software authenticator registers and uses a passkey against a real Kratos; match each field of its payloads to what you built here. To see a browser do the same, register a passkey with a DevTools virtual authenticator (exercise 3) and watch the `create()` and `get()` calls.
 
 **Next:** [[08 - Cryptography Primer for IAM]]

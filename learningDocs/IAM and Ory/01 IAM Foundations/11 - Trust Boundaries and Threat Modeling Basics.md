@@ -56,14 +56,14 @@ Some boundaries are obvious, like the internet edge. The dangerous ones are the 
 | Boundary | What crosses it | The assumption that breaks | Typical bug |
 |---|---|---|---|
 | Internet to your edge | Every request | "Requests come from browsers" | Credential stuffing, scripted signups, floods |
-| Browser to anything | Cookies, tokens, form posts, redirects | "The browser sends what we gave it" | Tampered parameters, injected codes, CSRF ([[::restricted::]]) |
+| Browser to anything | Cookies, tokens, form posts, redirects | "The browser sends what we gave it" | Tampered parameters, injected codes, CSRF ([[06 - CSRF]]) |
 | Third-party edge (CDN, tunnel) to you | Decrypted traffic | "Nobody between the user and us sees the cookie" | Session cookies visible to the provider and in its logs |
 | Gateway or proxy to backend | The request plus identity headers | "Only the gateway can reach the backend" | Header spoofing by anyone with another route in |
-| App to your IdP | Redirects (front channel); code exchange (back channel) | "Responses are for requests we made" | Code or assertion injection, open redirects ([[::restricted::]]) |
+| App to your IdP | Redirects (front channel); code exchange (back channel) | "Responses are for requests we made" | Code or assertion injection, open redirects ([[05 - state, nonce and PKCE - Who Protects Against What]]) |
 | Your IdP to an upstream IdP | Assertions, profile data | "The upstream's attributes are verified and stable" | Account takeover through unverified or mutable email ([[09 - Identity Providers and the Role Map]]) |
 | Public API to admin API | Management calls | "The admin port is internal" | Admin API reachable from the network, with no authentication of its own |
 | Service to database | Queries, credentials | "Only our service talks to the database" | Shared database credentials, a database reachable from other namespaces |
-| Tenant to tenant | Data and permissions in a shared system | "Every query is scoped to the caller's tenant" | Cross-tenant access through a missing filter ([[::restricted::]]) |
+| Tenant to tenant | Data and permissions in a shared system | "Every query is scoped to the caller's tenant" | Cross-tenant access through a missing filter ([[11 - Threat Model - Multi-Tenant SaaS]]) |
 | Operator to production | `kubectl`, the GitOps repository, CI | "Only trusted changes reach the cluster" | Whoever can merge to the Flux repository controls the cluster |
 
 Two rules come out of this table.
@@ -126,7 +126,7 @@ Keep the diagram at the level where boundaries are visible. A diagram with forty
 
 Apply it with most care to every flow that **crosses a trust boundary**, asking the flow's questions and the receiving element's questions. The hands-on section automates exactly that.
 
-**Other lenses.** STRIDE suits technical designs. OWASP suggests others when the scope needs them: *attack trees* when there is one high-value goal (shown below), *misuse and abuse cases* for valid workflows used in unintended ways (completing a recovery flow out of order, redeeming the same code twice), and *LINDDUN* for privacy threats such as linking a person's activity across apps. Identity systems hold personal data, which India's Digital Personal Data Protection Act, 2023 regulates; [[::restricted::]] covers what that means for your design, and LINDDUN is the lens for it.
+**Other lenses.** STRIDE suits technical designs. OWASP suggests others when the scope needs them: *attack trees* when there is one high-value goal (shown below), *misuse and abuse cases* for valid workflows used in unintended ways (completing a recovery flow out of order, redeeming the same code twice), and *LINDDUN* for privacy threats such as linking a person's activity across apps. Identity systems hold personal data, which India's Digital Personal Data Protection Act, 2023 regulates; [[09 - India Context for Identity Systems]] covers what that means for your design, and LINDDUN is the lens for it.
 
 #### Attack trees
 
@@ -149,7 +149,7 @@ flowchart TD
     C --> C3["Merge a change into the Flux repository"]
 ```
 
-The value of the tree is in seeing which control cuts several branches at once. A NetworkPolicy that lets only the gateway reach tools and only Kratos reach its database cuts B1, B2, C1 and C2 together. A passkey as the second factor cuts most of A1. Nothing in the identity stack cuts C3; that is a GitHub and CI problem, which [[::restricted::]] covers.
+The value of the tree is in seeing which control cuts several branches at once. A NetworkPolicy that lets only the gateway reach tools and only Kratos reach its database cuts B1, B2, C1 and C2 together. A passkey as the second factor cuts most of A1. Nothing in the identity stack cuts C3; that is a GitHub and CI problem, which [[15 - Threat Model - CLI Tools and CI Pipelines]] covers.
 
 ### 3. What are we going to do about it? Responses
 
@@ -383,11 +383,11 @@ Every threat model in Module 08 follows the same eight-part format, which the pl
 | **7. Detection signals** | What you would see in logs or metrics if the attack were attempted or succeeded | Specific events and thresholds, ideally ones you already collect |
 | **8. Residual risks** | What remains after the controls, and who accepted it | Honest and specific; an empty section is a red flag |
 
-How to read one: start with the diagram and its boundaries; read the attack vectors with the diagram open; for each control, ask on which side of which boundary it runs and what happens if it fails; then read the residual risks and decide whether they are acceptable *for your system*, which may differ from the system in the model. [[::restricted::]] repeats this guide at the start of Module 08.
+How to read one: start with the diagram and its boundaries; read the attack vectors with the diagram open; for each control, ask on which side of which boundary it runs and what happens if it fails; then read the residual risks and decide whether they are acceptable *for your system*, which may differ from the system in the model. [[00 - How These Threat Models Work]] repeats this guide at the start of Module 08.
 
 ## Worked example: a threat model for the vmui login wall
 
-Here is the vmui design written up in that format. It is deliberately short; the full capstone model is [[::restricted::]].
+Here is the vmui design written up in that format. It is deliberately short; the full capstone model is [[11 - Capstone Security Review and Threat Model]].
 
 **1. Assets.** A1: Kratos session cookies (each one is a login). A2: the Kratos admin API (it can create identities and recovery links). A3: the Kratos database (identities, password hashes, sessions). A4: the metrics in VictoriaMetrics (they reveal hostnames, versions and activity patterns of your infrastructure). A5: the ability to log in at all.
 
@@ -403,7 +403,7 @@ Here is the vmui design written up in that format. It is deliberately short; the
 | T2 | B1, B2; I | Read session cookies from decrypted traffic at Cloudflare, or from any access log that records `Cookie` headers | Session hijacking: the attacker is you, until the session expires | Transfer and accept for Cloudflare's own access to traffic; never log `Cookie` or `Authorization` headers at the gateway or in apps; `HttpOnly` and `Secure` cookies; a shorter `session.lifespan` | Session cookie names found when searching logs; a session used from two networks at once | Cloudflare compromise or legal access to its systems |
 | T3 | B2, B3, B5; S, E | Reach the Kratos admin API through a route, a LoadBalancer or another pod, and create a recovery link for your identity | Full account takeover of every identity | No HTTPRoute for the admin port; ClusterIP only; a NetworkPolicy admitting only what needs it; access only through `kubectl port-forward` | Admin API requests from unexpected sources in Kratos logs; any admin call outside your own maintenance work | Anyone with your kubeconfig |
 | T4 | B1, B3; S, D | Credential stuffing or password guessing against the public login through the tunnel | Account takeover if a password is weak or reused; lockout of the real user | A rate limit at Cloudflare or the gateway, because OSS Kratos has none ([[05 - Passwords Done Right]]); a required second factor; Kratos's breached-password check | Login failure rate; many identifiers tried from one address | Slow, distributed guessing against a weak password |
-| T5 | B6; S | Take over your GitHub account and use "Sign in with GitHub" | Access to every tool behind the wall | A local second factor in Kratos so GitHub alone is not enough; registration restricted to known GitHub account IDs ([[::restricted::]]) | Logins from new devices or networks; GitHub's own security log | An attacker with both your GitHub account and your second factor |
+| T5 | B6; S | Take over your GitHub account and use "Sign in with GitHub" | Access to every tool behind the wall | A local second factor in Kratos so GitHub alone is not enough; registration restricted to known GitHub account IDs ([[07 - Federating GitHub]]) | Logins from new devices or networks; GitHub's own security log | An attacker with both your GitHub account and your second factor |
 | T6 | B5; D, E | Make Kratos slow or unavailable and see whether the PEP lets requests through | If the PEP fails open, the wall disappears exactly when something is already wrong | The PEP must deny on errors and timeouts. Check this explicitly: Envoy's external authorization filter, for example, has a `failure_mode_allow` setting that must stay off | A synthetic check, run every few minutes, that an unauthenticated request to vmui is refused | None, once tested. High, if never tested. |
 | T7 | B4; R | Do something harmful through vmui or the API routed with it, and leave no trace of who did it | Nobody can attribute the change | The PEP logs subject, method, path and decision for every request | The PEP decision log itself | Attribution is only as detailed as the request log; vmui itself has no notion of users |
 
@@ -425,9 +425,9 @@ Every Ory service splits its API across ports so that you can put the boundary b
 
 Ory's components also embody several boundary decisions that the threat models rely on:
 
-- **Hydra never sees passwords.** It delegates login to the login and consent app across a boundary, so its threat model does not include credential handling ([[::restricted::]]).
+- **Hydra never sees passwords.** It delegates login to the login and consent app across a boundary, so its threat model does not include credential handling ([[03 - The Login and Consent Challenge Flow]]).
 - **Kratos traits are user-writable; metadata is not.** That is a boundary inside one record, as the trap callout above explains.
-- **Oathkeeper sits exactly on the boundary** between the edge and the apps, and its mutators decide what identity information crosses it ([[::restricted::]]).
+- **Oathkeeper sits exactly on the boundary** between the edge and the apps, and its mutators decide what identity information crosses it ([[02 - Oathkeeper Rules]]).
 - **Keto trusts its caller** to name the right subject; the boundary is between the service that authenticated the user and Keto, so only trusted services should reach it.
 
 ## Debugging trust-boundary problems
@@ -524,6 +524,6 @@ What is wrong?
 
 ## What to build next
 
-Extend `stride.py` with exercise 1, then keep it. When you write the capstone's threat model, describe the real homelab in the same format and let the script make sure every crossing has been asked every question. Module 08 starts with [[::restricted::]], which builds on this chapter.
+Extend `stride.py` with exercise 1, then keep it. When you write the capstone's threat model, describe the real homelab in the same format and let the script make sure every crossing has been asked every question. Module 08 starts with [[00 - How These Threat Models Work]], which builds on this chapter.
 
-**Next:** [[::restricted::]], the first chapter of Module 02. Before moving on, check yourself against the "ready to move on" list on the [[01 IAM Foundations/_landing|Module 01 landing page]].
+**Next:** [[01 - HTTP for Identity Engineers]], the first chapter of Module 02. Before moving on, check yourself against the "ready to move on" list on the [[01 IAM Foundations/_landing|Module 01 landing page]].

@@ -108,7 +108,7 @@ Once federation enters (Chapter 9 and Module 03), one login can create several s
 2. **The application's own session**, at `app.example.com`, created after the IdP vouched for her.
 3. **Delegated grants**: OAuth refresh tokens and consent records that let an application keep calling APIs for her, even after she has closed the browser.
 
-Ending one does not end the others. That is the subject of [[::restricted::]].
+Ending one does not end the others. That is the subject of [[06 - Logout and Why It Is Hard]].
 
 ## Hands-on: the model in SQLite
 
@@ -232,7 +232,7 @@ Ory Kratos implements this model almost exactly.
 
 Kratos gives you the operations from the table earlier in this chapter:
 
-- **Log out** one session through the self-service logout flow (Module 04, [[::restricted::]]).
+- **Log out** one session through the self-service logout flow (Module 04, [[04 - Registration and Login]]).
 - **List and revoke** an identity's sessions through the admin API, which is how you build "log out everywhere" or a support tool.
 - **Revoke other sessions automatically** with the `revoke_active_sessions` hook. In the v26.2.0 config schema it can run after login, after recovery, and after a settings change to an authentication method such as a password change (`selfServiceSessionRevokerHook`).
 - **Disable** an identity by setting `state` to `inactive`.
@@ -246,7 +246,7 @@ Kratos gives you the operations from the table earlier in this chapter:
 - **Session stores are high-value targets.** Restrict access to the store and encrypt its backups and replicas ([OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)).
 - **Record authentication context in the session.** Without `methods` and `aal`, you cannot implement step-up, and incident responders cannot tell a password-only session from a phishing-resistant one.
 - **Credential removal is a security event.** Removing a passkey or a TOTP app should require recent authentication, notify the user by another channel, and be audited. Attackers who get into an account often remove the owner's second factor first.
-- **Deleting a user is a distributed operation.** Plan how every application learns about it: events, webhooks, SCIM, or periodic reconciliation. Module 03 covers this in [[::restricted::]].
+- **Deleting a user is a distributed operation.** Plan how every application learns about it: events, webhooks, SCIM, or periodic reconciliation. Module 03 covers this in [[06 - Offboarding Done Completely]].
 
 ## Debugging
 

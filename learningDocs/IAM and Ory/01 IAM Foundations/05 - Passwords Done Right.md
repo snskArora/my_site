@@ -359,10 +359,10 @@ selfservice:
 Further Kratos behaviour worth knowing, from the same source tree:
 
 - **Calibration.** `kratos hashers argon2 calibrate <requests-per-minute>` computes Argon2 parameters for your hardware and load, using the `expected_duration` (default `500ms`), `expected_deviation` and `dedicated_memory` (default `1GB`) settings. `kratos hashers argon2 load-test` simulates load.
-- **Importing existing hashes.** Kratos can verify imported password hashes in many formats, among them bcrypt, Argon2id and Argon2i, PBKDF2, scrypt and Firebase's scrypt variant, MD5-crypt, SHA-256-crypt and SHA-512-crypt, SSHA, HMAC and plain MD5 and SHA (`hash/hash_comparator.go`). It re-hashes them with the configured algorithm the next time the user logs in. This is how migrations from other systems keep users' passwords; Module 05 covers it in [[::restricted::]].
+- **Importing existing hashes.** Kratos can verify imported password hashes in many formats, among them bcrypt, Argon2id and Argon2i, PBKDF2, scrypt and Firebase's scrypt variant, MD5-crypt, SHA-256-crypt and SHA-512-crypt, SSHA, HMAC and plain MD5 and SHA (`hash/hash_comparator.go`). It re-hashes them with the configured algorithm the next time the user logs in. This is how migrations from other systems keep users' passwords; Module 05 covers it in [[10 - Migrating from Auth0, Keycloak, Firebase Auth, Cognito or Custom Auth]].
 - **No pepper.** There is no pepper setting in Kratos v26.2.0.
 - **No built-in rate limiting.** The v26.2.0 config schema has no rate-limit settings. Put rate limits in front of Kratos's public login, registration, recovery and verification endpoints, for example in Envoy Gateway or Oathkeeper. Ory Network applies its own rate limits; self-hosted open-source Kratos does not.
-- **Recovery** uses one-time links or codes and can run the `revoke_active_sessions` hook afterwards (see [[::restricted::]]).
+- **Recovery** uses one-time links or codes and can run the `revoke_active_sessions` hook afterwards (see [[06 - Recovery and Verification]]).
 
 > [!danger] Production-critical
 > Self-hosted Kratos does not rate-limit login attempts. If you expose it without a rate limiter in front, you have no online-guessing defence apart from breached-password checks and MFA.
@@ -456,6 +456,6 @@ A teammate proposes `sha256(salt + password)` "because bcrypt is slow". In two m
 
 ## What to build next
 
-Write the Kratos password configuration for your homelab, with the values you chose in exercise 7's spirit, and note why you chose each one. You will apply it in [[::restricted::]].
+Write the Kratos password configuration for your homelab, with the values you chose in exercise 7's spirit, and note why you chose each one. You will apply it in [[Lab 07 - Kratos End to End]].
 
 **Next:** [[06 - MFA, TOTP and Recovery]]

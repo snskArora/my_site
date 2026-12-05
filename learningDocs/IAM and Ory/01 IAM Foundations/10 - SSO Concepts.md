@@ -47,13 +47,13 @@ The test is simple: does the second application ever see the user's credential? 
 | **Mechanism** | One session cookie scoped to a parent domain | Redirects to a central IdP; OIDC or SAML | Same protocols, but you are the RP and the customer's IdP is upstream | The OS login yields tickets or tokens (Kerberos, platform SSO) that the browser presents |
 | **Apps must** | Share a registrable domain and trust one session store | Each speak OIDC or SAML, or sit behind a proxy that does | Support many IdPs, one per customer, with per-tenant configuration | Accept the OS-level mechanism, usually HTTP `Negotiate` |
 | **Where it lives in Ory** | Kratos session cookie with a parent `domain` | Hydra as the OpenID Provider, with Kratos handling login | Polis, connected to Kratos through the `generic` OIDC provider | Not provided |
-| **Deep dive** | [[::restricted::]] | [[::restricted::]] | [[::restricted::]] | [[::restricted::]] |
+| **Deep dive** | [[03 - Cookies in Depth]] | [[01 - What SSO Really Means]] | [[07 - Social, Enterprise and B2B SSO]] | [[07 - Kerberos, SPNEGO and NTLM]] |
 
 ### 1. Shared session on one site
 
 The simplest form: all your apps live under one registrable domain (`app.example.com`, `admin.example.com`, `api.example.com`), and one session cookie set with `Domain=example.com` is sent to all of them. Each app checks the cookie against the same session store. There are no redirects, assertions or protocols; it is one session that several apps read.
 
-It works only when you control every app, and every app can call your session service. It cannot reach Grafana or any other off-the-shelf software that has its own login, and it cannot cross to a different domain such as `example.net`. Its biggest risk is that the cookie goes to *every* host under the parent domain, including one you forgot about, a test box, or a subdomain whose DNS record now points at a resource someone else controls. [[::restricted::]] covers the cookie rules, and [[::restricted::]] covers why `app.example.com` and `api.example.com` are the same *site* but different *origins*.
+It works only when you control every app, and every app can call your session service. It cannot reach Grafana or any other off-the-shelf software that has its own login, and it cannot cross to a different domain such as `example.net`. Its biggest risk is that the cookie goes to *every* host under the parent domain, including one you forgot about, a test box, or a subdomain whose DNS record now points at a resource someone else controls. [[03 - Cookies in Depth]] covers the cookie rules, and [[02 - Origins, Sites and the Same-Origin Policy]] covers why `app.example.com` and `api.example.com` are the same *site* but different *origins*.
 
 In Ory, this is Kratos with `session.cookie.domain` (or the more general `cookies.domain`) set to the parent domain. The Kratos v26.2.0 configuration schema describes the setting as "Useful when dealing with subdomains. Use with care!" ([config.schema.json](https://github.com/ory/kratos/blob/v26.2.0/embedx/config.schema.json)). Apps then call Kratos's `/sessions/whoami` with the cookie to find out who the user is, or a proxy such as Oathkeeper does it for them.
 
@@ -99,13 +99,13 @@ When a business customer asks your product for SSO, they want *their* employees 
 
 From the customer's employee's point of view, this is ordinary federated SSO: they log in to their company IdP once and your product is one of many apps. From your point of view, it is a multi-tenant integration problem. It is also the reason many SaaS vendors put SSO only in their most expensive plan, which critics call the "SSO tax".
 
-In open-source Ory, this is Polis, which "implements SSO as an OAuth 2.0 flow, abstracting away the complexities of the underlying SAML or OIDC protocol" ([Polis introduction](https://www.ory.com/docs/polis)). Kratos's own organizations feature, which does this inside Kratos, is Ory Network and OEL only. [[::restricted::]] and [[::restricted::]] build it.
+In open-source Ory, this is Polis, which "implements SSO as an OAuth 2.0 flow, abstracting away the complexities of the underlying SAML or OIDC protocol" ([Polis introduction](https://www.ory.com/docs/polis)). Kratos's own organizations feature, which does this inside Kratos, is Ory Network and OEL only. [[04 - Multi-Tenant B2B SaaS with Customer IdPs]] and [[Lab 13 - SAML SSO Through Polis]] build it.
 
 ### 4. Device and desktop SSO
 
 On a managed laptop, logging in to the operating system can count as the authentication event. In Windows domains, the OS login obtains Kerberos tickets, and the browser presents a ticket to intranet sites through the HTTP `Negotiate` scheme ([RFC 4559](https://www.rfc-editor.org/rfc/rfc4559)), so the user never sees a login page. Modern platforms have similar features that connect the device login to a cloud IdP.
 
-Ory does not provide device SSO; it is the territory of Active Directory, Kerberos and the platform vendors. It matters for this book in two ways: it explains why enterprise users expect *no* login prompt at all, and it is what an enterprise IdP upstream of Polis might be doing before it ever sends you an assertion. [[::restricted::]] covers it.
+Ory does not provide device SSO; it is the territory of Active Directory, Kerberos and the platform vendors. It matters for this book in two ways: it explains why enterprise users expect *no* login prompt at all, and it is what an enterprise IdP upstream of Polis might be doing before it ever sends you an assertion. [[07 - Kerberos, SPNEGO and NTLM]] covers it.
 
 ## Sessions are layered
 
@@ -139,7 +139,7 @@ Read the table row by row and the familiar SSO surprises explain themselves:
 
 - **Logging out of Grafana** ends only the Grafana session. The next visit to Grafana redirects to Hydra, which sees a valid Kratos session, and logs the user straight back in. To the user, logout "did nothing".
 - **Logging out of Kratos** ends the IdP session. Grafana's session is untouched until it expires, unless something tells Grafana.
-- **Disabling a user in Kratos** stops their *next* login. Every application session they already hold lives on until it expires or is revoked. This is why offboarding needs more than an IdP switch; [[::restricted::]] covers the rest.
+- **Disabling a user in Kratos** stops their *next* login. Every application session they already hold lives on until it expires or is revoked. This is why offboarding needs more than an IdP switch; [[06 - Offboarding Done Completely]] covers the rest.
 - **Losing GitHub access** does nothing to the Kratos session, which was created from GitHub's answer and is now independent of it.
 
 The next section makes all four visible.
@@ -493,7 +493,7 @@ Walk through what happened:
 6. **Step 8** shows the IdP logout did work: once app1's own session is gone too, the user gets the login form.
 7. **The cookie jar** at the end holds three hosts' worth of state in one browser: app2 still has a live `app_session`, app1 has only a pending `app_state` from its unfinished login, and the IdP has nothing. Both apps use the same cookie name, `app_session`, without conflict, because a cookie without a `Domain` attribute belongs to exactly one host.
 
-The security checks in the toy are the ones real protocols require, in miniature: the IdP rejects unregistered redirect addresses (otherwise an attacker could have codes sent to their own server); `state` ties the callback to a request this browser started (otherwise an attacker could log the victim in to the attacker's account); codes are single use, short-lived and bound to one client; and the code is useless without the client secret, which never passes through the browser. Real OIDC adds signed ID tokens, `nonce` and PKCE on top. [[::restricted::]] explains each.
+The security checks in the toy are the ones real protocols require, in miniature: the IdP rejects unregistered redirect addresses (otherwise an attacker could have codes sent to their own server); `state` ties the callback to a request this browser started (otherwise an attacker could log the victim in to the attacker's account); codes are single use, short-lived and bound to one client; and the code is useless without the client secret, which never passes through the browser. Real OIDC adds signed ID tokens, `nonce` and PKCE on top. [[05 - state, nonce and PKCE - Who Protects Against What]] explains each.
 
 ## Logout across SSO
 
@@ -512,7 +512,7 @@ The OpenID Foundation finalised RP-Initiated Logout, Front-Channel Logout and Se
 - **Back-channel logout** avoids the browser, but each app must find and kill the right session when a signed logout token arrives, which "can be more complicated than simply clearing cookies" ([Back-Channel Logout §1](https://openid.net/specs/openid-connect-backchannel-1_0.html)). Many off-the-shelf apps do not implement it.
 - **Upstream providers rarely take part.** In the discovery documents captured in [[09 - Identity Providers and the Role Map]], none of Google, GitLab or GitHub Actions advertised an `end_session_endpoint`. Logging out of your homelab will not log you out of GitHub, and that is usually what users want: logging out of a dashboard should not end their GitHub session on another tab.
 
-Hydra implements all three logout specifications. Its discovery document advertises `frontchannel_logout_supported` and `backchannel_logout_supported` as `true` and sets `end_session_endpoint` to the issuer URL plus `/oauth2/sessions/logout` (`oauth2/handler.go` at v26.2.0). For back-channel logout, Hydra sends each registered client a `logout_token` that is "a JWT signed with the same key that's used to sign OpenID Connect ID tokens" ([OpenID Connect logout](https://www.ory.com/docs/oauth2-oidc/logout)). [[::restricted::]], [[::restricted::]] and [[::restricted::]] go further.
+Hydra implements all three logout specifications. Its discovery document advertises `frontchannel_logout_supported` and `backchannel_logout_supported` as `true` and sets `end_session_endpoint` to the issuer URL plus `/oauth2/sessions/logout` (`oauth2/handler.go` at v26.2.0). For back-channel logout, Hydra sends each registered client a `logout_token` that is "a JWT signed with the same key that's used to sign OpenID Connect ID tokens" ([OpenID Connect logout](https://www.ory.com/docs/oauth2-oidc/logout)). [[06 - Logout and Why It Is Hard]], [[09 - Single Logout and Its Limits]] and [[08 - Logout in Hydra]] go further.
 
 The practical design rule that follows: **do not promise single logout. Make application sessions short enough that the gap is tolerable, use back-channel logout for the apps that support it and matter most, and make "log out everywhere" an explicit action that revokes the IdP session and every session you can reach.**
 
@@ -520,7 +520,7 @@ The practical design rule that follows: **do not promise single logout. Make app
 
 SSO reuses an old authentication. Sometimes an app needs a recent one, for example before changing a password or approving a payment. NIST requires the IdP to tell the RP how old the authentication is: "The IdP SHALL communicate to the RP any information that the IdP has regarding the recency of the subscriber's latest authentication event at the IdP", and the RP "can request the IdP to prompt the subscriber for a fresh authentication event" ([SP 800-63C-4 §4.7](https://pages.nist.gov/800-63-4/sp800-63c.html#federation-session)).
 
-OpenID Connect provides the parameters: the RP sends `max_age` (maximum seconds since the last real login) or `prompt=login` (always re-authenticate), and the ID token carries `auth_time`. The opposite request, `prompt=none`, asks the IdP to answer *without* showing any page, and to fail if it would need to, which is how an app silently checks "is this user still logged in at the IdP?". [[::restricted::]] and [[::restricted::]] cover them.
+OpenID Connect provides the parameters: the RP sends `max_age` (maximum seconds since the last real login) or `prompt=login` (always re-authenticate), and the ID token carries `auth_time`. The opposite request, `prompt=none`, asks the IdP to answer *without* showing any page, and to fail if it would need to, which is how an app silently checks "is this user still logged in at the IdP?". [[07 - Session Management and Logout in OIDC]] and [[05 - Step-Up Authentication Challenge]] cover them.
 
 NIST also sets ceilings on how long a session may go without reauthentication: an overall timeout that "SHOULD be no more than 30 days at AAL1" and no more than 24 hours at AAL2 (with an inactivity timeout of no more than 1 hour), and at AAL3 an overall limit that "SHALL be no more than 12 hours" with inactivity of no more than 15 minutes ([SP 800-63B-4 §2.1.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal1reauth), [§2.2.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal2reauth), [§2.3.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal3reauth)). In an SSO system these limits apply to the IdP session, because that is what gets reused.
 
@@ -541,7 +541,7 @@ SSO concentrates authentication in one place. That is its main benefit and its m
 
 The table leads to three rules that apply to every SSO design in this book:
 
-1. **Protect the IdP like the crown jewels.** Phishing-resistant MFA at the IdP, short IdP sessions for admins, and its own threat model ([[::restricted::]]).
+1. **Protect the IdP like the crown jewels.** Phishing-resistant MFA at the IdP, short IdP sessions for admins, and its own threat model ([[09 - Threat Model - OIDC Federation]]).
 2. **Plan for the IdP being down.** Decide in advance which tools must stay reachable (for example a break-glass admin path to the cluster) and how.
 3. **Treat logout and offboarding as separate engineering problems**, not as side effects of SSO.
 
@@ -555,13 +555,13 @@ The table leads to three rules that apply to every SSO design in this book:
 | Enterprise SSO for customers' IdPs | Polis, connected to Kratos through the `generic` OIDC provider | One Polis connection per customer | OSS (Kratos organizations are Network and OEL only) |
 | Logout across apps | Kratos logout plus Hydra logout | Kratos browser logout flow (`/self-service/logout/browser` creates the logout URL); Hydra `end_session_endpoint` and clients' `frontchannel_logout_uri` or `backchannel_logout_uri` | OSS |
 
-When Hydra receives a login request, it tells the login app whether it already remembers this user: the login request has a `skip` field and the `subject` of the remembered user, and if `skip` is true the login app must accept with that same subject ([`flow/consent_types.go`](https://github.com/ory/hydra/blob/v26.2.0/flow/consent_types.go)). In the Kratos-backed setup, the login app also checks for a Kratos session, so there are two places that can make a login silent. Both must end for logout to be complete, which is one of the subtleties [[::restricted::]] works through.
+When Hydra receives a login request, it tells the login app whether it already remembers this user: the login request has a `skip` field and the `subject` of the remembered user, and if `skip` is true the login app must accept with that same subject ([`flow/consent_types.go`](https://github.com/ory/hydra/blob/v26.2.0/flow/consent_types.go)). In the Kratos-backed setup, the login app also checks for a Kratos session, so there are two places that can make a login silent. Both must end for logout to be complete, which is one of the subtleties [[09 - Hydra and Kratos Together]] works through.
 
 ## Your homelab today and after the capstone
 
 Today there is no SSO: Grafana and Airflow each have their own login, and vmui and VictoriaLogs have none. After the capstone:
 
-- **Grafana and Airflow** use federated SSO (type 2), as OIDC clients of Hydra, if each supports it. [[::restricted::]] checks.
+- **Grafana and Airflow** use federated SSO (type 2), as OIDC clients of Hydra, if each supports it. [[09 - Grafana and Airflow via OIDC]] checks.
 - **vmui, VictoriaLogs and your own tools** use a shared Kratos session (type 1) checked by a proxy, which requires choosing a parent domain for the session cookie. That choice, and whether LAN-only and public hostnames should share a session at all, is a capstone design decision.
 - **GitHub** sits upstream as the social IdP, so a GitHub session can make your Kratos login one click.
 - **Enterprise SSO** (type 3) is the optional last capstone chapter. **Device SSO** (type 4) is out of scope.
@@ -570,10 +570,10 @@ Today there is no SSO: Grafana and Airflow each have their own login, and vmui a
 
 Most SSO bugs are a session that exists where you did not expect it, or is missing where you did.
 
-1. **List the sessions.** For the failing request, write down every session involved (upstream IdP, your IdP, any remembered login, the app) and check each one separately. In DevTools, look at the cookies for each host, not just the one in the address bar ([[::restricted::]]).
+1. **List the sessions.** For the failing request, write down every session involved (upstream IdP, your IdP, any remembered login, the app) and check each one separately. In DevTools, look at the cookies for each host, not just the one in the address bar ([[01 - Browser DevTools for Identity]]).
 2. **"I logged out but I am still logged in":** you ended one layer and another layer logged you back in silently. Check which session survived.
-3. **"Logged in to app A but not app B":** usually a cookie scoping problem for shared sessions (wrong `Domain`, `Secure` cookies over HTTP, `SameSite` blocking a cross-site request), or two apps pointing at different IdP hostnames, which have separate cookies. [[::restricted::]] is the full checklist.
-4. **Redirect loops** between an app and the IdP usually mean the app cannot store its session (cookie rejected) or the IdP's session cookie is not coming back (for example a `Secure` cookie on a plain-HTTP dev setup). Trace them hop by hop as the browser script above does, or with [[::restricted::]].
+3. **"Logged in to app A but not app B":** usually a cookie scoping problem for shared sessions (wrong `Domain`, `Secure` cookies over HTTP, `SameSite` blocking a cross-site request), or two apps pointing at different IdP hostnames, which have separate cookies. [[02 - Logged In Here but Not There]] is the full checklist.
+4. **Redirect loops** between an app and the IdP usually mean the app cannot store its session (cookie rejected) or the IdP's session cookie is not coming back (for example a `Secure` cookie on a plain-HTTP dev setup). Trace them hop by hop as the browser script above does, or with [[03 - Tracing OAuth and OIDC Redirect Chains]].
 5. **Front-channel logout "does nothing" in some browsers:** third-party cookie blocking in the logout iframe. Prefer back-channel logout.
 
 ## When to use which kind
@@ -626,7 +626,7 @@ Most SSO bugs are a session that exists where you did not expect it, or is missi
 
 1. Add a `POST /logout-everywhere` to the toy IdP that ends the IdP session and calls a new `POST /backchannel-logout` endpoint on both apps with the subject, and make the apps end every session for that subject. Rerun the script and confirm step 7 now shows a login form. Then list what a real implementation needs that yours lacks (hint: signatures, replay protection, session IDs).
 2. Change the IdP session lifetime in the toy to 10 seconds and the app sessions to 1 hour. Predict what the user sees at each step, then run it.
-3. For every app in your homelab, write down which of the four SSO types it can use and how long its own session lasts by default. Keep this list for [[::restricted::]].
+3. For every app in your homelab, write down which of the four SSO types it can use and how long its own session lasts by default. Keep this list for [[01 - Capstone Requirements and Inventory]].
 
 ## What changed in your mental model?
 
@@ -655,6 +655,6 @@ What can go wrong?
 
 ## What to build next
 
-Do exercise 1, so your toy IdP has a back-channel logout of its own. Then keep the program: in [[::restricted::]] you will replace its made-up endpoints with real OpenID Connect against a local Hydra, and in [[::restricted::]] you will watch the same steps between Hydra, Kratos and a client, with the same two logout surprises waiting for you.
+Do exercise 1, so your toy IdP has a back-channel logout of its own. Then keep the program: in [[Lab 05 - OIDC Login Against a Local IdP]] you will replace its made-up endpoints with real OpenID Connect against a local Hydra, and in [[Lab 09 - Kratos as Hydra's Login and Consent Provider]] you will watch the same steps between Hydra, Kratos and a client, with the same two logout surprises waiting for you.
 
 **Next:** [[11 - Trust Boundaries and Threat Modeling Basics]]

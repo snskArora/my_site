@@ -191,7 +191,7 @@ The [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2
 
 ### Authorization can depend on how someone authenticated
 
-Authentication and authorization are separate decisions, but authorization often takes the *result* of authentication as input. "Ravi may delete a backup, but only if he authenticated with two factors in the last ten minutes" is an authorization rule whose context includes the session's assurance level and age. This is called **step-up authentication**, and Module 03 covers it in [[::restricted::]]. The separation still holds: the authentication system reports *how* Ravi logged in, and the authorization system decides whether that is enough.
+Authentication and authorization are separate decisions, but authorization often takes the *result* of authentication as input. "Ravi may delete a backup, but only if he authenticated with two factors in the last ten minutes" is an authorization rule whose context includes the session's assurance level and age. This is called **step-up authentication**, and Module 03 covers it in [[05 - Session Lifetimes, Reauthentication and Step-Up]]. The separation still holds: the authentication system reports *how* Ravi logged in, and the authorization system decides whether that is enough.
 
 ## Auditing: what a useful event contains
 
@@ -213,7 +213,7 @@ Rules that make audit logs trustworthy, drawn from the [OWASP Logging Cheat Shee
 - **Never log secrets.** No passwords, no session IDs, no access or refresh tokens, no TOTP codes, no full authorization headers. A log of session IDs is a list of logins waiting to be stolen.
 - **Ship events off the machine that produced them**, to a store the producing service cannot modify. An attacker who compromises a server should not be able to erase their tracks.
 - **Log denials as well as successes.** A burst of denied requests against sequential IDs is what a BOLA probe looks like.
-- **Agree on retention.** Retention is often set by contracts and regulation. India's CERT-In directions of 2022 include log-retention requirements, covered in [[::restricted::]].
+- **Agree on retention.** Retention is often set by contracts and regulation. India's CERT-In directions of 2022 include log-retention requirements, covered in [[09 - India Context for Identity Systems]].
 
 ## How it looks in Ory
 
@@ -228,7 +228,7 @@ Each Ory component owns one of these questions, which is one reason the stack is
 | What happened? | All of them | Each component logs its own events. Kratos can call your code through web hooks at points in its flows, which is one way to produce your own audit events. Module 07 covers wiring this into an observability stack. |
 
 > [!warning] Trap
-> OAuth scopes issued by Hydra are not your application's permission model. A token with scope `invoices:read` means the user allowed *this client application* to read invoices on their behalf. It does not mean the user may read *every* invoice, or any particular one. Your API still has to authorize the object. Module 03 returns to this in [[::restricted::]].
+> OAuth scopes issued by Hydra are not your application's permission model. A token with scope `invoices:read` means the user allowed *this client application* to read invoices on their behalf. It does not mean the user may read *every* invoice, or any particular one. Your API still has to authorize the object. Module 03 returns to this in [[04 - Scopes, Consent and Grants]].
 
 ## Security notes
 
@@ -316,6 +316,6 @@ What can Mallory, a logged-in non-admin employee, do? What else could go wrong w
 
 ## What to build next
 
-Add per-object ownership to the Go demo (exercise 1), then replace the in-memory role map with a function `allowed(subject, action, object) bool`. That function signature is the shape of every permission service you will meet, Keto included. You will replace its body with a Keto call in [[::restricted::]].
+Add per-object ownership to the Go demo (exercise 1), then replace the in-memory role map with a function `allowed(subject, action, object) bool`. That function signature is the shape of every permission service you will meet, Keto included. You will replace its body with a Keto call in [[Lab 10 - Multi-Tenant Authorization in Keto]].
 
 **Next:** [[03 - Users, Identities, Accounts and Sessions]]

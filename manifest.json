@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "1615d36bedb88f710b137eafc36e2db7ec8ac8c8"
+    "commit": "2e94895735cf7245f4730dc461220b91df125658"
   },
   "folders": [
     "posts",
@@ -858,6 +858,11 @@
       "published": "2026-11-29T02:20:47+05:30",
       "updated": "2026-12-05T10:39:29+05:30"
     },
+    "learningDocs/IAM and Ory/Glossary.md": {
+      "id": "c64b9d",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
     "learningDocs/IAM and Ory/_landing.md": {
       "id": "3f749c",
       "published": "2026-11-28T21:55:16+05:30",
@@ -922,6 +927,1086 @@
       "id": "6a626b",
       "published": "2026-11-28T21:55:16+05:30",
       "updated": "2026-12-05T10:39:29+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/01 - HTTP for Identity Engineers.md": {
+      "id": "171d52",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/02 - Origins, Sites and the Same-Origin Policy.md": {
+      "id": "c1e06b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/03 - Cookies in Depth.md": {
+      "id": "d23cdf",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/04 - Sessions in Depth.md": {
+      "id": "a7557c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/05 - CORS.md": {
+      "id": "a61aa4",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/06 - CSRF.md": {
+      "id": "d1ba08",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/07 - XSS, Clickjacking and CSP.md": {
+      "id": "ab2db7",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/08 - Open Redirects, Fixation, Hijacking and Replay.md": {
+      "id": "02018b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/09 - Third-Party Cookies and Browser Privacy Changes.md": {
+      "id": "00e93c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/10 - Tokens vs Sessions.md": {
+      "id": "4c957c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/11 - JWT Anatomy.md": {
+      "id": "2f1082",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/12 - JWT Algorithms, Keys and JWKS.md": {
+      "id": "fa2d51",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/13 - JWT Validation and Attacks.md": {
+      "id": "3088e9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/14 - Access, ID and Refresh Tokens.md": {
+      "id": "c6512e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/15 - API Keys and Service Credentials.md": {
+      "id": "e692a6",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/02 Web Security and Sessions/_landing.md": {
+      "id": "b0925f",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/_landing.md": {
+      "id": "f0fb22",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/01 Federation and SSO/01 - What SSO Really Means.md": {
+      "id": "60011b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/01 Federation and SSO/02 - Logged In Here but Not There.md": {
+      "id": "297809",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/01 Federation and SSO/03 - Trust, Metadata and Keys in Federation.md": {
+      "id": "2489c1",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/01 Federation and SSO/04 - JIT Provisioning, Account Linking and Domain Claiming.md": {
+      "id": "10d3e8",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/01 Federation and SSO/05 - Session Lifetimes, Reauthentication and Step-Up.md": {
+      "id": "04eddd",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/01 Federation and SSO/06 - Logout and Why It Is Hard.md": {
+      "id": "44b9ca",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/01 Federation and SSO/07 - Social, Enterprise and B2B SSO.md": {
+      "id": "895492",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/01 - The Problem OAuth Solves.md": {
+      "id": "08f19c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/02 - Roles, Clients and Client Authentication.md": {
+      "id": "cd32ac",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/03 - Authorization Code Flow with PKCE.md": {
+      "id": "02c409",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/04 - Scopes, Consent and Grants.md": {
+      "id": "8c3d32",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/05 - Refresh Tokens and Rotation.md": {
+      "id": "0b49de",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/06 - Client Credentials.md": {
+      "id": "ceff9a",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/07 - Device Authorization Flow.md": {
+      "id": "3a4314",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/08 - Token Exchange.md": {
+      "id": "eca1da",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/09 - Introspection and Revocation.md": {
+      "id": "283428",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/10 - Calling APIs with Access Tokens.md": {
+      "id": "3669da",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/11 - Legacy Grants - Implicit and Password.md": {
+      "id": "ad30a1",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/02 OAuth 2.0/12 - OAuth Attacks and the Security BCP.md": {
+      "id": "4bde0c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/03 OpenID Connect/01 - What OIDC Adds to OAuth.md": {
+      "id": "1826e8",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/03 OpenID Connect/02 - ID Tokens and Their Validation.md": {
+      "id": "fead0f",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/03 OpenID Connect/03 - Discovery, JWKS and Key Rotation.md": {
+      "id": "b2f0e9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/03 OpenID Connect/04 - UserInfo, Claims and Scopes.md": {
+      "id": "df04ff",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/03 OpenID Connect/05 - state, nonce and PKCE - Who Protects Against What.md": {
+      "id": "3d2b3a",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/03 OpenID Connect/06 - SSO Across Two Applications.md": {
+      "id": "b14c4b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/03 OpenID Connect/07 - Session Management and Logout in OIDC.md": {
+      "id": "947fc1",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/04 Modern OAuth/01 - OAuth 2.1 and the Consolidated Rules.md": {
+      "id": "e23bdc",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/04 Modern OAuth/02 - PAR, JAR and RAR.md": {
+      "id": "03ada0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/04 Modern OAuth/03 - Resource Indicators and Audience.md": {
+      "id": "7c050b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/04 Modern OAuth/04 - Sender-Constrained Tokens - DPoP and mTLS.md": {
+      "id": "8e9ff6",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/04 Modern OAuth/05 - Step-Up Authentication Challenge.md": {
+      "id": "fa08d9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/04 Modern OAuth/06 - FAPI 2.0 Overview.md": {
+      "id": "ba903d",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/04 Modern OAuth/07 - OAuth for Native Apps and CLIs.md": {
+      "id": "8c5b02",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/01 - Why Enterprises Still Use SAML.md": {
+      "id": "611150",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/02 - XML and XML Signatures for Non-XML People.md": {
+      "id": "24cecb",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/03 - Assertions, Subjects, NameID and Conditions.md": {
+      "id": "8edea1",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/04 - Metadata and Certificates.md": {
+      "id": "34891e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/05 - Bindings - Redirect, POST and Artifact.md": {
+      "id": "63228a",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/06 - SP-Initiated SSO Annotated.md": {
+      "id": "ad7db2",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/07 - IdP-Initiated SSO and RelayState.md": {
+      "id": "ae622a",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/08 - SAML Validation Rules.md": {
+      "id": "fd5bc2",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/09 - Single Logout and Its Limits.md": {
+      "id": "3475ab",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/05 SAML 2.0/10 - SAML vs OIDC.md": {
+      "id": "88d8df",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/01 - What a Directory Is.md": {
+      "id": "771511",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/02 - The LDAP Data Model.md": {
+      "id": "9e2998",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/03 - LDAP Operations and Search Filters.md": {
+      "id": "6bd8c7",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/04 - Binds, LDAPS and StartTLS.md": {
+      "id": "48b1e0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/05 - Groups and Membership.md": {
+      "id": "c360d7",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/06 - Active Directory for IAM Engineers.md": {
+      "id": "8de3e4",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/07 - Kerberos, SPNEGO and NTLM.md": {
+      "id": "81a27c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/08 - LDAP Injection and Directory Security.md": {
+      "id": "e0fd9c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/06 LDAP and Directories/09 - Sync vs Federation vs Authenticating Against LDAP.md": {
+      "id": "b13590",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/07 User Lifecycle and SCIM/01 - Joiner, Mover, Leaver.md": {
+      "id": "30a258",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/07 User Lifecycle and SCIM/02 - SCIM Resources, Schemas and Endpoints.md": {
+      "id": "6b141e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/07 User Lifecycle and SCIM/03 - SCIM Operations, Filtering and Pagination.md": {
+      "id": "001acf",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/07 User Lifecycle and SCIM/04 - Provisioning Strategies.md": {
+      "id": "956a3b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/07 User Lifecycle and SCIM/05 - Identity Resolution.md": {
+      "id": "0897da",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/07 User Lifecycle and SCIM/06 - Offboarding Done Completely.md": {
+      "id": "000e58",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/07 User Lifecycle and SCIM/07 - Audit Trails and Identity Events.md": {
+      "id": "4ade45",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/08 Workload and Machine Identity/01 - Machine Identity Basics.md": {
+      "id": "3a44c6",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/08 Workload and Machine Identity/02 - Kubernetes ServiceAccount Tokens.md": {
+      "id": "c636cf",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/08 Workload and Machine Identity/03 - CI and CD Workload Identity Federation.md": {
+      "id": "6159f0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/08 Workload and Machine Identity/04 - mTLS and SPIFFE.md": {
+      "id": "3fc08b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/03 Protocols/08 Workload and Machine Identity/05 - Service-to-Service Authentication Patterns.md": {
+      "id": "2e99c3",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 - The Ory Ecosystem Map.md": {
+      "id": "9b2ea7",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/_landing.md": {
+      "id": "afa3b5",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/01 - What Kratos Is.md": {
+      "id": "d8ee52",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/02 - Identity Schemas and Traits.md": {
+      "id": "a20c20",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/03 - Self-Service Flows Explained.md": {
+      "id": "a23839",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/04 - Registration and Login.md": {
+      "id": "c69af9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/05 - Sessions, Cookies and Tokens in Kratos.md": {
+      "id": "4b6033",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/06 - Recovery and Verification.md": {
+      "id": "a74a60",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/07 - Social Sign-In and Account Linking.md": {
+      "id": "bf6a7c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/08 - MFA, Passkeys and Step-Up in Kratos.md": {
+      "id": "9ae988",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/09 - Hooks, Webhooks and Customization.md": {
+      "id": "3b1dd2",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/10 - Admin APIs and Identity Management.md": {
+      "id": "13d2b0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/11 - Kratos Configuration Walkthrough.md": {
+      "id": "b37b43",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/12 - Kratos Persistence and Database Model.md": {
+      "id": "42288c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/13 - Building a Frontend for Kratos.md": {
+      "id": "a6af12",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/01 Kratos/14 - Running and Debugging Kratos.md": {
+      "id": "269b66",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/01 - What Hydra Is.md": {
+      "id": "ac5b92",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/02 - Clients, Redirect URIs, Scopes and Lifetimes.md": {
+      "id": "fcf8e4",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/03 - The Login and Consent Challenge Flow.md": {
+      "id": "5e863d",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/04 - Authorization Code with PKCE in Hydra.md": {
+      "id": "db091f",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/05 - Client Credentials, Refresh Tokens and Other Grants.md": {
+      "id": "1691b0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/06 - Hydra Tokens - Opaque, JWT, Introspection and Revocation.md": {
+      "id": "4cb90b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/07 - Hydra JWKS and Key Rotation.md": {
+      "id": "b2fcae",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/08 - Logout in Hydra.md": {
+      "id": "07533c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/09 - Hydra and Kratos Together.md": {
+      "id": "dc5d8a",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/10 - Hydra Configuration, Database and Deployment.md": {
+      "id": "9ea3b1",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/02 Hydra/11 - Common Hydra Mistakes and Debugging.md": {
+      "id": "63c995",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/01 - Authorization Models - RBAC, ABAC, ReBAC and PBAC.md": {
+      "id": "047ee3",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/02 - Zanzibar in Plain English.md": {
+      "id": "734667",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/03 - Namespaces, Relations, Tuples and Subject Sets.md": {
+      "id": "ff74ac",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/04 - The Ory Permission Language.md": {
+      "id": "c21f79",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/05 - Check, Expand, List and Graph Traversal.md": {
+      "id": "f29f0e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/06 - Keto Modeling Cookbook.md": {
+      "id": "3aab07",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/07 - Keto vs OPA, Cedar, OpenFGA, SpiceDB and Casbin.md": {
+      "id": "883b86",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/08 - Keto APIs, Deployment and Testing.md": {
+      "id": "113e25",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/03 Keto/09 - Integrating Keto into Apps and Gateways.md": {
+      "id": "2cab3c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/04 Oathkeeper/01 - What Oathkeeper Is.md": {
+      "id": "d9ba59",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/04 Oathkeeper/02 - Oathkeeper Rules.md": {
+      "id": "682aca",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/04 Oathkeeper/03 - Edge Authentication Patterns.md": {
+      "id": "41a136",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/04 Oathkeeper/04 - Oathkeeper vs Envoy Gateway and When to Skip It.md": {
+      "id": "02a6d0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/05 Polis and Ory Network/01 - Ory Polis - Enterprise SSO as OAuth.md": {
+      "id": "37b70d",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/05 Polis and Ory Network/02 - Polis Directory Sync.md": {
+      "id": "9cbaf6",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/04 Ory Stack/05 Polis and Ory Network/03 - Ory Network vs Self-Hosted vs Enterprise License.md": {
+      "id": "4bfc64",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/01 - Single Web App with Kratos Only.md": {
+      "id": "8faabd",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/02 - Web App and APIs with Hydra Tokens.md": {
+      "id": "47157d",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/03 - Web, Mobile and Backend APIs.md": {
+      "id": "c90220",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/04 - Multi-Tenant B2B SaaS with Customer IdPs.md": {
+      "id": "f76b87",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/05 - Enterprise SSO with SAML and OIDC.md": {
+      "id": "53b3d4",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/06 - Internal Microservices and Service-to-Service Auth.md": {
+      "id": "67f896",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/07 - Fine-Grained Permissions with Keto.md": {
+      "id": "c66c3b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/08 - API Gateway Authorization.md": {
+      "id": "edd792",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/09 - Migrating a Legacy Session App to Ory.md": {
+      "id": "76afb1",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/10 - Migrating from Auth0, Keycloak, Firebase Auth, Cognito or Custom Auth.md": {
+      "id": "5cbf83",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/11 - CLI and Automation Access.md": {
+      "id": "fb4dd6",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/12 - Self-Hosted Platform SSO.md": {
+      "id": "66d612",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/05 Architecture Patterns/_landing.md": {
+      "id": "588215",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 00 - Environment Setup.md": {
+      "id": "6eac07",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 01 - Sessions and Cookies from Scratch.md": {
+      "id": "9cd733",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 02 - Break and Fix CSRF.md": {
+      "id": "bcdc2f",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 03 - Naive JWT Validation and How It Fails.md": {
+      "id": "711fea",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 04 - OAuth Code Flow with PKCE by Hand.md": {
+      "id": "0ad54d",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 05 - OIDC Login Against a Local IdP.md": {
+      "id": "f60ff9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 06 - Decoding and Validating Tokens.md": {
+      "id": "45e200",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 07 - Kratos End to End.md": {
+      "id": "1097b6",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 08 - Hydra Authorization Code with PKCE.md": {
+      "id": "e8a847",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 09 - Kratos as Hydra's Login and Consent Provider.md": {
+      "id": "653046",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 10 - Multi-Tenant Authorization in Keto.md": {
+      "id": "196535",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 11 - Protecting an API with Oathkeeper.md": {
+      "id": "e1e065",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 12 - Federating GitHub and Keycloak via OIDC.md": {
+      "id": "619fe9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 13 - SAML SSO Through Polis.md": {
+      "id": "8b8998",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 14 - LDAP with OpenLDAP.md": {
+      "id": "64eb59",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 15 - SCIM Provisioning.md": {
+      "id": "b0e5ab",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 16 - Attack Lab.md": {
+      "id": "e2aade",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 17 - CLI Login with Device Flow and Loopback PKCE.md": {
+      "id": "32eacb",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 18 - Workload Identity.md": {
+      "id": "a303bf",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/Lab 19 - Sender-Constrained Tokens with DPoP.md": {
+      "id": "0496e7",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/06 Hands-On Labs/_landing.md": {
+      "id": "31a338",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/01 - Browser DevTools for Identity.md": {
+      "id": "492cf3",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/02 - Inspecting and Validating Tokens Safely.md": {
+      "id": "35f656",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/03 - Tracing OAuth and OIDC Redirect Chains.md": {
+      "id": "21a06c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/04 - Reading SAML Messages.md": {
+      "id": "caf024",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/05 - Debugging LDAP Binds and Searches.md": {
+      "id": "e4d614",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/06 - Reading Ory Logs and Errors.md": {
+      "id": "af03f1",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/07 - The Usual Suspects.md": {
+      "id": "84111e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/08 - Session Loss After Deployment and Other Production Surprises.md": {
+      "id": "dc9252",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/09 - Running Ory on Kubernetes.md": {
+      "id": "9a5c1d",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/10 - Databases, Migrations and Backups.md": {
+      "id": "0e4168",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/11 - Observability for Identity.md": {
+      "id": "e794b0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/12 - Incident Response for Identity.md": {
+      "id": "1adaaa",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/07 Debugging and Operations/_landing.md": {
+      "id": "8c18d3",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/00 - How These Threat Models Work.md": {
+      "id": "9faf8e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/01 - Threat Model - Password Authentication.md": {
+      "id": "bdf1ba",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/02 - Threat Model - Session Cookies.md": {
+      "id": "9f23ff",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/03 - Threat Model - OAuth Clients.md": {
+      "id": "71076e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/04 - Threat Model - Public Single-Page Apps.md": {
+      "id": "dd3d60",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/05 - Threat Model - Mobile Apps.md": {
+      "id": "a4e564",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/06 - Threat Model - Backend for Frontend.md": {
+      "id": "2bc491",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/07 - Threat Model - Machine-to-Machine Services.md": {
+      "id": "017ff4",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/08 - Threat Model - Enterprise SAML Federation.md": {
+      "id": "4d521f",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/09 - Threat Model - OIDC Federation.md": {
+      "id": "b1b7a9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/10 - Threat Model - LDAP-Connected Enterprises.md": {
+      "id": "91ac08",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/11 - Threat Model - Multi-Tenant SaaS.md": {
+      "id": "bf78ba",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/12 - Threat Model - Privileged and Admin Users.md": {
+      "id": "aab37b",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/13 - Threat Model - API Keys and Service Accounts.md": {
+      "id": "6d7647",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/14 - Threat Model - Token Storage in Browsers and Mobile.md": {
+      "id": "63be70",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/15 - Threat Model - CLI Tools and CI Pipelines.md": {
+      "id": "3a9d56",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/08 Security Threat Models/_landing.md": {
+      "id": "f3116a",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/01 - OAuth and OIDC Parameter Cheatsheet.md": {
+      "id": "28b2b4",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/02 - JWT Claims and Validation Checklist.md": {
+      "id": "ca3f25",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/03 - Cookie and Session Settings Cheatsheet.md": {
+      "id": "ba721e",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/04 - SAML Cheatsheet.md": {
+      "id": "be6c90",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/05 - LDAP Filter and Command Cheatsheet.md": {
+      "id": "dd9834",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/06 - Ory CLI, API and Config Cheatsheet.md": {
+      "id": "cefeef",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/07 - Identity Errors and Status Codes.md": {
+      "id": "cf6ebb",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/08 - Specification and RFC Index.md": {
+      "id": "240c05",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/09 - India Context for Identity Systems.md": {
+      "id": "6873a4",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/10 - Interview and System Design Question Bank.md": {
+      "id": "2dcd34",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/09 Reference and Cheatsheets/_landing.md": {
+      "id": "54c815",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/01 - Capstone Requirements and Inventory.md": {
+      "id": "0523a6",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/02 - Capstone Architecture Options and Trust Boundaries.md": {
+      "id": "317446",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/03 - Capstone Identity Schema and Data Model.md": {
+      "id": "add974",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/04 - Capstone API Contracts.md": {
+      "id": "86bd18",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/05 - Capstone Sequence Diagrams.md": {
+      "id": "91bb68",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/06 - Deploying Kratos and Hydra with Flux.md": {
+      "id": "aa4351",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/07 - Federating GitHub.md": {
+      "id": "7324df",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/08 - Login Wall for vmui and VictoriaLogs.md": {
+      "id": "49afc9",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/09 - Grafana and Airflow via OIDC.md": {
+      "id": "65c7b7",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/10 - Securing Your Own Tools, APIs and CLIs.md": {
+      "id": "dce109",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/11 - Capstone Security Review and Threat Model.md": {
+      "id": "30e4fd",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/12 - Capstone Test Plan.md": {
+      "id": "b346f0",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/13 - Operating Identity in the Homelab.md": {
+      "id": "0e1ece",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/14 - Extending to Multi-Tenant B2B.md": {
+      "id": "5d7775",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/10 Capstone - Homelab Identity Platform/_landing.md": {
+      "id": "173a92",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/demos/README.md": {
+      "id": "dcdb8c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/IAM and Ory/demos/08-threat-models/00-how-threat-models-work/sample-weak-model.md": {
+      "id": "d0964c",
+      "published": "2026-12-05T10:40:59+05:30",
+      "updated": "2026-12-05T10:40:59+05:30"
     },
     "learningDocs/Trino/01 - How Trino Works.md": {
       "id": "eb219b",

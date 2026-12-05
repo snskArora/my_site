@@ -137,7 +137,7 @@ The book is pinned to Ory v26.2.0, the latest open-source release when it was wr
 
 ### Tags
 
-The first line of each chapter carries at most three tags: `#iam-ory`, then exactly one module tag (`#foundations`, `#web-security`, `#protocols`, `#ory-stack`, `#patterns`, `#labs`, `#ops`, `#threat-models`, `#reference` or `#capstone`), then optionally one Ory component tag (`#kratos`, `#hydra`, `#keto`, `#oathkeeper` or `#polis`) for the component the chapter uses most. Topics, protocols and RFCs are never tags; search the text or the [[::restricted::]] for those.
+The first line of each chapter carries at most three tags: `#iam-ory`, then exactly one module tag (`#foundations`, `#web-security`, `#protocols`, `#ory-stack`, `#patterns`, `#labs`, `#ops`, `#threat-models`, `#reference` or `#capstone`), then optionally one Ory component tag (`#kratos`, `#hydra`, `#keto`, `#oathkeeper` or `#polis`) for the component the chapter uses most. Topics, protocols and RFCs are never tags; search the text or the [[Glossary]] for those.
 
 ### Sources
 
@@ -145,7 +145,7 @@ Every non-trivial claim links to its source: RFCs, OpenID Foundation and OASIS s
 
 ## What you need
 
-The full setup is in [[::restricted::]]. In short:
+The full setup is in [[Lab 00 - Environment Setup]]. In short:
 
 - Docker with Compose, `kubectl` and Helm.
 - k3d, a small Kubernetes distribution (k3s) that runs inside Docker. Labs use it because it is light and can be switched off when you are not studying: `k3d cluster stop iam-lab` frees its CPU and memory, and `k3d cluster start iam-lab` brings it back with its state.

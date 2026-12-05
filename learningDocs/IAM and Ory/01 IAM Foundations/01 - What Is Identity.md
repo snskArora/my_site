@@ -116,7 +116,7 @@ Not all attributes are equally trustworthy. The question to ask about any attrib
 | **Proofed against evidence** | Legal name checked against a government document | Proves a real-world identity, to the assurance level of the process. |
 
 > [!warning] Trap
-> An `email` claim from an external identity provider is not proof that the user owns that address unless the provider says it verified it, for example with `email_verified: true` in OIDC, *and* you trust that provider to verify emails properly. Linking accounts on an unverified email claim is a well-known account-takeover path. Module 03 covers it in [[::restricted::]].
+> An `email` claim from an external identity provider is not proof that the user owns that address unless the provider says it verified it, for example with `email_verified: true` in OIDC, *and* you trust that provider to verify emails properly. Linking accounts on an unverified email claim is a well-known account-takeover path. Module 03 covers it in [[04 - JIT Provisioning, Account Linking and Domain Claiming]].
 
 ## Identity proofing
 
@@ -148,11 +148,11 @@ NIST SP 800-63-4 (final, July 2025, [CSRC page](https://csrc.nist.gov/pubs/sp/80
 | **AAL**, authentication assurance level | How confident are we that the claimant controls the authenticators bound to the account? | AAL1: single-factor or multi-factor. AAL2: two distinct factors, and the service must offer a phishing-resistant option. AAL3: a phishing-resistant cryptographic authenticator with a non-exportable private key ([SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html)). |
 | **FAL**, federation assurance level | How well protected is the assertion that carries authentication and attributes from an IdP to the application? | FAL1 to FAL3, increasing protection against assertion injection and theft ([SP 800-63C-4](https://pages.nist.gov/800-63-4/sp800-63c.html)). |
 
-The three are independent. A homelab can have no IAL (no proofing), AAL2 (password plus passkey) and federation through OIDC. A bank might need IAL2 at account opening and AAL2 for every login. Ory Kratos uses AAL directly: its sessions record `aal1` or `aal2`, and features can require `highest_available` (see [[::restricted::]]).
+The three are independent. A homelab can have no IAL (no proofing), AAL2 (password plus passkey) and federation through OIDC. A bank might need IAL2 at account opening and AAL2 for every login. Ory Kratos uses AAL directly: its sessions record `aal1` or `aal2`, and features can require `highest_available` (see [[08 - MFA, Passkeys and Step-Up in Kratos]]).
 
 ## Machine identities
 
-Everything above applies to non-human entities too. A CI job, a Kubernetes pod, a backup script and an IoT sensor all need identities, identifiers and credentials. Machine identities usually outnumber human ones, and they tend to have the worst credential hygiene: long-lived secrets in environment variables, shared between services, never rotated. Module 03 has a sub-module on them ([[::restricted::]]). For now, remember that "who is calling?" is just as important for `backup-cronjob` as for Asha.
+Everything above applies to non-human entities too. A CI job, a Kubernetes pod, a backup script and an IoT sensor all need identities, identifiers and credentials. Machine identities usually outnumber human ones, and they tend to have the worst credential hygiene: long-lived secrets in environment variables, shared between services, never rotated. Module 03 has a sub-module on them ([[01 - Machine Identity Basics]]). For now, remember that "who is calling?" is just as important for `backup-cronjob` as for Asha.
 
 ## How it looks in Ory
 
@@ -183,7 +183,7 @@ Ory Kratos stores **identities**. An identity in Kratos has:
 >   "updated_at": "2026-11-28T09:00:03Z"
 > }
 > ```
-> `external_id` and `metadata_admin` are left out of the JSON when they are empty (`omitempty`), and a real response also carries `schema_url`, `state_changed_at` and `organization_id`. [[::restricted::]] captures the keys of a real one.
+> `external_id` and `metadata_admin` are left out of the JSON when they are empty (`omitempty`), and a real response also carries `schema_url`, `state_changed_at` and `organization_id`. [[02 - Identity Schemas and Traits]] captures the keys of a real one.
 
 What Kratos does with identifiers, read from the v26.2.0 source:
 
@@ -196,7 +196,7 @@ What Kratos does with identifiers, read from the v26.2.0 source:
 - **Identifier reassignment** is an account-takeover vector. If a user's email domain lapses, the new owner of the domain can receive password-reset emails. Mitigations: offer passkeys and MFA so a reset email alone is not enough; re-verify contact addresses periodically for high-value accounts; for enterprise customers, tie login to their IdP rather than to email possession.
 - **Username enumeration**: login and registration forms that say "no such user" let Mallory test which emails have accounts. Module 01's password chapter covers how to respond generically.
 - **Confusable identifiers** let Mallory impersonate someone in any UI that shows usernames to other users: comments, member lists, approval requests.
-- **Over-collection.** Every attribute you store is an attribute you can leak. India's Digital Personal Data Protection Act, 2023 is built around purpose limitation and data minimisation. [[::restricted::]] covers what that means for an identity system. Collect what you use.
+- **Over-collection.** Every attribute you store is an attribute you can leak. India's Digital Personal Data Protection Act, 2023 is built around purpose limitation and data minimisation. [[09 - India Context for Identity Systems]] covers what that means for an identity system. Collect what you use.
 
 ## Debugging
 
@@ -274,6 +274,6 @@ Find the account-takeover path and the impersonation path, and propose fixes.
 
 ## What to build next
 
-Write the identity schema for your homelab users as a JSON Schema document with an email trait (format `email`) and a display name. Keep it; you will load it into Kratos in [[::restricted::]].
+Write the identity schema for your homelab users as a JSON Schema document with an email trait (format `email`) and a display name. Keep it; you will load it into Kratos in [[Lab 07 - Kratos End to End]].
 
 **Next:** [[02 - Authentication, Authorization and Auditing]]

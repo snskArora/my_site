@@ -209,7 +209,7 @@ Kratos implements TOTP (`totp` method), recovery codes (`lookup_secret` method),
 - Ory's documentation says that by default recovery grants this privileged session *without* the second factor, and that setting `selfservice.flows.settings.required_aal: highest_available` makes users pass their second factor before changing settings ([Kratos account recovery docs](https://www.ory.com/docs/kratos/self-service/flows/account-recovery-password-reset)).
 
 > [!question] Verify against current documentation
-> The v26.2.0 config schema already defaults `selfservice.flows.settings.required_aal` to `highest_available`, which contradicts the documentation's description of the default (the documentation may describe Ory Network project defaults). Do not rely on either default: set `required_aal` explicitly in your configuration and test recovery for a user with TOTP in [[::restricted::]].
+> The v26.2.0 config schema already defaults `selfservice.flows.settings.required_aal` to `highest_available`, which contradicts the documentation's description of the default (the documentation may describe Ory Network project defaults). Do not rely on either default: set `required_aal` explicitly in your configuration and test recovery for a user with TOTP in [[Lab 07 - Kratos End to End]].
 
 A configuration that follows this chapter:
 
@@ -235,7 +235,7 @@ session:
     required_aal: highest_available
 ```
 
-[[::restricted::]] goes through these settings in depth.
+[[08 - MFA, Passkeys and Step-Up in Kratos]] goes through these settings in depth.
 
 ## Security notes
 
@@ -325,6 +325,6 @@ Explain why "we have MFA" is meaningless without describing recovery. Use the ex
 
 ## What to build next
 
-Finish exercise 1 and add it to your Python token toolbox. In [[::restricted::]] you will enrol TOTP in Kratos and read the stored credential with the admin API. The replay behaviour described above is confirmed by the capstone's test harness (check H28 in [[::restricted::]]): the same code works for a second login.
+Finish exercise 1 and add it to your Python token toolbox. In [[Lab 07 - Kratos End to End]] you will enrol TOTP in Kratos and read the stored credential with the admin API. The replay behaviour described above is confirmed by the capstone's test harness (check H28 in [[12 - Capstone Test Plan]]): the same code works for a second login.
 
 **Next:** [[07 - Passkeys and WebAuthn]]

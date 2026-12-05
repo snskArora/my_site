@@ -50,8 +50,8 @@ A startup's design document says: "Users are keyed by email. Passwords are hashe
 
 ### What to build next
 
-Do [[::restricted::]] after Module 02's cookie and session chapters. For now, extend the SQLite model from chapter 3 with a `credential_events` table and write the queries an incident responder would need: every login for an identity in the last 30 days, with method and device.
+Do [[Lab 01 - Sessions and Cookies from Scratch]] after Module 02's cookie and session chapters. For now, extend the SQLite model from chapter 3 with a `credential_events` table and write the queries an incident responder would need: every login for an identity in the last 30 days, with method and device.
 
 Runnable code for this module: `demos/01-iam-foundations/` (see `demos/README.md`).
 
-**Next module:** [[::restricted::]] (Module 02).
+**Next module:** [[01 - HTTP for Identity Engineers]] (Module 02).

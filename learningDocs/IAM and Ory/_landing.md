@@ -157,7 +157,7 @@ Every entry below is one Markdown file. Each module folder also gets its own `_l
 ### Front matter
 
 - [[00 - How to Use This Book]]: reading paths, conventions (example domains, callout legend, version and source policy), what you need installed (the full setup is Lab 00), how chapters and labs fit together.
-- [[::restricted::]]: every term and acronym, each with a one-line definition and a link to the chapter that teaches it.
+- [[Glossary]]: every term and acronym, each with a one-line definition and a link to the chapter that teaches it.
 
 ### 01 IAM Foundations
 
@@ -175,282 +175,282 @@ Every entry below is one Markdown file. Each module folder also gets its own `_l
 
 ### 02 Web Security and Sessions
 
-- [[::restricted::]]: requests, headers, status codes, redirects (302, 303, 307), `Location`, form posts, TLS, HSTS.
-- [[::restricted::]]: origin versus site, registrable domains and the Public Suffix List, why `app.example.com` and `auth.example.com` are same-site but cross-origin.
-- [[::restricted::]]: every attribute (`Domain`, `Path`, `Secure`, `HttpOnly`, `SameSite`, `Expires`/`Max-Age`, `Partitioned`), `__Host-` and `__Secure-` prefixes, scoping pitfalls.
-- [[::restricted::]]: server-side versus client-side sessions, session ID entropy, storage, idle and absolute timeouts, rotation on privilege change.
-- [[::restricted::]]: what cross-origin resource sharing (CORS) relaxes and what it does not protect, preflights, credentials, dangerous configurations.
-- [[::restricted::]]: cross-site request forgery (CSRF) from first principles; synchronizer tokens, double-submit cookies, `SameSite`, origin checks, Fetch Metadata headers.
-- [[::restricted::]]: why cross-site scripting (XSS) defeats every token-storage strategy, Content Security Policy (CSP), `frame-ancestors`.
-- [[::restricted::]]: four attack families that keep reappearing in identity flows, and the controls for each.
-- [[::restricted::]]: tracking prevention, storage partitioning, the current state of third-party cookies (version-sensitive, verified at writing time), Federated Credential Management (FedCM).
-- [[::restricted::]]: trade-offs in revocation, storage, leakage, expiry and refresh; where tokens belong in browsers, mobile apps and CLIs; the backend-for-frontend (BFF) pattern.
-- [[::restricted::]]: header, payload, signature, base64url; the JOSE family (JWS signed, JWE encrypted, JWK keys, JWA algorithms).
-- [[::restricted::]]: HS256, RS256, PS256, ES256, EdDSA; key IDs, JSON Web Key Sets (JWKS), rotation without downtime.
-- [[::restricted::]]: the full validation checklist (`iss`, `sub`, `aud`, `exp`, `iat`, `nbf`, `jti`), `alg: none`, key confusion, `kid` injection, `jku`/`x5u` abuse, why JWTs cannot be revoked by themselves.
-- [[::restricted::]]: what each token is for, who may read it, opaque versus JWT access tokens, the JWT access token profile (RFC 9068).
-- [[::restricted::]]: designing API keys properly: prefixes, hashing at rest, scoping, rotation, leak detection by secret scanners; where Ory Talos (alpha) fits.
+- [[01 - HTTP for Identity Engineers]]: requests, headers, status codes, redirects (302, 303, 307), `Location`, form posts, TLS, HSTS.
+- [[02 - Origins, Sites and the Same-Origin Policy]]: origin versus site, registrable domains and the Public Suffix List, why `app.example.com` and `auth.example.com` are same-site but cross-origin.
+- [[03 - Cookies in Depth]]: every attribute (`Domain`, `Path`, `Secure`, `HttpOnly`, `SameSite`, `Expires`/`Max-Age`, `Partitioned`), `__Host-` and `__Secure-` prefixes, scoping pitfalls.
+- [[04 - Sessions in Depth]]: server-side versus client-side sessions, session ID entropy, storage, idle and absolute timeouts, rotation on privilege change.
+- [[05 - CORS]]: what cross-origin resource sharing (CORS) relaxes and what it does not protect, preflights, credentials, dangerous configurations.
+- [[06 - CSRF]]: cross-site request forgery (CSRF) from first principles; synchronizer tokens, double-submit cookies, `SameSite`, origin checks, Fetch Metadata headers.
+- [[07 - XSS, Clickjacking and CSP]]: why cross-site scripting (XSS) defeats every token-storage strategy, Content Security Policy (CSP), `frame-ancestors`.
+- [[08 - Open Redirects, Fixation, Hijacking and Replay]]: four attack families that keep reappearing in identity flows, and the controls for each.
+- [[09 - Third-Party Cookies and Browser Privacy Changes]]: tracking prevention, storage partitioning, the current state of third-party cookies (version-sensitive, verified at writing time), Federated Credential Management (FedCM).
+- [[10 - Tokens vs Sessions]]: trade-offs in revocation, storage, leakage, expiry and refresh; where tokens belong in browsers, mobile apps and CLIs; the backend-for-frontend (BFF) pattern.
+- [[11 - JWT Anatomy]]: header, payload, signature, base64url; the JOSE family (JWS signed, JWE encrypted, JWK keys, JWA algorithms).
+- [[12 - JWT Algorithms, Keys and JWKS]]: HS256, RS256, PS256, ES256, EdDSA; key IDs, JSON Web Key Sets (JWKS), rotation without downtime.
+- [[13 - JWT Validation and Attacks]]: the full validation checklist (`iss`, `sub`, `aud`, `exp`, `iat`, `nbf`, `jti`), `alg: none`, key confusion, `kid` injection, `jku`/`x5u` abuse, why JWTs cannot be revoked by themselves.
+- [[14 - Access, ID and Refresh Tokens]]: what each token is for, who may read it, opaque versus JWT access tokens, the JWT access token profile (RFC 9068).
+- [[15 - API Keys and Service Credentials]]: designing API keys properly: prefixes, hashing at rest, scoping, rotation, leak detection by secret scanners; where Ory Talos (alpha) fits.
 
 ### 03 Protocols
 
 #### 01 Federation and SSO
 
-- [[::restricted::]]: one login many apps, mechanically: the IdP session versus each app's session.
-- [[::restricted::]]: same-origin versus cross-domain authentication, first-party versus federated login, why the browser carries state between sites only through redirects.
-- [[::restricted::]]: how two parties come to trust each other, metadata documents, certificates and keys, trust-on-first-use risks.
-- [[::restricted::]]: creating users on first login, matching and linking accounts safely, why an unverified email must never link accounts, domain verification.
-- [[::restricted::]]: idle and absolute timeouts, remember-me, forcing reauthentication, step-up for sensitive actions, `acr` and `amr`.
-- [[::restricted::]]: local logout, single logout, front-channel and back-channel logout, and what can never be guaranteed.
-- [[::restricted::]]: social login, workforce SSO, multi-tenant SaaS, home-realm discovery (routing a user to their company's IdP by email domain), per-organization IdP configuration.
+- [[01 - What SSO Really Means]]: one login many apps, mechanically: the IdP session versus each app's session.
+- [[02 - Logged In Here but Not There]]: same-origin versus cross-domain authentication, first-party versus federated login, why the browser carries state between sites only through redirects.
+- [[03 - Trust, Metadata and Keys in Federation]]: how two parties come to trust each other, metadata documents, certificates and keys, trust-on-first-use risks.
+- [[04 - JIT Provisioning, Account Linking and Domain Claiming]]: creating users on first login, matching and linking accounts safely, why an unverified email must never link accounts, domain verification.
+- [[05 - Session Lifetimes, Reauthentication and Step-Up]]: idle and absolute timeouts, remember-me, forcing reauthentication, step-up for sensitive actions, `acr` and `amr`.
+- [[06 - Logout and Why It Is Hard]]: local logout, single logout, front-channel and back-channel logout, and what can never be guaranteed.
+- [[07 - Social, Enterprise and B2B SSO]]: social login, workforce SSO, multi-tenant SaaS, home-realm discovery (routing a user to their company's IdP by email domain), per-organization IdP configuration.
 
 #### 02 OAuth 2.0
 
-- [[::restricted::]]: delegated authorization, the password-sharing anti-pattern, and why OAuth alone is not a login protocol.
-- [[::restricted::]]: resource owner, client, authorization server, resource server; public versus confidential clients; `client_secret_basic`, `private_key_jwt`, mutual-TLS (mTLS) client authentication; registration.
-- [[::restricted::]]: every browser request, redirect, parameter and response, with a full annotated sequence diagram; why Proof Key for Code Exchange (PKCE) exists.
-- [[::restricted::]]: what scopes mean and do not mean, consent screens, remembered grants, incremental authorization.
-- [[::restricted::]]: refresh flow, rotation, reuse detection, lifetimes; annotated sequence diagram.
-- [[::restricted::]]: machine-to-machine tokens, and why they are not user tokens.
-- [[::restricted::]]: logging in on a TV or a CLI by visiting a URL on another device (RFC 8628).
-- [[::restricted::]]: trading one token for another for delegation and impersonation (RFC 8693).
-- [[::restricted::]]: asking the authorization server whether a token is live (RFC 7662), and killing it (RFC 7009).
-- [[::restricted::]]: bearer tokens (RFC 6750), audience checks, scope enforcement at the API; annotated sequence diagram.
-- [[::restricted::]]: why the implicit flow and the password grant are deprecated, and what replaced them.
-- [[::restricted::]]: code interception, CSRF, open redirectors, mix-up attacks, token substitution, replay, key confusion, `aud`/`iss` failures, redirect URI manipulation; the IETF OAuth Security Best Current Practice.
+- [[01 - The Problem OAuth Solves]]: delegated authorization, the password-sharing anti-pattern, and why OAuth alone is not a login protocol.
+- [[02 - Roles, Clients and Client Authentication]]: resource owner, client, authorization server, resource server; public versus confidential clients; `client_secret_basic`, `private_key_jwt`, mutual-TLS (mTLS) client authentication; registration.
+- [[03 - Authorization Code Flow with PKCE]]: every browser request, redirect, parameter and response, with a full annotated sequence diagram; why Proof Key for Code Exchange (PKCE) exists.
+- [[04 - Scopes, Consent and Grants]]: what scopes mean and do not mean, consent screens, remembered grants, incremental authorization.
+- [[05 - Refresh Tokens and Rotation]]: refresh flow, rotation, reuse detection, lifetimes; annotated sequence diagram.
+- [[06 - Client Credentials]]: machine-to-machine tokens, and why they are not user tokens.
+- [[07 - Device Authorization Flow]]: logging in on a TV or a CLI by visiting a URL on another device (RFC 8628).
+- [[08 - Token Exchange]]: trading one token for another for delegation and impersonation (RFC 8693).
+- [[09 - Introspection and Revocation]]: asking the authorization server whether a token is live (RFC 7662), and killing it (RFC 7009).
+- [[10 - Calling APIs with Access Tokens]]: bearer tokens (RFC 6750), audience checks, scope enforcement at the API; annotated sequence diagram.
+- [[11 - Legacy Grants - Implicit and Password]]: why the implicit flow and the password grant are deprecated, and what replaced them.
+- [[12 - OAuth Attacks and the Security BCP]]: code interception, CSRF, open redirectors, mix-up attacks, token substitution, replay, key confusion, `aud`/`iss` failures, redirect URI manipulation; the IETF OAuth Security Best Current Practice.
 
 #### 03 OpenID Connect
 
-- [[::restricted::]]: the ID token, a standard user identity, and the line between "the user logged in" and "the app may call an API".
-- [[::restricted::]]: every claim and every validation step, with code.
-- [[::restricted::]]: `/.well-known/openid-configuration`, the JWKS endpoint, caching and rotation behaviour.
-- [[::restricted::]]: standard scopes and claims, the UserInfo endpoint, ID token claims versus UserInfo claims.
-- [[::restricted::]]: three similar-looking values, three different attacks.
-- [[::restricted::]]: a second app logging in silently through the IdP session; annotated sequence diagram.
-- [[::restricted::]]: RP-initiated logout, front-channel and back-channel logout, logout tokens; annotated sequence diagram of logout across applications.
+- [[01 - What OIDC Adds to OAuth]]: the ID token, a standard user identity, and the line between "the user logged in" and "the app may call an API".
+- [[02 - ID Tokens and Their Validation]]: every claim and every validation step, with code.
+- [[03 - Discovery, JWKS and Key Rotation]]: `/.well-known/openid-configuration`, the JWKS endpoint, caching and rotation behaviour.
+- [[04 - UserInfo, Claims and Scopes]]: standard scopes and claims, the UserInfo endpoint, ID token claims versus UserInfo claims.
+- [[05 - state, nonce and PKCE - Who Protects Against What]]: three similar-looking values, three different attacks.
+- [[06 - SSO Across Two Applications]]: a second app logging in silently through the IdP session; annotated sequence diagram.
+- [[07 - Session Management and Logout in OIDC]]: RP-initiated logout, front-channel and back-channel logout, logout tokens; annotated sequence diagram of logout across applications.
 
 #### 04 Modern OAuth
 
-- [[::restricted::]]: what the OAuth 2.1 draft folds together (PKCE everywhere, no implicit, exact redirect matching); standardisation status checked at writing time.
-- [[::restricted::]]: pushing authorization requests over a back channel (PAR, RFC 9126), signing them (JAR, RFC 9101), and asking for fine-grained permissions such as "pay ₹500 to this account" (RAR, RFC 9396).
-- [[::restricted::]]: telling the authorization server which API a token is for (RFC 8707), and why audience matters.
-- [[::restricted::]]: making a stolen token useless by binding it to a key the client holds (DPoP, RFC 9449) or to its TLS certificate (RFC 8705).
-- [[::restricted::]]: how an API tells a client "this needs a stronger login" (RFC 9470), `acr_values`, `max_age`.
-- [[::restricted::]]: the Financial-grade API profile, a hardened OAuth/OIDC configuration used by banks and open-banking schemes, and what to borrow from it.
-- [[::restricted::]]: loopback redirects and claimed URLs (RFC 8252), device flow for terminals, storing tokens in the OS keychain, how `gh auth login`-style tools work.
+- [[01 - OAuth 2.1 and the Consolidated Rules]]: what the OAuth 2.1 draft folds together (PKCE everywhere, no implicit, exact redirect matching); standardisation status checked at writing time.
+- [[02 - PAR, JAR and RAR]]: pushing authorization requests over a back channel (PAR, RFC 9126), signing them (JAR, RFC 9101), and asking for fine-grained permissions such as "pay ₹500 to this account" (RAR, RFC 9396).
+- [[03 - Resource Indicators and Audience]]: telling the authorization server which API a token is for (RFC 8707), and why audience matters.
+- [[04 - Sender-Constrained Tokens - DPoP and mTLS]]: making a stolen token useless by binding it to a key the client holds (DPoP, RFC 9449) or to its TLS certificate (RFC 8705).
+- [[05 - Step-Up Authentication Challenge]]: how an API tells a client "this needs a stronger login" (RFC 9470), `acr_values`, `max_age`.
+- [[06 - FAPI 2.0 Overview]]: the Financial-grade API profile, a hardened OAuth/OIDC configuration used by banks and open-banking schemes, and what to borrow from it.
+- [[07 - OAuth for Native Apps and CLIs]]: loopback redirects and claimed URLs (RFC 8252), device flow for terminals, storing tokens in the OS keychain, how `gh auth login`-style tools work.
 
 #### 05 SAML 2.0
 
-- [[::restricted::]]: history, where it is entrenched, what it does well.
-- [[::restricted::]]: elements, namespaces, canonicalization, enveloped signatures, signature wrapping attacks.
-- [[::restricted::]]: anatomy of an assertion, `AuthnStatement`, `AttributeStatement`, NameID formats.
-- [[::restricted::]]: SP and IdP metadata, signing and encryption certificates, rollover.
-- [[::restricted::]]: how SAML messages travel through the browser.
-- [[::restricted::]]: a complete SP-initiated flow, every message decoded.
-- [[::restricted::]]: the unsolicited response, its risks, and RelayState.
-- [[::restricted::]]: `InResponseTo`, audience restriction, `NotBefore`/`NotOnOrAfter`, clock skew, replay caches, signature placement.
-- [[::restricted::]]: SAML single logout (SLO) and why it rarely works end to end.
-- [[::restricted::]]: compatibility, adoption, implementation complexity, security model, migration.
+- [[01 - Why Enterprises Still Use SAML]]: history, where it is entrenched, what it does well.
+- [[02 - XML and XML Signatures for Non-XML People]]: elements, namespaces, canonicalization, enveloped signatures, signature wrapping attacks.
+- [[03 - Assertions, Subjects, NameID and Conditions]]: anatomy of an assertion, `AuthnStatement`, `AttributeStatement`, NameID formats.
+- [[04 - Metadata and Certificates]]: SP and IdP metadata, signing and encryption certificates, rollover.
+- [[05 - Bindings - Redirect, POST and Artifact]]: how SAML messages travel through the browser.
+- [[06 - SP-Initiated SSO Annotated]]: a complete SP-initiated flow, every message decoded.
+- [[07 - IdP-Initiated SSO and RelayState]]: the unsolicited response, its risks, and RelayState.
+- [[08 - SAML Validation Rules]]: `InResponseTo`, audience restriction, `NotBefore`/`NotOnOrAfter`, clock skew, replay caches, signature placement.
+- [[09 - Single Logout and Its Limits]]: SAML single logout (SLO) and why it rarely works end to end.
+- [[10 - SAML vs OIDC]]: compatibility, adoption, implementation complexity, security model, migration.
 
 #### 06 LDAP and Directories
 
-- [[::restricted::]]: why directories exist and how they differ from databases.
-- [[::restricted::]]: entries, object classes, attributes, schema, DN, RDN, CN, OU, DC; example trees for a company with users, groups and service accounts.
-- [[::restricted::]]: bind, search, add, modify, delete, compare; base DN, scope, filters, paging, referrals.
-- [[::restricted::]]: anonymous, simple and SASL binds, service accounts, TLS options and their failure modes.
-- [[::restricted::]]: `groupOfNames`, `memberOf`, nested groups, POSIX groups, Active Directory groups.
-- [[::restricted::]]: domains, forests, `sAMAccountName` versus UPN, global catalog, the attributes integrations actually use.
-- [[::restricted::]]: the ticket-based login behind Windows domain SSO, how browsers do it (SPNEGO), and the legacy NTLM protocol you should retire.
-- [[::restricted::]]: filter injection, escaping, least-privilege service accounts, password policies and lockout.
-- [[::restricted::]]: three integration models, their limits, and when OIDC, SAML or SCIM is the better tool.
+- [[01 - What a Directory Is]]: why directories exist and how they differ from databases.
+- [[02 - The LDAP Data Model]]: entries, object classes, attributes, schema, DN, RDN, CN, OU, DC; example trees for a company with users, groups and service accounts.
+- [[03 - LDAP Operations and Search Filters]]: bind, search, add, modify, delete, compare; base DN, scope, filters, paging, referrals.
+- [[04 - Binds, LDAPS and StartTLS]]: anonymous, simple and SASL binds, service accounts, TLS options and their failure modes.
+- [[05 - Groups and Membership]]: `groupOfNames`, `memberOf`, nested groups, POSIX groups, Active Directory groups.
+- [[06 - Active Directory for IAM Engineers]]: domains, forests, `sAMAccountName` versus UPN, global catalog, the attributes integrations actually use.
+- [[07 - Kerberos, SPNEGO and NTLM]]: the ticket-based login behind Windows domain SSO, how browsers do it (SPNEGO), and the legacy NTLM protocol you should retire.
+- [[08 - LDAP Injection and Directory Security]]: filter injection, escaping, least-privilege service accounts, password policies and lockout.
+- [[09 - Sync vs Federation vs Authenticating Against LDAP]]: three integration models, their limits, and when OIDC, SAML or SCIM is the better tool.
 
 #### 07 User Lifecycle and SCIM
 
-- [[::restricted::]]: the lifecycle every identity system must handle.
-- [[::restricted::]]: SCIM 2.0's `User` and `Group` resources, schema extensions, endpoints (RFC 7643, RFC 7644).
-- [[::restricted::]]: create, replace, patch, delete, filters, pagination, bulk, errors.
-- [[::restricted::]]: just-in-time versus scheduled sync versus event-driven; SCIM versus LDAP sync.
-- [[::restricted::]]: account linking, duplicates, orphaned accounts, merge strategies.
-- [[::restricted::]]: sessions, refresh tokens, API keys, OAuth grants, MFA devices, downstream systems.
-- [[::restricted::]]: what to log, event schemas, retention, compliance-oriented reporting.
+- [[01 - Joiner, Mover, Leaver]]: the lifecycle every identity system must handle.
+- [[02 - SCIM Resources, Schemas and Endpoints]]: SCIM 2.0's `User` and `Group` resources, schema extensions, endpoints (RFC 7643, RFC 7644).
+- [[03 - SCIM Operations, Filtering and Pagination]]: create, replace, patch, delete, filters, pagination, bulk, errors.
+- [[04 - Provisioning Strategies]]: just-in-time versus scheduled sync versus event-driven; SCIM versus LDAP sync.
+- [[05 - Identity Resolution]]: account linking, duplicates, orphaned accounts, merge strategies.
+- [[06 - Offboarding Done Completely]]: sessions, refresh tokens, API keys, OAuth grants, MFA devices, downstream systems.
+- [[07 - Audit Trails and Identity Events]]: what to log, event schemas, retention, compliance-oriented reporting.
 
 #### 08 Workload and Machine Identity
 
-- [[::restricted::]]: service accounts, static versus short-lived credentials, secret sprawl.
-- [[::restricted::]]: projected and bound tokens, audiences, TokenReview, the cluster as an OIDC issuer.
-- [[::restricted::]]: GitHub Actions OIDC tokens, `sub` claim design, trusting them from a cloud or from your own services without stored secrets.
-- [[::restricted::]]: mutual TLS, and SPIFFE/SPIRE, a standard for giving every workload a cryptographic identity.
-- [[::restricted::]]: client credentials versus mTLS versus token exchange versus a service mesh.
+- [[01 - Machine Identity Basics]]: service accounts, static versus short-lived credentials, secret sprawl.
+- [[02 - Kubernetes ServiceAccount Tokens]]: projected and bound tokens, audiences, TokenReview, the cluster as an OIDC issuer.
+- [[03 - CI and CD Workload Identity Federation]]: GitHub Actions OIDC tokens, `sub` claim design, trusting them from a cloud or from your own services without stored secrets.
+- [[04 - mTLS and SPIFFE]]: mutual TLS, and SPIFFE/SPIRE, a standard for giving every workload a cryptographic identity.
+- [[05 - Service-to-Service Authentication Patterns]]: client credentials versus mTLS versus token exchange versus a service mesh.
 
 ### 04 Ory Stack
 
-- [[::restricted::]]: what each component does and does not do, editions (open source, OEL, Ory Network), the shared versioning since v25.4.0, how the pieces talk to each other.
+- [[01 - The Ory Ecosystem Map]]: what each component does and does not do, editions (open source, OEL, Ory Network), the shared versioning since v25.4.0, how the pieces talk to each other.
 
 #### 01 Kratos
 
-- [[::restricted::]]: identity management and authentication flows, and how it differs from a users table.
-- [[::restricted::]]: JSON Schema identities, identifiers, verifiable addresses, metadata.
-- [[::restricted::]]: the flow object, browser versus native (API) flows, UI nodes, built-in CSRF protection.
-- [[::restricted::]]: both flows, request by request.
-- [[::restricted::]]: session cookies, session tokens, `whoami`, lifespan, revocation, device sessions.
-- [[::restricted::]]: links versus codes, the courier, email templates.
-- [[::restricted::]]: OIDC providers (GitHub, Google, generic), Jsonnet claim mappers, linking and unlinking in settings.
-- [[::restricted::]]: TOTP, WebAuthn and passkeys, lookup secrets, authentication assurance levels (AAL).
-- [[::restricted::]]: before and after hooks, web hooks, what you can and cannot change.
-- [[::restricted::]]: creating, importing and batch-managing identities, password import.
-- [[::restricted::]]: the configuration file section by section, checked against the v26.2.0 config schema.
-- [[::restricted::]]: tables, migrations, what grows, cleanup.
-- [[::restricted::]]: the reference UI, then a server-rendered Go UI, done correctly.
-- [[::restricted::]]: Helm and Compose deployment, logs, tracing a flow end to end.
+- [[01 - What Kratos Is]]: identity management and authentication flows, and how it differs from a users table.
+- [[02 - Identity Schemas and Traits]]: JSON Schema identities, identifiers, verifiable addresses, metadata.
+- [[03 - Self-Service Flows Explained]]: the flow object, browser versus native (API) flows, UI nodes, built-in CSRF protection.
+- [[04 - Registration and Login]]: both flows, request by request.
+- [[05 - Sessions, Cookies and Tokens in Kratos]]: session cookies, session tokens, `whoami`, lifespan, revocation, device sessions.
+- [[06 - Recovery and Verification]]: links versus codes, the courier, email templates.
+- [[07 - Social Sign-In and Account Linking]]: OIDC providers (GitHub, Google, generic), Jsonnet claim mappers, linking and unlinking in settings.
+- [[08 - MFA, Passkeys and Step-Up in Kratos]]: TOTP, WebAuthn and passkeys, lookup secrets, authentication assurance levels (AAL).
+- [[09 - Hooks, Webhooks and Customization]]: before and after hooks, web hooks, what you can and cannot change.
+- [[10 - Admin APIs and Identity Management]]: creating, importing and batch-managing identities, password import.
+- [[11 - Kratos Configuration Walkthrough]]: the configuration file section by section, checked against the v26.2.0 config schema.
+- [[12 - Kratos Persistence and Database Model]]: tables, migrations, what grows, cleanup.
+- [[13 - Building a Frontend for Kratos]]: the reference UI, then a server-rendered Go UI, done correctly.
+- [[14 - Running and Debugging Kratos]]: Helm and Compose deployment, logs, tracing a flow end to end.
 
 #### 02 Hydra
 
-- [[::restricted::]]: an OAuth 2.0 and OIDC server with no user database, and why that is a feature.
-- [[::restricted::]]: client registration and every setting that matters.
-- [[::restricted::]]: why Hydra delegates login and consent to your app, in full detail.
-- [[::restricted::]]: the flow from the previous module, now on Hydra.
-- [[::restricted::]]: what Hydra v26.2.0 supports, checked against its source.
-- [[::restricted::]]: token formats, introspection, revocation.
-- [[::restricted::]]: signing keys, rotation, what clients cache.
-- [[::restricted::]]: RP-initiated, front-channel and back-channel logout.
-- [[::restricted::]]: Kratos as Hydra's login and identity layer.
-- [[::restricted::]]: configuration, migrations, Helm.
-- [[::restricted::]]: the errors people hit and how to read them.
+- [[01 - What Hydra Is]]: an OAuth 2.0 and OIDC server with no user database, and why that is a feature.
+- [[02 - Clients, Redirect URIs, Scopes and Lifetimes]]: client registration and every setting that matters.
+- [[03 - The Login and Consent Challenge Flow]]: why Hydra delegates login and consent to your app, in full detail.
+- [[04 - Authorization Code with PKCE in Hydra]]: the flow from the previous module, now on Hydra.
+- [[05 - Client Credentials, Refresh Tokens and Other Grants]]: what Hydra v26.2.0 supports, checked against its source.
+- [[06 - Hydra Tokens - Opaque, JWT, Introspection and Revocation]]: token formats, introspection, revocation.
+- [[07 - Hydra JWKS and Key Rotation]]: signing keys, rotation, what clients cache.
+- [[08 - Logout in Hydra]]: RP-initiated, front-channel and back-channel logout.
+- [[09 - Hydra and Kratos Together]]: Kratos as Hydra's login and identity layer.
+- [[10 - Hydra Configuration, Database and Deployment]]: configuration, migrations, Helm.
+- [[11 - Common Hydra Mistakes and Debugging]]: the errors people hit and how to read them.
 
 #### 03 Keto
 
-- [[::restricted::]]: role-based, attribute-based, relationship-based and policy-based access control, with the same example modelled four ways.
-- [[::restricted::]]: Google's global authorization system and the ideas Keto borrows.
-- [[::restricted::]]: Keto's data model.
-- [[::restricted::]]: writing permission models as code.
-- [[::restricted::]]: the API operations and their cost.
-- [[::restricted::]]: documents and folders, teams and organizations, multi-tenant SaaS, GitHub-like repositories, role inheritance, group membership, and how to avoid policy sprawl.
-- [[::restricted::]]: when each fits; OPA's Rego and AWS's Cedar are policy languages, the others are relationship stores.
-- [[::restricted::]]: APIs, configuration, storage, testing models.
-- [[::restricted::]]: calling Keto from Go middleware and from the gateway.
+- [[01 - Authorization Models - RBAC, ABAC, ReBAC and PBAC]]: role-based, attribute-based, relationship-based and policy-based access control, with the same example modelled four ways.
+- [[02 - Zanzibar in Plain English]]: Google's global authorization system and the ideas Keto borrows.
+- [[03 - Namespaces, Relations, Tuples and Subject Sets]]: Keto's data model.
+- [[04 - The Ory Permission Language]]: writing permission models as code.
+- [[05 - Check, Expand, List and Graph Traversal]]: the API operations and their cost.
+- [[06 - Keto Modeling Cookbook]]: documents and folders, teams and organizations, multi-tenant SaaS, GitHub-like repositories, role inheritance, group membership, and how to avoid policy sprawl.
+- [[07 - Keto vs OPA, Cedar, OpenFGA, SpiceDB and Casbin]]: when each fits; OPA's Rego and AWS's Cedar are policy languages, the others are relationship stores.
+- [[08 - Keto APIs, Deployment and Testing]]: APIs, configuration, storage, testing models.
+- [[09 - Integrating Keto into Apps and Gateways]]: calling Keto from Go middleware and from the gateway.
 
 #### 04 Oathkeeper
 
-- [[::restricted::]]: an identity and access proxy; proxy mode versus decision mode.
-- [[::restricted::]]: authenticators, authorizers, mutators, error handlers.
-- [[::restricted::]]: cookie sessions, JWT verification, introspection, header and token injection, zero-trust API access.
-- [[::restricted::]]: Envoy Gateway's built-in OIDC and external authorization, and when Oathkeeper is unnecessary complexity.
+- [[01 - What Oathkeeper Is]]: an identity and access proxy; proxy mode versus decision mode.
+- [[02 - Oathkeeper Rules]]: authenticators, authorizers, mutators, error handlers.
+- [[03 - Edge Authentication Patterns]]: cookie sessions, JWT verification, introspection, header and token injection, zero-trust API access.
+- [[04 - Oathkeeper vs Envoy Gateway and When to Skip It]]: Envoy Gateway's built-in OIDC and external authorization, and when Oathkeeper is unnecessary complexity.
 
 #### 05 Polis and Ory Network
 
-- [[::restricted::]]: SAML and OIDC enterprise connections exposed as a plain OAuth 2.0 flow, and how Kratos consumes it.
-- [[::restricted::]]: receiving SCIM from customer IdPs and turning it into events.
-- [[::restricted::]]: operations, data ownership, data residency, compliance, pricing considerations (dated), migration in both directions.
+- [[01 - Ory Polis - Enterprise SSO as OAuth]]: SAML and OIDC enterprise connections exposed as a plain OAuth 2.0 flow, and how Kratos consumes it.
+- [[02 - Polis Directory Sync]]: receiving SCIM from customer IdPs and turning it into events.
+- [[03 - Ory Network vs Self-Hosted vs Enterprise License]]: operations, data ownership, data residency, compliance, pricing considerations (dated), migration in both directions.
 
 ### 05 Architecture Patterns
 
 Each pattern has: architecture diagram, actors and trust boundaries, exact request flow, where identity, session, token and authorization decisions live, storage, failure modes and fallbacks, an implementation checklist and a security review checklist.
 
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]: Oathkeeper and Envoy Gateway.
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]: device flow, personal access tokens, workload identity federation for CI.
-- [[::restricted::]]: many internal tools and APIs behind one IdP, federated to GitHub; the generic version of the capstone.
+- [[01 - Single Web App with Kratos Only]]
+- [[02 - Web App and APIs with Hydra Tokens]]
+- [[03 - Web, Mobile and Backend APIs]]
+- [[04 - Multi-Tenant B2B SaaS with Customer IdPs]]
+- [[05 - Enterprise SSO with SAML and OIDC]]
+- [[06 - Internal Microservices and Service-to-Service Auth]]
+- [[07 - Fine-Grained Permissions with Keto]]
+- [[08 - API Gateway Authorization]]: Oathkeeper and Envoy Gateway.
+- [[09 - Migrating a Legacy Session App to Ory]]
+- [[10 - Migrating from Auth0, Keycloak, Firebase Auth, Cognito or Custom Auth]]
+- [[11 - CLI and Automation Access]]: device flow, personal access tokens, workload identity federation for CI.
+- [[12 - Self-Hosted Platform SSO]]: many internal tools and APIs behind one IdP, federated to GitHub; the generic version of the capstone.
 
 ### 06 Hands-On Labs
 
 Every lab has: objective, prerequisites, architecture diagram, step-by-step instructions, full configuration files, example requests and responses captured from a real run, expected browser behaviour, how to verify success, common errors and fixes, cleanup and extension exercises.
 
-- [[::restricted::]]: a k3d cluster (with the commands to stop it and free resources), Helm, Compose, Go, Python, `step`, token tooling, Mailpit for email.
-- [[::restricted::]]: a Go username and password app with server-side sessions.
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]: curl and browser DevTools against a local authorization server.
-- [[::restricted::]]: a local Hydra as the OpenID Provider, with a relying party built on go-oidc (Keycloak appears in Lab 12).
-- [[::restricted::]]: a Python tool that validates ID and access tokens properly.
-- [[::restricted::]]: registration, login, logout, recovery, verification, MFA.
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]: Oathkeeper as a reverse proxy and as Envoy's `ext_authz` decision service, a `jwt` authenticator pinned to issuer, audience and scope, Keto through `remote_json`.
-- [[::restricted::]]: GitHub needs an OAuth app you register; Keycloak is local.
-- [[::restricted::]]: Keycloak as the SAML IdP, Polis as the bridge, Kratos as the app's identity layer.
-- [[::restricted::]]: binds, searches, groups, Keycloak federating an LDAP directory, and moving its users into Kratos with the password migration hook.
-- [[::restricted::]]: a scripted SCIM client playing the customer IdP, Polis Directory Sync receiving it, and complete offboarding in Kratos and Hydra.
-- [[::restricted::]]: eight attacks against your own Kratos, Hydra and Oathkeeper (open redirect, session cookie in logs, login timing oracle, JWT algorithm confusion, ID token as access token, refresh-token reuse, gateway header bypass, authorizer payload injection), each followed by its fix.
-- [[::restricted::]]: a Go CLI that logs in like `gh auth login` against Hydra, keeps tokens in the OS keyring or a `0600` file, and revokes them.
-- [[::restricted::]]: Kubernetes ServiceAccount tokens and CI job tokens exchanged at Hydra with the JWT bearer grant (RFC 7523), trust pinned to one subject.
-- [[::restricted::]]: Hydra v26.2.0 ignores DPoP, so the lab implements both sides in Go: bound tokens, nonces, the replay cache and every way a stolen token fails.
+- [[Lab 00 - Environment Setup]]: a k3d cluster (with the commands to stop it and free resources), Helm, Compose, Go, Python, `step`, token tooling, Mailpit for email.
+- [[Lab 01 - Sessions and Cookies from Scratch]]: a Go username and password app with server-side sessions.
+- [[Lab 02 - Break and Fix CSRF]]
+- [[Lab 03 - Naive JWT Validation and How It Fails]]
+- [[Lab 04 - OAuth Code Flow with PKCE by Hand]]: curl and browser DevTools against a local authorization server.
+- [[Lab 05 - OIDC Login Against a Local IdP]]: a local Hydra as the OpenID Provider, with a relying party built on go-oidc (Keycloak appears in Lab 12).
+- [[Lab 06 - Decoding and Validating Tokens]]: a Python tool that validates ID and access tokens properly.
+- [[Lab 07 - Kratos End to End]]: registration, login, logout, recovery, verification, MFA.
+- [[Lab 08 - Hydra Authorization Code with PKCE]]
+- [[Lab 09 - Kratos as Hydra's Login and Consent Provider]]
+- [[Lab 10 - Multi-Tenant Authorization in Keto]]
+- [[Lab 11 - Protecting an API with Oathkeeper]]: Oathkeeper as a reverse proxy and as Envoy's `ext_authz` decision service, a `jwt` authenticator pinned to issuer, audience and scope, Keto through `remote_json`.
+- [[Lab 12 - Federating GitHub and Keycloak via OIDC]]: GitHub needs an OAuth app you register; Keycloak is local.
+- [[Lab 13 - SAML SSO Through Polis]]: Keycloak as the SAML IdP, Polis as the bridge, Kratos as the app's identity layer.
+- [[Lab 14 - LDAP with OpenLDAP]]: binds, searches, groups, Keycloak federating an LDAP directory, and moving its users into Kratos with the password migration hook.
+- [[Lab 15 - SCIM Provisioning]]: a scripted SCIM client playing the customer IdP, Polis Directory Sync receiving it, and complete offboarding in Kratos and Hydra.
+- [[Lab 16 - Attack Lab]]: eight attacks against your own Kratos, Hydra and Oathkeeper (open redirect, session cookie in logs, login timing oracle, JWT algorithm confusion, ID token as access token, refresh-token reuse, gateway header bypass, authorizer payload injection), each followed by its fix.
+- [[Lab 17 - CLI Login with Device Flow and Loopback PKCE]]: a Go CLI that logs in like `gh auth login` against Hydra, keeps tokens in the OS keyring or a `0600` file, and revokes them.
+- [[Lab 18 - Workload Identity]]: Kubernetes ServiceAccount tokens and CI job tokens exchanged at Hydra with the JWT bearer grant (RFC 7523), trust pinned to one subject.
+- [[Lab 19 - Sender-Constrained Tokens with DPoP]]: Hydra v26.2.0 ignores DPoP, so the lab implements both sides in Go: bound tokens, nonces, the replay cache and every way a stolen token fails.
 - The capstone build lives in Module 10.
 
 ### 07 Debugging and Operations
 
-- [[::restricted::]]: Network, Application, cookies, storage, redirects, CORS and headers, with a guided tour.
-- [[::restricted::]]: why pasting production tokens into websites is a leak, local tools, signature and claim checks.
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]: cookie domain and path, clock skew, redirect URI mismatch, JWKS caching, CORS, CSRF, token validation failures.
-- [[::restricted::]]: secrets rotation, cookie secrets, replicas, proxies and TLS termination.
-- [[::restricted::]]: Helm charts, secrets, migration jobs, high availability, upgrades, image patching for open-source builds.
-- [[::restricted::]]: PostgreSQL (CloudNativePG in the homelab), migration order, backup and restore drills.
-- [[::restricted::]]: logs, metrics, traces and audit events; wiring Ory into VictoriaMetrics, VictoriaLogs and Fluent Bit (see the companion notes [[victoriametrics]], [[victorialogs]] and [[fluentbit]]).
-- [[::restricted::]]: leaked credentials, stolen sessions, a compromised IdP, revoking a user everywhere.
+- [[01 - Browser DevTools for Identity]]: Network, Application, cookies, storage, redirects, CORS and headers, with a guided tour.
+- [[02 - Inspecting and Validating Tokens Safely]]: why pasting production tokens into websites is a leak, local tools, signature and claim checks.
+- [[03 - Tracing OAuth and OIDC Redirect Chains]]
+- [[04 - Reading SAML Messages]]
+- [[05 - Debugging LDAP Binds and Searches]]
+- [[06 - Reading Ory Logs and Errors]]
+- [[07 - The Usual Suspects]]: cookie domain and path, clock skew, redirect URI mismatch, JWKS caching, CORS, CSRF, token validation failures.
+- [[08 - Session Loss After Deployment and Other Production Surprises]]: secrets rotation, cookie secrets, replicas, proxies and TLS termination.
+- [[09 - Running Ory on Kubernetes]]: Helm charts, secrets, migration jobs, high availability, upgrades, image patching for open-source builds.
+- [[10 - Databases, Migrations and Backups]]: PostgreSQL (CloudNativePG in the homelab), migration order, backup and restore drills.
+- [[11 - Observability for Identity]]: logs, metrics, traces and audit events; wiring Ory into VictoriaMetrics, VictoriaLogs and Fluent Bit (see the companion notes [[victoriametrics]], [[victorialogs]] and [[fluentbit]]).
+- [[12 - Incident Response for Identity]]: leaked credentials, stolen sessions, a compromised IdP, revoking a user everywhere.
 
 ### 08 Security Threat Models
 
 Each model has assets, actors, trust boundaries, attack vectors, impact, controls, detection signals and residual risks.
 
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
+- [[00 - How These Threat Models Work]]
+- [[01 - Threat Model - Password Authentication]]
+- [[02 - Threat Model - Session Cookies]]
+- [[03 - Threat Model - OAuth Clients]]
+- [[04 - Threat Model - Public Single-Page Apps]]
+- [[05 - Threat Model - Mobile Apps]]
+- [[06 - Threat Model - Backend for Frontend]]
+- [[07 - Threat Model - Machine-to-Machine Services]]
+- [[08 - Threat Model - Enterprise SAML Federation]]
+- [[09 - Threat Model - OIDC Federation]]
+- [[10 - Threat Model - LDAP-Connected Enterprises]]
+- [[11 - Threat Model - Multi-Tenant SaaS]]
+- [[12 - Threat Model - Privileged and Admin Users]]
+- [[13 - Threat Model - API Keys and Service Accounts]]
+- [[14 - Threat Model - Token Storage in Browsers and Mobile]]
+- [[15 - Threat Model - CLI Tools and CI Pipelines]]
 
 ### 09 Reference and Cheatsheets
 
-- [[::restricted::]]: endpoints, parameters, error codes.
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]
-- [[::restricted::]]: every standard cited in the book, with what it is for.
-- [[::restricted::]]: the Digital Personal Data Protection Act 2023 and its 2025 Rules, the CERT-In directions of April 2022 (incident reporting, log retention), Aadhaar authentication, DigiLocker and the RBI's 2025 authentication directions, and what they mean for an identity platform and a B2B SaaS vendor; primary sources only, no invented legal claims.
-- [[::restricted::]]: every module's interview questions in one place, with answer outlines.
+- [[01 - OAuth and OIDC Parameter Cheatsheet]]: endpoints, parameters, error codes.
+- [[02 - JWT Claims and Validation Checklist]]
+- [[03 - Cookie and Session Settings Cheatsheet]]
+- [[04 - SAML Cheatsheet]]
+- [[05 - LDAP Filter and Command Cheatsheet]]
+- [[06 - Ory CLI, API and Config Cheatsheet]]
+- [[07 - Identity Errors and Status Codes]]
+- [[08 - Specification and RFC Index]]: every standard cited in the book, with what it is for.
+- [[09 - India Context for Identity Systems]]: the Digital Personal Data Protection Act 2023 and its 2025 Rules, the CERT-In directions of April 2022 (incident reporting, log retention), Aadhaar authentication, DigiLocker and the RBI's 2025 authentication directions, and what they mean for an identity platform and a B2B SaaS vendor; primary sources only, no invented legal claims.
+- [[10 - Interview and System Design Question Bank]]: every module's interview questions in one place, with answer outlines.
 
 ### 10 Capstone - Homelab Identity Platform
 
 The capstone is the real build: putting every user-facing tool and API in the homelab behind Ory, on the existing Flux, Envoy Gateway and CloudNativePG stack, with real hostnames under `sanskararora.in`. It covers the capstone requirements of the original plan that apply to a self-hosted platform: email and password login, email verification, password recovery, MFA with TOTP and passkeys, social login (GitHub), role-based and relationship-based permissions with Keto, API access with OAuth 2.0 and OIDC, refresh token handling, gateway protection, session management and logout, audit logging, a production deployment checklist, a threat model, a test plan, and load, failure and recovery considerations. The plan's B2B-only requirements (customer organizations, per-customer SAML and OIDC connections, SCIM, a tenant admin dashboard) are the optional last chapter, built on the same stack. Design decisions in this module are yours: each chapter ends with options, trade-offs and a "Decisions for you" list instead of a recommendation.
 
-- [[::restricted::]]: today's apps and how each logs in (Grafana, Airflow, vmui, VictoriaLogs UI, GoatCounter, your own tools and APIs), who the users are, LAN versus public through the Cloudflare tunnel, and the requirement list.
-- [[::restricted::]]: gateway-level OIDC in Envoy Gateway versus external authorization through Oathkeeper versus each app speaking OIDC itself; Cloudflare Access as an outside alternative; trade-offs for you to choose from.
-- [[::restricted::]]: the Kratos identity schema, Keto namespaces and relations, Hydra clients, database layout.
-- [[::restricted::]]: scopes, token formats and the API surface of your own tools.
-- [[::restricted::]]: every login, API, CLI and logout path in the finished system.
-- [[::restricted::]]: Helm releases, CloudNativePG databases, secrets, migrations.
-- [[::restricted::]]: GitHub as a social sign-in provider for Kratos.
-- [[::restricted::]]: the login wall from the homelab todo list, in three designs (Envoy Gateway as Hydra's OIDC client, external authorization to Oathkeeper or to your own authorizer), each run in Envoy in front of the real tools.
-- [[::restricted::]]: both tools as OIDC clients of Hydra, written as patches to the lab's HelmReleases, with group-to-role mapping and logout.
-- [[::restricted::]]: Go middleware, device-flow login for CLIs, API tokens for automation, Keto where permissions get fine-grained.
-- [[::restricted::]]: the eight-part threat model applied to the whole platform, with every open decision, and the go-live blockers.
-- [[::restricted::]]: every requirement, gap and attack vector mapped to a check, and a runnable harness with configuration, local, live and manual checks.
-- [[::restricted::]]: backups, monitoring, upgrades, patching open-source images, break-glass access when the IdP is down, load, failure and recovery, the production checklist.
-- [[::restricted::]]: organizations and workspaces in your app and Keto, customer SAML and OIDC connections through Polis, SCIM directory sync, a tenant admin dashboard. Organizations and SCIM are not in open-source Kratos, so this is how to build them around it.
+- [[01 - Capstone Requirements and Inventory]]: today's apps and how each logs in (Grafana, Airflow, vmui, VictoriaLogs UI, GoatCounter, your own tools and APIs), who the users are, LAN versus public through the Cloudflare tunnel, and the requirement list.
+- [[02 - Capstone Architecture Options and Trust Boundaries]]: gateway-level OIDC in Envoy Gateway versus external authorization through Oathkeeper versus each app speaking OIDC itself; Cloudflare Access as an outside alternative; trade-offs for you to choose from.
+- [[03 - Capstone Identity Schema and Data Model]]: the Kratos identity schema, Keto namespaces and relations, Hydra clients, database layout.
+- [[04 - Capstone API Contracts]]: scopes, token formats and the API surface of your own tools.
+- [[05 - Capstone Sequence Diagrams]]: every login, API, CLI and logout path in the finished system.
+- [[06 - Deploying Kratos and Hydra with Flux]]: Helm releases, CloudNativePG databases, secrets, migrations.
+- [[07 - Federating GitHub]]: GitHub as a social sign-in provider for Kratos.
+- [[08 - Login Wall for vmui and VictoriaLogs]]: the login wall from the homelab todo list, in three designs (Envoy Gateway as Hydra's OIDC client, external authorization to Oathkeeper or to your own authorizer), each run in Envoy in front of the real tools.
+- [[09 - Grafana and Airflow via OIDC]]: both tools as OIDC clients of Hydra, written as patches to the lab's HelmReleases, with group-to-role mapping and logout.
+- [[10 - Securing Your Own Tools, APIs and CLIs]]: Go middleware, device-flow login for CLIs, API tokens for automation, Keto where permissions get fine-grained.
+- [[11 - Capstone Security Review and Threat Model]]: the eight-part threat model applied to the whole platform, with every open decision, and the go-live blockers.
+- [[12 - Capstone Test Plan]]: every requirement, gap and attack vector mapped to a check, and a runnable harness with configuration, local, live and manual checks.
+- [[13 - Operating Identity in the Homelab]]: backups, monitoring, upgrades, patching open-source images, break-glass access when the IdP is down, load, failure and recovery, the production checklist.
+- [[14 - Extending to Multi-Tenant B2B]]: organizations and workspaces in your app and Keto, customer SAML and OIDC connections through Polis, SCIM directory sync, a tenant admin dashboard. Organizations and SCIM are not in open-source Kratos, so this is how to build them around it.
 
 ### Size
 

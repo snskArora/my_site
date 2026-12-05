@@ -205,6 +205,6 @@ Find three independent ways Mallory gets in, and redesign it.
 
 ## What to build next
 
-Write down the authentication policy for the capstone (exercise 2). When you reach [[::restricted::]], you will turn it into Kratos configuration.
+Write down the authentication policy for the capstone (exercise 2). When you reach [[08 - MFA, Passkeys and Step-Up in Kratos]], you will turn it into Kratos configuration.
 
 **Next:** [[05 - Passwords Done Right]]

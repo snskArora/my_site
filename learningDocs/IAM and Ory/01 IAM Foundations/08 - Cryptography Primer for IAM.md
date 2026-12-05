@@ -189,7 +189,7 @@ func main() {
 > ```
 > Extending the expiry by changing one digit invalidates the signature. A different key does not verify it.
 
-The last line is the one that matters most in practice. **A valid signature is only meaningful if you know whose public key you used.** If an attacker can make your code verify with *their* key, for example by putting a key inside the token itself, or by tricking the code into treating a public key as an HMAC secret, every forged token verifies. [[::restricted::]] covers both of these classic bugs.
+The last line is the one that matters most in practice. **A valid signature is only meaningful if you know whose public key you used.** If an attacker can make your code verify with *their* key, for example by putting a key inside the token itself, or by tricking the code into treating a public key as an HMAC secret, every forged token verifies. [[13 - JWT Validation and Attacks]] covers both of these classic bugs.
 
 ### The signature algorithms you will meet
 
@@ -288,7 +288,7 @@ openssl x509 -in auth.crt -noout -subject -issuer -dates -ext subjectAltName -fi
 > ```
 > The certificate verifies against the CA that signed it and fails against an unrelated one. The *fingerprint* (a SHA-256 hash of the certificate) is how you compare certificates by eye.
 
-Certificates matter beyond TLS in identity work: SAML metadata contains signing certificates ([[::restricted::]]), mutual TLS authenticates clients with certificates ([[::restricted::]]), and OIDC providers publish signing keys as JSON Web Key Sets ([[::restricted::]]).
+Certificates matter beyond TLS in identity work: SAML metadata contains signing certificates ([[04 - Metadata and Certificates]]), mutual TLS authenticates clients with certificates ([[04 - mTLS and SPIFFE]]), and OIDC providers publish signing keys as JSON Web Key Sets ([[03 - Discovery, JWKS and Key Rotation]]).
 
 > [!warning] Trap
 > "Just disable certificate verification for now" (`curl -k`, `InsecureSkipVerify: true`, `verify=False`) turns TLS into encryption with an unknown party. In identity code it is especially dangerous: an OIDC client that fetches discovery documents or keys without verification will trust Mallory's signing keys. Install your private CA's certificate instead.
@@ -308,7 +308,7 @@ Session IDs, CSRF tokens, OAuth `state` and `nonce` values, PKCE verifiers, WebA
 Most real-world failures are not broken algorithms but mishandled keys:
 
 - **Storage.** Keys belong in a secrets manager, a KMS or an HSM, injected at runtime; not in code, not in container images, not in Git. The homelab's "key vault" phase is exactly this.
-- **Rotation.** Every key must be replaceable without downtime. The standard pattern: introduce the new key for *verification* first, then start *signing* with it, then retire the old one after everything it signed has expired. JWTs and JWKS make this explicit with key IDs (`kid`), covered in [[::restricted::]].
+- **Rotation.** Every key must be replaceable without downtime. The standard pattern: introduce the new key for *verification* first, then start *signing* with it, then retire the old one after everything it signed has expired. JWTs and JWKS make this explicit with key IDs (`kid`), covered in [[12 - JWT Algorithms, Keys and JWKS]].
 - **Separation.** Use different keys for different purposes (cookie encryption, token signing, data encryption), so a leak in one place does not compromise everything.
 - **Inventory and expiry.** Know which keys and certificates exist and when they expire. Expired certificates are one of the most common causes of identity outages.
 
@@ -332,7 +332,7 @@ Kratos's own secrets, from the v26.2.0 config schema (`secrets.*`):
 Each is a **list**. For `default`, `cookie` and `cipher` the schema describes the rotation pattern directly: the first entry is used to sign or encrypt, and the remaining entries are only used to verify or decrypt older values. To rotate, put the new secret first and keep the old one second until everything protected by it has expired.
 
 > [!danger] Production-critical
-> Generate these secrets with a CSPRNG (`openssl rand -base64 48`), store them in a secrets manager, and never change them by *replacing* the list. Replacing `secrets.cookie` instead of prepending to it invalidates every existing session cookie at once, which shows up as "everyone was logged out after the deploy". [[::restricted::]] covers this failure.
+> Generate these secrets with a CSPRNG (`openssl rand -base64 48`), store them in a secrets manager, and never change them by *replacing* the list. Replacing `secrets.cookie` instead of prepending to it invalidates every existing session cookie at once, which shows up as "everyone was logged out after the deploy". [[08 - Session Loss After Deployment and Other Production Surprises]] covers this failure.
 
 ## Security notes
 
@@ -426,6 +426,6 @@ Explain why an API that receives a JWT signed with HS256 by the identity provide
 
 ## What to build next
 
-Exercise 4, then store the secrets the way you intend to in production. You will use them in [[::restricted::]]. Keep the Ed25519 example in mind: in [[::restricted::]] a hand-written JWT verifier checks RS256 signatures from Hydra's published keys the same way, and you then break it by making it trust the wrong key.
+Exercise 4, then store the secrets the way you intend to in production. You will use them in [[Lab 07 - Kratos End to End]]. Keep the Ed25519 example in mind: in [[Lab 03 - Naive JWT Validation and How It Fails]] a hand-written JWT verifier checks RS256 signatures from Hydra's published keys the same way, and you then break it by making it trust the wrong key.
 
 **Next:** [[09 - Identity Providers and the Role Map]]
