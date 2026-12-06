@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "2e94895735cf7245f4730dc461220b91df125658"
+    "commit": "aaaa6712acafc5c368e7ddb765411503dcc3b38d"
   },
   "folders": [
     "posts",
@@ -53,6 +53,11 @@
       "published": "2026-11-19T05:12:08+05:30",
       "updated": "2026-11-21T16:39:25+05:30"
     },
+    "posts/HomeLab Chronicles/🍞 Episode 15 - Full Bread, Zero Rupees, Warp Speed.md": {
+      "id": "9069f2",
+      "published": "2026-12-07T00:21:26+05:30",
+      "updated": "2026-12-07T00:21:26+05:30"
+    },
     "posts/HomeLab Chronicles/🏠 Episode 2 - The Frankenstack.md": {
       "id": "5c4e46",
       "published": "2026-10-29T11:09:09+05:30",
@@ -97,6 +102,16 @@
       "id": "b9ecc7",
       "published": "2026-10-29T11:09:09+05:30",
       "updated": "2026-10-29T11:09:09+05:30"
+    },
+    "posts/HomeLab Chronicles/🧈 Episode 16 - Butter Late Than Never.md": {
+      "id": "83ef04",
+      "published": "2026-12-07T00:21:26+05:30",
+      "updated": "2026-12-07T00:21:26+05:30"
+    },
+    "posts/HomeLab Chronicles/🧾 Episode 17 - Checksum and Chill.md": {
+      "id": "913011",
+      "published": "2026-12-07T00:21:26+05:30",
+      "updated": "2026-12-07T00:21:26+05:30"
     },
     "learningDocs/GPS Data Formats Deep Dive.md": {
       "id": "63d467",
