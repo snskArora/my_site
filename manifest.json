@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "aaaa6712acafc5c368e7ddb765411503dcc3b38d"
+    "commit": "6ecb5835bd28ed4bf3c863aabb7b486b693013aa"
   },
   "folders": [
     "posts",
@@ -2022,6 +2022,106 @@
       "id": "d0964c",
       "published": "2026-12-05T10:40:59+05:30",
       "updated": "2026-12-05T10:40:59+05:30"
+    },
+    "learningDocs/Kafka/01 - How Kafka Works.md": {
+      "id": "fdc65a",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/02 - Producers.md": {
+      "id": "17fc14",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/03 - Consumers and Groups.md": {
+      "id": "faff45",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/04 - Storage and Retention.md": {
+      "id": "ac8cb6",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/05 - Hardware and Sizing on AWS.md": {
+      "id": "6d0a64",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/06 - Kafka on Kubernetes with Strimzi.md": {
+      "id": "94d421",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/07 - Operations and Upgrades.md": {
+      "id": "c68385",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/08 - Connect Architecture.md": {
+      "id": "e94319",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/09 - Connect Data Handling.md": {
+      "id": "2ae1cb",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/10 - Connect Delivery Guarantees.md": {
+      "id": "fef95d",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/11 - Running Connect.md": {
+      "id": "658350",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/12 - Change Data Capture with Debezium.md": {
+      "id": "2af032",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/13 - The S3 Sink in Depth.md": {
+      "id": "d8e37a",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/14 - Other Common Connectors.md": {
+      "id": "ad1bcc",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/15 - Connect Troubleshooting.md": {
+      "id": "6e58e3",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/16 - Schemas and Schema Registry.md": {
+      "id": "66be1a",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/17 - Replication Between Clusters.md": {
+      "id": "5094cd",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/18 - Stream Processing.md": {
+      "id": "64bcff",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/19 - Security, Monitoring and the Wider Family.md": {
+      "id": "2b81d2",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
+    },
+    "learningDocs/Kafka/_landing.md": {
+      "id": "23f3e4",
+      "published": "2026-12-10T21:23:43+05:30",
+      "updated": "2026-12-10T21:23:43+05:30"
     },
     "learningDocs/Trino/01 - How Trino Works.md": {
       "id": "eb219b",
