@@ -10,6 +10,11 @@ on:
   repository_dispatch:
     types: [content-updated]
   workflow_dispatch:
+    inputs:
+      rebuild_all:
+        description: Rebuild and deploy both sites, even if nothing changed
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,7 +35,17 @@ jobs:
       real-content: ${{ steps.probe.outputs.exists }}
       content-sha: ${{ steps.probe.outputs.sha }}
       version: ${{ steps.version.outputs.version }}
+      sites: ${{ steps.plan.outputs.sites }}
+      urls: ${{ steps.plan.outputs.urls }}
+      hosts: ${{ steps.plan.outputs.hosts }}
     steps:
+      - name: Check out the site (history only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
       - name: Look for the content branch
         id: probe
         working-directory: .
@@ -53,14 +68,28 @@ jobs:
           CONTENT_SHA: ${{ steps.probe.outputs.sha }}
         run: echo "version=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}-${CONTENT_SHA:0:7}" | sed 's/-$/-none/' >> "$GITHUB_OUTPUT"
 
+      - name: Decide which sites to build
+        id: plan
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.rebuild_all && 'true' || 'false' }}
+          CODE_SHA: ${{ github.sha }}
+          CONTENT_SHA: ${{ steps.probe.outputs.sha }}
+        run: |
+          echo "### Sites in this run" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$CONTENT_SHA" ]; then git fetch -q --no-tags --filter=blob:none origin "+refs/heads/content:refs/remotes/origin/content"; fi
+          .github/scripts/plan-sites.sh
+
   build:
     needs: prepare
+    if: needs.prepare.outputs.sites != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        site: [main_site, notes_site]
+        site: ${{ fromJSON(needs.prepare.outputs.sites) }}
     env:
       SITE: ${{ matrix.site }}
     steps:
@@ -121,7 +150,7 @@ jobs:
 
   image:
     needs: [prepare, build]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' && needs.prepare.outputs.real-content == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' && needs.prepare.outputs.real-content == 'true' && needs.prepare.outputs.sites != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -129,7 +158,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        site: [main_site, notes_site]
+        site: ${{ fromJSON(needs.prepare.outputs.sites) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,8 +206,8 @@ jobs:
       run:
         working-directory: .
     env:
-      SITES: https://sanskararora.in https://notes.sanskararora.in
-      PURGE_HOSTS: '["sanskararora.in","www.sanskararora.in","notes.sanskararora.in"]'
+      SITES: ${{ needs.prepare.outputs.urls }}
+      PURGE_HOSTS: ${{ needs.prepare.outputs.hosts }}
     steps:
       - name: Ask Flux to deploy and wait until every site serves the new build
         env:
@@ -211,7 +240,7 @@ jobs:
           streak=0
           for attempt in $(seq 1 120); do
             if all_live; then streak=$((streak + 1)); else streak=0; fi
-            if [ "$streak" -ge 5 ]; then echo "Live everywhere: $VERSION"; exit 0; fi
+            if [ "$streak" -ge 5 ]; then echo "Live: $VERSION on $SITES"; exit 0; fi
             if [ "$attempt" -eq 36 ] && [ "$streak" -eq 0 ]; then echo "Not live after 3 minutes; notifying Flux again"; notify || true; fi
             sleep 5
           done
@@ -237,7 +266,7 @@ jobs:
 
   crosspost:
     needs: [prepare, deploy]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && contains(fromJSON(needs.prepare.outputs.sites), 'main_site')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
