@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "f3c65c8e1ab6d1196a7c25634be291dd95c49fdc"
+    "commit": "5365afac013acd51f795d961bce7522531b04533"
   },
   "folders": [
     "posts",
@@ -122,6 +122,11 @@
       "id": "63d467",
       "published": "2026-11-21T16:39:25+05:30",
       "updated": "2026-11-21T16:39:25+05:30"
+    },
+    "learningDocs/Self-hosted VCS and Forges.md": {
+      "id": "b6d9f6",
+      "published": "2026-12-12T00:56:51+05:30",
+      "updated": "2026-12-12T00:56:51+05:30"
     },
     "learningDocs/fluentbit.md": {
       "id": "2707e3",
