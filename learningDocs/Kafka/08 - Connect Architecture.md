@@ -375,7 +375,7 @@ sequenceDiagram
   GC-->>W1: "you are leader, here is everyone's metadata"
   W1->>W1: "compute: what to revoke so nobody holds more than its share"
   W1->>GC: "SyncGroup (assignments)"
-  GC-->>W2: "revoke tasks b-1, b-2; keep the rest running"
+  GC-->>W2: "revoke tasks b-1, b-2#59; keep the rest running"
   GC-->>W3: "nothing yet"
   W2->>W2: "stop b-1, b-2, commit their offsets"
   W2->>GC: "JoinGroup again (follow-up rebalance)"

@@ -109,7 +109,7 @@ sequenceDiagram
   participant O as "Offset topic"
   T->>T: "poll() returns records with source offsets"
   T->>T: "transforms, converters"
-  T->>P: "send(record); track it as in flight"
+  T->>P: "send(record)#59; track it as in flight"
   P->>B: "produce (acks=all)"
   B-->>P: "acknowledged"
   P-->>T: "callback: mark record acknowledged"

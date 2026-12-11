@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "54d7c1463525c94650cbc3e3ee860a8509e0dadc"
+    "commit": "b8f49c3015bb6b69563d11c67f112a12bf07a8f5"
   },
   "folders": [
     "posts",
@@ -776,7 +776,7 @@
     "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/04 - Fleet Management Across Many Clusters.md": {
       "id": "7c6abb",
       "published": "2026-11-30T19:01:30+05:30",
-      "updated": "2026-11-30T22:24:00+05:30"
+      "updated": "2026-12-12T02:32:01+05:30"
     },
     "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/05 - Secrets in GitOps.md": {
       "id": "edc77a",
@@ -786,7 +786,7 @@
     "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/06 - End-to-End Delivery with the Argo Projects.md": {
       "id": "2de9da",
       "published": "2026-11-30T22:25:06+05:30",
-      "updated": "2026-11-30T22:25:06+05:30"
+      "updated": "2026-12-12T02:32:01+05:30"
     },
     "learningDocs/ArgoCD and GitOps/07 Architecture Patterns/_landing.md": {
       "id": "546222",
@@ -2076,7 +2076,7 @@
     "learningDocs/Kafka/08 - Connect Architecture.md": {
       "id": "e94319",
       "published": "2026-12-10T21:23:43+05:30",
-      "updated": "2026-12-10T21:23:43+05:30"
+      "updated": "2026-12-12T02:32:01+05:30"
     },
     "learningDocs/Kafka/09 - Connect Data Handling.md": {
       "id": "2ae1cb",
@@ -2086,7 +2086,7 @@
     "learningDocs/Kafka/10 - Connect Delivery Guarantees.md": {
       "id": "fef95d",
       "published": "2026-12-10T21:23:43+05:30",
-      "updated": "2026-12-10T21:23:43+05:30"
+      "updated": "2026-12-12T02:32:01+05:30"
     },
     "learningDocs/Kafka/11 - Running Connect.md": {
       "id": "658350",

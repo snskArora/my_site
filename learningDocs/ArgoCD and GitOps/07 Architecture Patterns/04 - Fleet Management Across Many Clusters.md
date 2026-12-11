@@ -168,7 +168,7 @@ sequenceDiagram
     B-->>PR: "prod-eu syncs"
     R->>B: "PR: ring 2 revision addons-v1.15.0"
     B-->>PR: "prod, prod-us sync"
-    Note over R,PR: "Rollback is a revert of the ring's PR; every Application keeps self-heal"
+    Note over R,PR: "Rollback is a revert of the ring's PR#59; every Application keeps self-heal"
 ```
 
 The revision is an immutable tag in `platform-addons`, so "ring 1 runs `addons-v1.15.0`" means the same bytes on every cluster in ring 1. The cluster generator's `values` field makes this one ApplicationSet per add-on per hub: each ring is a generator with its own selector and its own `values.revision`, the shape the cluster generator docs show for "a `revision` parameter value ... passed, based on matching labels on the cluster secret" (`Generators-Cluster.md`).

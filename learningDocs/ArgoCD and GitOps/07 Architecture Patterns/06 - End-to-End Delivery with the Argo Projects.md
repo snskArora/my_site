@@ -139,7 +139,7 @@ sequenceDiagram
     D-->>A: "webhook to /api/webhook"
     A->>A: "refresh cart-staging, render, diff"
     A->>RO: "sync: new pod template with digest sha256:ab12..."
-    RO->>RO: "canary steps and analysis; Application Progressing, then Healthy or Degraded"
+    RO->>RO: "canary steps and analysis#59; Application Progressing, then Healthy or Degraded"
     A-->>G: "on-deployed notification to the promotion job (pattern 02)"
 ```
 
