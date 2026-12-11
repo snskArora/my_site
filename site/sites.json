@@ -9,7 +9,7 @@
     "description": "Homelab war stories, design notes and deep dives by Sanskar Arora.",
     "lede": "Long-form write-ups from my desk and my homelab: things I built, things that broke, and what I learned fixing them.",
     "crossposted": true,
-    "listen": false,
+    "listen": true,
     "order": "date"
   },
   "notes_site": {
