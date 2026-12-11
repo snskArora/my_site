@@ -174,6 +174,7 @@ Every post in `posts/` is copied to dev.to (Hashnode was dropped: its API needs 
 - **Guardrails:** more than 2 unpublishes in one run: none are done and the job fails. A new post with the same title as one being unpublished: both are skipped and the job fails (link them by hand in `devto-seed.json`). Two articles for one post: fails. An empty export: fails.
 - **Failures:** each call is retried 5 times, 40 s apart, on network errors, 429 and 5xx; 3 s between writes. A failure fails only this job; the next run compares everything again and catches up. The job summary lists every change.
 - **Switches:** secret `DEV_TO_API_KEY` (dev.to → Settings → Extensions → API keys); without it the job skips. Variable `DEVTO_ENABLED=true` turns on writing; until then the job only prints what it would do (D83).
+- **First run (2026-12-11):** 8 created, 14 updated, 4 left alone; see P73 for the tags fix that followed.
 - **Rename a post:** title changes update in place (the id is stable). **Delete a post:** its article goes back to draft; restore the file and the next run republishes it.
 
 ## Fallback Worker

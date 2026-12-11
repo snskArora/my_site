@@ -43,7 +43,7 @@ export function payload(post, published = true) {
     main_image: post.cover,
     canonical_url: post.url,
     description: post.description,
-    tags: post.tags.join(', '),
+    tags: post.tags,
   };
 }
 

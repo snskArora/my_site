@@ -59,6 +59,7 @@ describe('dev.to plan', () => {
     const result = plan([a], [article(1, a, { published: false })], { prefix });
     expect(result.actions[0].changed).toEqual(['published']);
     expect(payload(a).published).toBe(true);
+    expect(payload(a).tags).toEqual(['homelab']);
   });
 
   it('unpublishes removed posts, up to the limit', () => {
