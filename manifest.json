@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "5365afac013acd51f795d961bce7522531b04533"
+    "commit": "54d7c1463525c94650cbc3e3ee860a8509e0dadc"
   },
   "folders": [
     "posts",
@@ -117,6 +117,11 @@
       "id": "913011",
       "published": "2026-12-07T00:21:26+05:30",
       "updated": "2026-12-07T00:21:26+05:30"
+    },
+    "posts/HomeLab Chronicles/🪞 Episode 18 - Mirror, Mirror.md": {
+      "id": "d02940",
+      "published": "2026-12-12T01:18:41+05:30",
+      "updated": "2026-12-12T01:18:41+05:30"
     },
     "learningDocs/GPS Data Formats Deep Dive.md": {
       "id": "63d467",
