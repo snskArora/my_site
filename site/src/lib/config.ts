@@ -43,7 +43,6 @@ export const config = {
   strict: process.env.STRICT === '1',
   links: {
     devto: 'https://dev.to/snskarora/',
-    hashnode: 'https://sunny-snskarora.hashnode.dev/',
     airflow: 'https://airflow.sanskararora.in/',
     grafana: 'https://grafana.sanskararora.in/',
   },

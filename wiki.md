@@ -133,7 +133,7 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 ## Site features
 
 - Dark theme by default with a toggle that remembers the choice; no flash on load.
-- Header and footer link both sites (Blogs, Notes); the footer also links RSS, dev.to, Hashnode, Airflow and Grafana.
+- Header and footer link both sites (Blogs, Notes); the footer also links RSS, dev.to, Airflow and Grafana.
 - Sort control on the post tree, series and tag pages (see Ordering).
 - Search (press `/` or Ctrl+K): Pagefind index built with the site, loaded only when the search opens, covering post bodies.
 - Expressive Code for code blocks (copy button, light and dark themes).
@@ -150,7 +150,8 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 3. **Images** (main only, when `DEPLOY_ENABLED` is `true`, both builds passed and used the real content): `ghcr.io/snskarora/my_site/main_site` and `.../notes_site`, same tag `<yyyymmddHHMMSS>-<sha7>`.
    The image job then deletes all but the newest 5 versions of each package (D76).
 4. **Deploy** (once `FLUX_RECEIVER_URL` is set, D70 to D72): calls the Flux Receiver (HMAC + Cloudflare Access headers). Flux scans GHCR, commits the newest tag to both HelmReleases in lab and rolls them out. The job waits until every site's `/version.txt` returns the new version five times in a row, calls the Receiver once more if nothing changed after 3 minutes, and fails after 10 minutes (GitHub emails you). Then it purges the site hostnames from the Cloudflare cache twice, 30 seconds apart (everything, if purge by hostname is refused). Flux also checks GHCR every 12 hours in case a call is lost. Rolling back by hand is described in `lab/apps/homelab/exposed_sites/README.md`.
-5. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
+5. **dev.to** (job `crosspost`, after a successful deploy on `main`; D81 to D83): see [dev.to cross-posting](#devto-cross-posting).
+6. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
 
 ### Caching
 
@@ -164,9 +165,20 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 
 Edge TTLs come from the `Cloudflare-CDN-Cache-Control` header, which needs a Cache Rule that makes HTML eligible for caching.
 
+## dev.to cross-posting
+
+Every post in `posts/` is copied to dev.to (Hashnode was dropped: its API needs a paid plan, D82). The main site build writes the copies; a CI job after the deploy sends them.
+
+- **Export (build):** `src/lib/devto.ts` writes `/blogs/devto/posts.json` (one entry per post: id, title, canonical URL, description, up to 4 tags, series, cover, body) and `/blogs/devto/files/<hash>.<ext>` (the images the copies link to). The body goes through the same `remarkObsidian` as the page, so links and "access restricted" behave the same; then callouts become plain quotes with a bold title, Mermaid becomes a PNG of the light theme, relative links and images become absolute URLs on the site, and the copy note goes on top. The cover is the post's social preview (`/og/<slug>-<id>.png`). Not in the sitemap.
+- **Sync (CI):** `site/scripts/devto-sync.mjs` reads `posts.json` from the build artifact, lists all of the account's dev.to articles (drafts too) and links each to a post by the id at the end of its canonical URL, or through `site/devto-seed.json` for the 14 articles that existed before (their canonical URL was dev.to; after the first run it no longer matters). Articles linked to no post (the 4 platform-only ones) are never touched. `devto-plan.mjs` decides: create new posts; update an article when title, body, tags, canonical URL, cover or published state differ (series is always sent, not compared); unpublish (back to draft) articles whose post is gone.
+- **Guardrails:** more than 2 unpublishes in one run: none are done and the job fails. A new post with the same title as one being unpublished: both are skipped and the job fails (link them by hand in `devto-seed.json`). Two articles for one post: fails. An empty export: fails.
+- **Failures:** each call is retried 5 times, 40 s apart, on network errors, 429 and 5xx; 3 s between writes. A failure fails only this job; the next run compares everything again and catches up. The job summary lists every change.
+- **Switches:** secret `DEV_TO_API_KEY` (dev.to → Settings → Extensions → API keys); without it the job skips. Variable `DEVTO_ENABLED=true` turns on writing; until then the job only prints what it would do (D83).
+- **Rename a post:** title changes update in place (the id is stable). **Delete a post:** its article goes back to draft; restore the file and the next run republishes it.
+
 ## Fallback Worker
 
-`worker/` runs on `sanskararora.in/*`. It passes everything through and only replaces page requests that fail because the origin is down (502 to 504, 520 to 527, 530, or a failed fetch) with a self-contained 503 page linking to dev.to and Hashnode. Cached pages keep being served by the edge during an outage; the Worker covers the rest.
+`worker/` runs on `sanskararora.in/*`. It passes everything through and only replaces page requests that fail because the origin is down (502 to 504, 520 to 527, 530, or a failed fetch) with a self-contained 503 page linking to dev.to. Cached pages keep being served by the edge during an outage; the Worker covers the rest.
 
 ## Setup (once)
 
@@ -175,7 +187,7 @@ Edge TTLs come from the `Cloudflare-CDN-Cache-Control` header, which needs a Cac
 1. Create the GitHub repo `my_site` (public), push `main`, and add a ruleset on `main` that only you can bypass.
 2. Create a GitHub App (Settings → Developer settings → GitHub Apps): no webhook, repository permission Contents: read and write, nothing else. Install it on `my_site` only. Note the Client ID and generate a private key.
 3. In the vault repo: variable `SITE_SYNC_CLIENT_ID`, variable `SITE_REPO_NAME=my_site`, secret `SITE_SYNC_PRIVATE_KEY`, and finally variable `SITE_SYNC_ENABLED=true`.
-4. In `my_site`: variables `DEPLOY_ENABLED=true` (CI pushes the images), `CF_ZONE_ID`, `FLUX_RECEIVER_URL` (`https://hooks.sanskararora.in` plus the Receiver's `/hook/...` path), and secrets `FLUX_RECEIVER_TOKEN` (`.exposed_sites.receiver_token` in lab's `passwords.json`), `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (`.cloudflare.access_tokens["flux-hooks"]`), `CF_CACHE_PURGE_TOKEN`. The deploy job starts once `FLUX_RECEIVER_URL` is set. Later: `GOATCOUNTER_URL`, and `CF_ACCOUNT_ID` with `CF_WORKERS_TOKEN` for the Worker.
+4. In `my_site`: secret `DEV_TO_API_KEY` and, after checking a preview run, variable `DEVTO_ENABLED=true` (see [dev.to cross-posting](#devto-cross-posting)); variables `DEPLOY_ENABLED=true` (CI pushes the images), `CF_ZONE_ID`, `FLUX_RECEIVER_URL` (`https://hooks.sanskararora.in` plus the Receiver's `/hook/...` path), and secrets `FLUX_RECEIVER_TOKEN` (`.exposed_sites.receiver_token` in lab's `passwords.json`), `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (`.cloudflare.access_tokens["flux-hooks"]`), `CF_CACHE_PURGE_TOKEN`. The deploy job starts once `FLUX_RECEIVER_URL` is set. Later: `GOATCOUNTER_URL`, and `CF_ACCOUNT_ID` with `CF_WORKERS_TOKEN` for the Worker.
 5. After the first image push, make the GHCR packages `my_site/main_site` and `my_site/notes_site` public (package settings). If the image job warns that it cannot delete old versions, give `my_site` the Admin role under each package's Manage Actions access.
 
 ### Cloudflare

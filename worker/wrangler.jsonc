@@ -7,8 +7,7 @@
   "preview_urls": false,
   "routes": [{ "pattern": "sanskararora.in/*", "zone_name": "sanskararora.in" }],
   "vars": {
-    "DEVTO_URL": "https://dev.to/snskarora/",
-    "HASHNODE_URL": "https://sunny-snskarora.hashnode.dev/"
+    "DEVTO_URL": "https://dev.to/snskarora/"
   },
   "observability": { "enabled": true }
 }

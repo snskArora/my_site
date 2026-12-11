@@ -1,6 +1,5 @@
 export interface Env {
   DEVTO_URL: string;
-  HASHNODE_URL: string;
 }
 
 const ORIGIN_DOWN = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]);
@@ -37,10 +36,9 @@ a:hover{border-color:var(--accent)}
 <main>
 <p class="tag">sanskararora.in · temporarily offline</p>
 <h1>The homelab behind this site is taking a break.</h1>
-<p>This site runs on a cluster in my house, and right now it is not answering. Everything I write is also published on dev.to and Hashnode, so you can keep reading there.</p>
+<p>This site runs on a cluster in my house, and right now it is not answering. Everything I write is also published on dev.to, so you can keep reading there.</p>
 <ul>
 <li><a href="${escape(env.DEVTO_URL)}">Read on dev.to</a></li>
-<li><a href="${escape(env.HASHNODE_URL)}">Read on Hashnode</a></li>
 </ul>
 </main>
 </body>

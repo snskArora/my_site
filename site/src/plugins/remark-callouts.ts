@@ -29,7 +29,7 @@ for (const [name, { aliases }] of Object.entries(TYPES)) {
   for (const alias of aliases) CANONICAL.set(alias, name);
 }
 
-const MARKER = /^\[!([^\]|\s]+)(?:\|[^\]]*)?\]([+-]?)(?:[ \t]+|(?=\n)|$)/;
+export const MARKER = /^\[!([^\]|\s]+)(?:\|[^\]]*)?\]([+-]?)(?:[ \t]+|(?=\n)|$)/;
 const icons = new Map<string, Element>();
 
 function icon(name: string): Element {
@@ -45,7 +45,7 @@ function icon(name: string): Element {
   return structuredClone(svg);
 }
 
-function splitFirstLine(children: PhrasingContent[]): { title: PhrasingContent[]; rest: PhrasingContent[] } {
+export function splitFirstLine(children: PhrasingContent[]): { title: PhrasingContent[]; rest: PhrasingContent[] } {
   const title: PhrasingContent[] = [];
   for (let i = 0; i < children.length; i++) {
     const node = children[i];
@@ -65,7 +65,7 @@ function splitFirstLine(children: PhrasingContent[]): { title: PhrasingContent[]
   return { title, rest: [] };
 }
 
-function trimTitle(title: PhrasingContent[]): PhrasingContent[] {
+export function trimTitle(title: PhrasingContent[]): PhrasingContent[] {
   const last = title[title.length - 1];
   if (last?.type === 'text') last.value = last.value.replace(/[ \t]+$/, '');
   return title.filter((node) => node.type !== 'text' || node.value !== '');

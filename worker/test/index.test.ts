@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
 
-const env = { DEVTO_URL: 'https://dev.to/example/', HASHNODE_URL: 'https://example.hashnode.dev/' };
+const env = { DEVTO_URL: 'https://dev.to/example/' };
 const page = (path = '/blogs') => new Request(`https://sanskararora.in${path}`, { headers: { accept: 'text/html,application/xhtml+xml' } });
 const asset = () => new Request('https://sanskararora.in/_astro/a.css', { headers: { accept: 'text/css' } });
 
@@ -27,7 +27,7 @@ describe('fallback worker', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
     const body = await res.text();
     expect(body).toContain('https://dev.to/example/');
-    expect(body).toContain('https://example.hashnode.dev/');
+    expect(body).not.toContain('Hashnode');
   });
 
   it('serves the fallback page when the fetch itself fails', async () => {
