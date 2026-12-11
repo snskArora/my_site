@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import '../../styles/prose.css';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Listen from '../../components/Listen.astro';
 import Toc from '../../components/Toc.astro';
 import Base from '../../layouts/Base.astro';
 import { config } from '../../lib/config';
@@ -63,6 +64,7 @@ const showUpdated = !sameDay(note.published, note.updated);
           )
         }
       </header>
+      {config.listen && <Listen />}
       <Toc headings={note.headings} />
       <div class="prose">
         <Content />

@@ -139,6 +139,157 @@ try {
 }
 await context.close();
 
+const listenPage = urls.find((u) => isPost(u) && ['class="mermaid"', '<table', 'expressive-code'].every((m) => html(u).includes(m))) ?? diagram ?? post;
+const fakeSpeech = () => {
+  window.__spoken = [];
+  const voices = [{ name: 'Test Natural', lang: 'en-US', voiceURI: 'test-natural', default: true, localService: true }];
+  let timer;
+  const synth = {
+    getVoices: () => voices,
+    addEventListener() {},
+    pause() {},
+    resume() {},
+    cancel() {
+      clearTimeout(timer);
+    },
+    speak(utterance) {
+      window.__spoken.push({ text: utterance.text, rate: utterance.rate, voice: utterance.voice?.voiceURI });
+      timer = setTimeout(() => utterance.onend?.(new Event('end')), 20);
+    },
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  window.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+      this.rate = 1;
+    }
+  };
+};
+{
+  const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  await context.addInitScript(fakeSpeech);
+  const page = await context.newPage();
+  page.on('pageerror', (err) => problems.push(`[listen] page error: ${err.message}`));
+  await page.goto(`${origin}${listenPage}`, { waitUntil: 'networkidle' });
+  const player = page.locator('[data-listen]');
+  if (!profile.listen) {
+    if (await player.count()) problems.push('[listen] player is on a site without listen');
+  } else if (!(await player.isVisible())) {
+    problems.push(`[listen] player is not shown on ${listenPage}`);
+  } else {
+    const spoken = () => page.evaluate(() => window.__spoken.map((s) => s.text));
+    const settle = () => page.waitForTimeout(250);
+    await page.click('[data-listen-toggle]');
+    await page.waitForFunction(() => window.__spoken.length >= 3);
+    const first = (await spoken())[0];
+    const opening = await page.evaluate(() => {
+      const el = document.querySelector('.prose .listen-target');
+      const copy = el.cloneNode(true);
+      copy.querySelectorAll('.listen-play, .anchor, svg').forEach((n) => n.remove());
+      return copy.textContent.replace(/\s+/g, ' ').trim();
+    });
+    if (!opening.startsWith(first.replace(/\.$/, '').slice(0, 40))) problems.push(`[listen] reading did not start at the top: "${first}" vs "${opening.slice(0, 60)}"`);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    await page.waitForTimeout(300);
+    const floating = await page.evaluate(() => {
+      const el = document.querySelector('[data-listen]');
+      return { on: el.classList.contains('is-floating'), top: el.getBoundingClientRect().top, header: document.querySelector('.site-header').getBoundingClientRect().bottom };
+    });
+    if (!floating.on || floating.top < floating.header - 1) problems.push(`[listen] player did not float under the header while playing: ${JSON.stringify(floating)}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    if (await player.evaluate((el) => el.classList.contains('is-floating'))) problems.push('[listen] player kept floating at the top of the page');
+    const addresses = await page.evaluate(() => [...document.querySelectorAll('.prose a')].some((a) => a.textContent.includes('://')));
+    if ((await page.locator('.listen-current').count()) !== 1) problems.push('[listen] no single highlighted paragraph');
+    await page.click('[data-listen-toggle]');
+    await settle();
+    const paused = (await spoken()).length;
+    await settle();
+    if ((await spoken()).length !== paused) problems.push('[listen] speech kept going after pause');
+    for (const [selector, phrase] of [['figure.mermaid', 'Diagram skipped.'], ['.expressive-code', 'Code block skipped.'], ['.table-wrap', 'Table, ']]) {
+      const target = page.locator(`.prose ${selector}`).first();
+      if (!(await target.count())) continue;
+      const before = (await spoken()).length;
+      if (selector === '.table-wrap') {
+        const heading = await target.evaluate((el) => {
+          let node = el.previousElementSibling;
+          while (node && !node.querySelector(':scope > .listen-play')) node = node.previousElementSibling;
+          node?.querySelector(':scope > .listen-play')?.click();
+          return Boolean(node);
+        });
+        if (!heading) continue;
+        await page.waitForFunction((n) => { const t = window.__spoken.slice(n); const i = t.findIndex((s) => s.text.startsWith('Table, ')); return i !== -1 && t.length > i + 1; }, before, { timeout: 15000 }).catch(() => problems.push('[listen] a table was not announced'));
+        const row = await page.evaluate((n) => window.__spoken.slice(n).find((s, i, all) => all[i - 1]?.text.startsWith('Table, '))?.text ?? '', before);
+        if (!row.includes(': ')) problems.push(`[listen] table row not read as "header: value": "${row}"`);
+      } else {
+        await target.evaluate((el) => el.querySelector(':scope > .listen-play').click());
+        await page.waitForFunction((n) => window.__spoken.length > n, before);
+        if ((await spoken())[before] !== phrase) problems.push(`[listen] ${selector} was read as "${(await spoken())[before]}", expected "${phrase}"`);
+      }
+      await page.click('[data-listen-toggle]');
+      await settle();
+    }
+    await page.selectOption('[data-listen-rate]', '1.5');
+    const marked = await page.evaluate(() => [...document.querySelectorAll('.prose .listen-target')].indexOf(document.querySelector('.listen-current')));
+    await page.click('[data-listen-next]');
+    const moved = await page.evaluate(() => [...document.querySelectorAll('.prose .listen-target')].indexOf(document.querySelector('.listen-current')));
+    if (moved < marked) problems.push('[listen] next paragraph did not move forward');
+    await page.click('[data-listen-toggle]');
+    await page.waitForFunction(() => window.__spoken.length > 0);
+    await settle();
+    if ((await page.evaluate(() => window.__spoken.at(-1).rate)) !== 1.5) problems.push('[listen] speed change was not used');
+    const seconds = (value) => value.split(':').map(Number).reduce((sum, n) => sum * 60 + n, 0);
+    const clock = async () => (await page.textContent('[data-listen-time]')).split(' / ');
+    const [elapsed, total] = await clock();
+    if (!/^\d+:\d\d(:\d\d)?$/.test(elapsed) || !/^\d+:\d\d(:\d\d)?$/.test(total) || seconds(elapsed) <= 0) problems.push(`[listen] clock looks wrong: "${elapsed} / ${total}"`);
+    await page.click('[data-listen-toggle]');
+    const max = Number(await page.getAttribute('[data-listen-seek]', 'max'));
+    if (Math.abs(max - seconds(total)) > 1) problems.push(`[listen] seek bar max ${max} does not match total ${total}`);
+    await page.$eval('[data-listen-seek]', (el, value) => {
+      el.value = String(value);
+      el.dispatchEvent(new Event('input'));
+      el.dispatchEvent(new Event('change'));
+    }, Math.floor(max * 0.9));
+    const [sought, sameTotal] = await clock();
+    if (sameTotal !== total || Math.abs(seconds(sought) - max * 0.9) > max * 0.1 + 30) problems.push(`[listen] seeking to 90% showed ${sought} / ${sameTotal}`);
+    if (await player.evaluate((el) => el.classList.contains('is-playing'))) problems.push('[listen] seeking while paused started playback');
+    const spokenBefore = (await spoken()).length;
+    await page.click('[data-listen-toggle]');
+    await page.waitForFunction((n) => window.__spoken.length > n, spokenBefore);
+    const resumedAt = await page.evaluate(() => [...document.querySelectorAll('.prose .listen-target, .prose tr')].indexOf(document.querySelector('.listen-current')));
+    const all = await page.evaluate(() => document.querySelectorAll('.prose .listen-target, .prose tr').length);
+    if (resumedAt < all * 0.5) problems.push(`[listen] playback after seeking to 90% started at element ${resumedAt} of ${all}`);
+    await page.click('[data-listen-toggle]');
+    await page.reload({ waitUntil: 'networkidle' });
+    if ((await page.textContent('[data-listen-label]')) !== 'Resume') problems.push('[listen] position was not remembered');
+    if ((await page.inputValue('[data-listen-rate]')) !== '1.5') problems.push('[listen] speed was not remembered');
+    await page.screenshot({ path: path.join(outDir, 'interact-listen.png') });
+    await page.click('[data-listen-toggle]');
+    await settle();
+    await page.screenshot({ path: path.join(outDir, 'interact-listen-playing.png') });
+    await page.click('[data-listen-toggle]');
+    await settle();
+    const picked = await page.evaluate(() => {
+      document.querySelector('[data-listen-pick]').click();
+      const target = document.querySelectorAll('.prose p.listen-target')[4];
+      if (!target) return null;
+      const inner = target.querySelector(':scope > :not(.listen-play)') ?? target;
+      inner.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      return { ok: document.querySelector('.listen-current') === target, picking: document.documentElement.classList.contains('listen-picking') };
+    });
+    if (picked) {
+      await settle();
+      const playingNow = await player.evaluate((el) => el.classList.contains('is-playing'));
+      if (!picked.ok || picked.picking || !playingNow) problems.push(`[listen] picking a paragraph did not play from it: ${JSON.stringify({ ...picked, playingNow })}`);
+    }
+    if (addresses && (await spoken()).some((t) => t.includes('://'))) problems.push('[listen] a web address was read out letter by letter');
+    await page.click('[data-listen-close]');
+    const closed = await player.evaluate((el) => ({ floating: el.classList.contains('is-floating'), close: el.querySelector('[data-listen-close]').hidden }));
+    if (closed.floating || !closed.close) problems.push(`[listen] close did not reset the player: ${JSON.stringify(closed)}`);
+  }
+  await context.close();
+}
+
 await browser.close();
 server.close();
 console.log(`Checked ${pages.length} pages at ${viewports.length} sizes; screenshots in ${outDir}`);

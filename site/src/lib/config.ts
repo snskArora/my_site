@@ -34,6 +34,7 @@ export const config = {
   noun: profile.noun,
   order: profile.order as 'date' | 'title',
   copy: { eyebrow: profile.eyebrow, description: profile.description, lede: profile.lede, crossposted: profile.crossposted },
+  listen: profile.listen,
   sites: (Object.keys(profiles) as SiteKey[]).map((key) => ({
     key,
     title: profiles[key].title,

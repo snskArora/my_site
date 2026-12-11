@@ -9,6 +9,7 @@
     "description": "Homelab war stories, design notes and deep dives by Sanskar Arora.",
     "lede": "Long-form write-ups from my desk and my homelab: things I built, things that broke, and what I learned fixing them.",
     "crossposted": true,
+    "listen": false,
     "order": "date"
   },
   "notes_site": {
@@ -21,6 +22,7 @@
     "description": "Working notes by Sanskar Arora on the tools and systems I am learning.",
     "lede": "My working notes on the tools and systems I am learning: how the pieces fit together, what the docs leave out, and the diagrams I drew along the way.",
     "crossposted": false,
+    "listen": true,
     "order": "title"
   }
 }

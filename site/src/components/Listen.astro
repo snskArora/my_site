@@ -1,0 +1,762 @@
+---
+import { config } from '../lib/config';
+
+const hosts = config.sites.map((site) => new URL(site.href, config.siteUrl).hostname);
+const shared = hosts.reduce((common, host) => {
+  const a = common.split('.').reverse();
+  const b = host.split('.').reverse();
+  const same: string[] = [];
+  for (let i = 0; i < Math.min(a.length, b.length) && a[i] === b[i]; i++) same.push(a[i]);
+  return same.reverse().join('.');
+});
+const rates = [0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.5, 1.75, 2];
+---
+
+<div class="listen" data-listen data-rates={rates.join(',')} data-cookie-domain={shared.includes('.') ? shared : ''} hidden data-pagefind-ignore>
+  <button type="button" class="listen-main" data-listen-toggle aria-label="Listen to this page">
+    <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"></path></svg>
+    <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" fill="currentColor"></path></svg>
+    <span data-listen-label>Listen</span>
+  </button>
+  <span class="listen-time" data-listen-time></span>
+  <span class="listen-skip">
+    <button type="button" class="listen-btn" data-listen-prev aria-label="Previous paragraph" title="Previous paragraph">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>
+    </button>
+    <button type="button" class="listen-btn" data-listen-next aria-label="Next paragraph" title="Next paragraph">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>
+    </button>
+    <button type="button" class="listen-btn listen-pick" data-listen-pick aria-pressed="false" aria-label="Pick a paragraph to start from" title="Pick a paragraph">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.5 16a1.6 1.6 0 0 1 2.4-2.1L9 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+  </span>
+  <span class="listen-fields">
+    <label class="listen-field">
+      <span>Speed</span>
+      <select data-listen-rate>
+        {rates.map((rate) => <option value={String(rate)}>{rate}×</option>)}
+      </select>
+    </label>
+    <label class="listen-field listen-voice">
+      <span>Voice</span>
+      <select data-listen-voice></select>
+    </label>
+  </span>
+  <button type="button" class="listen-btn listen-close" data-listen-close aria-label="Close the player" title="Close" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+  </button>
+  <input type="range" class="listen-seek" data-listen-seek min="0" max="1" step="1" value="0" aria-label="Seek" />
+</div>
+
+<script>
+  type Segment = { el: HTMLElement; text: string; pause?: boolean };
+
+  const BLOCK = 'p, ul, ol, pre, table, blockquote, div, details, figure, section, h1, h2, h3, h4, h5, h6, hr';
+  const CHUNK = 220;
+  const CHARS_PER_SECOND = 14;
+  const PAUSE = 0.35;
+  const TICK = 0.25;
+
+  const root = document.querySelector<HTMLElement>('[data-listen]');
+  const RATES = (root?.dataset.rates ?? '1').split(',').map(Number);
+  const prose = document.querySelector<HTMLElement>('.prose');
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : undefined;
+
+  const ADDRESS = /\b(?:https?:\/\/|www\.)[^\s<>"'()\[\]]*[^\s<>"'()\[\].,;:!?]/gi;
+  const host = (address: string) => {
+    try {
+      return new URL(/^www\./i.test(address) ? `https://${address}` : address).hostname.replace(/^www\./, '');
+    } catch {
+      return 'a website';
+    }
+  };
+  const clean = (value: string) => value.replace(/\s+/g, ' ').trim();
+  const sentence = (value: string) => (value && !/[.!?:;]$/.test(value) ? `${value}.` : value);
+
+  function text(el: Element, drop = ''): string {
+    const copy = el.cloneNode(true) as Element;
+    copy.querySelectorAll(`.anchor, .listen-play, svg, script, style, [aria-hidden="true"]${drop ? `, ${drop}` : ''}`).forEach((n) => n.remove());
+    copy.querySelectorAll('img').forEach((img) => img.replaceWith(` ${imageText(img)} `));
+    return clean(copy.textContent ?? '').replace(ADDRESS, (address) => `link to ${host(address)}`);
+  }
+
+  function imageText(img: HTMLImageElement): string {
+    const alt = clean(img.alt ?? '');
+    if (!alt || /^pasted image\b/i.test(alt) || /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(alt)) return 'Image skipped.';
+    return `Image: ${sentence(alt)}`;
+  }
+
+  function collect(container: Element): Segment[] {
+    const out: Segment[] = [];
+    const add = (el: Element, value: string, pause = false) => {
+      if (value) out.push({ el: el as HTMLElement, text: value, pause });
+    };
+    const walk = (elements: Element[]) => {
+      for (const el of elements) {
+        if (el.matches('.listen-play, .anchor, script, style, template, hr, .toc')) continue;
+        if (el.matches('.expressive-code, pre')) add(el, 'Code block skipped.');
+        else if (el.matches('figure.mermaid')) add(el, 'Diagram skipped.');
+        else if (el.matches('.table-wrap, table')) table(el.matches('table') ? el : el.querySelector('table'), el);
+        else if (el.matches('.callout')) {
+          const title = el.querySelector(':scope > .callout-title');
+          if (title) add(title, sentence(text(title)));
+          const body = el.querySelector(':scope > .callout-content');
+          if (body) walk([...body.children]);
+        } else if (/^H[1-6]$/.test(el.tagName)) add(el, sentence(text(el)), true);
+        else if (el.matches('ul, ol')) for (const li of el.children) item(li);
+        else if (el.matches('p')) add(el, text(el));
+        else if ([...el.children].some((child) => child.matches(BLOCK))) walk([...el.children]);
+        else add(el, text(el));
+      }
+    };
+    const item = (li: Element) => {
+      const blocks = [...li.children].filter((child) => child.matches(BLOCK));
+      if (!blocks.length) return add(li, sentence(text(li)));
+      const own = text(li, ':scope > :is(p, ul, ol, pre, table, blockquote, div, details, figure)');
+      if (own) add(li, sentence(own));
+      walk(blocks);
+    };
+    const table = (tbl: Element | null, holder: Element) => {
+      if (!tbl) return;
+      const rows = [...tbl.querySelectorAll('tr')];
+      const headRow = tbl.querySelector('thead tr') ?? (rows[0]?.querySelector('td') ? undefined : rows[0]);
+      const headers = headRow ? [...headRow.children].map((cell) => text(cell)) : [];
+      const body = rows.filter((row) => row !== headRow);
+      add(holder, `Table, ${body.length} ${body.length === 1 ? 'row' : 'rows'}.`);
+      for (const row of body) {
+        const cells = [...row.children].map((cell, i) => {
+          const value = text(cell);
+          if (!value) return '';
+          return headers[i] && headers[i] !== value ? `${headers[i]}: ${value}` : value;
+        });
+        add(row, cells.filter(Boolean).map(sentence).join(' '));
+      }
+    };
+    walk([...container.children]);
+    return out;
+  }
+
+  function chunks(value: string): string[] {
+    const parts: string[] = [];
+    const sentences =
+      'Segmenter' in Intl ? [...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(value)].map((s) => s.segment) : value.split(/(?<=[.!?])\s+/);
+    let current = '';
+    for (const piece of sentences) {
+      if ((current + piece).length <= CHUNK) {
+        current += piece;
+        continue;
+      }
+      if (current.trim()) parts.push(current.trim());
+      current = '';
+      let rest = piece;
+      while (rest.length > CHUNK) {
+        const cut = Math.max(rest.lastIndexOf(', ', CHUNK), rest.lastIndexOf(' ', CHUNK));
+        const at = cut > CHUNK / 2 ? cut + 1 : CHUNK;
+        parts.push(rest.slice(0, at).trim());
+        rest = rest.slice(at);
+      }
+      current = rest;
+    }
+    if (current.trim()) parts.push(current.trim());
+    return parts;
+  }
+
+  function readSettings(): { rate: number; voice: string } {
+    const match = document.cookie.match(/(?:^|;\s*)listen=([^;]+)/);
+    try {
+      const value = match ? JSON.parse(decodeURIComponent(match[1])) : {};
+      const rate = Number(value.rate);
+      const nearest = RATES.reduce((best, r) => (Math.abs(r - rate) < Math.abs(best - rate) ? r : best), 1);
+      return { rate: Number.isFinite(rate) ? nearest : 1, voice: typeof value.voice === 'string' ? value.voice : '' };
+    } catch {
+      return { rate: 1, voice: '' };
+    }
+  }
+
+  function saveSettings(settings: { rate: number; voice: string }, domain: string) {
+    const scope = domain && (location.hostname === domain || location.hostname.endsWith(`.${domain}`)) ? `; Domain=${domain}` : '';
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `listen=${encodeURIComponent(JSON.stringify(settings))}; Max-Age=31536000; Path=/; SameSite=Lax${scope}${secure}`;
+  }
+
+  function voiceScore(voice: SpeechSynthesisVoice): number {
+    let score = 0;
+    if (/natural|neural|premium|enhanced|online/i.test(voice.name)) score += 4;
+    if (/google/i.test(voice.name)) score += 2;
+    if (voice.lang.toLowerCase() === navigator.language.toLowerCase()) score += 1;
+    if (voice.default) score += 1;
+    return score;
+  }
+
+  function start(root: HTMLElement, prose: HTMLElement, synth: SpeechSynthesis) {
+    const segments = collect(prose);
+    if (!segments.length) return;
+    const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector) as T;
+    const toggle = $<HTMLButtonElement>('[data-listen-toggle]');
+    const label = $<HTMLElement>('[data-listen-label]');
+    const time = $<HTMLElement>('[data-listen-time]');
+    const rateSelect = $<HTMLSelectElement>('[data-listen-rate]');
+    const voiceSelect = $<HTMLSelectElement>('[data-listen-voice]');
+    const close = $<HTMLButtonElement>('[data-listen-close]');
+    const seek = $<HTMLInputElement>('[data-listen-seek]');
+    const domain = root.dataset.cookieDomain ?? '';
+    const positionKey = `listen:${location.pathname}`;
+    const settings = readSettings();
+
+    const parts = segments.map((segment) => chunks(segment.text));
+    const starts: number[][] = [];
+    let total = 0;
+    parts.forEach((list, i) => {
+      starts.push(
+        list.map((piece) => {
+          const at = total;
+          total += piece.length / CHARS_PER_SECOND;
+          return at;
+        }),
+      );
+      if (segments[i].pause) total += PAUSE;
+    });
+    const startOf = (i: number, j: number) => starts[i][Math.min(j, starts[i].length - 1)];
+    const endOf = (i: number, j: number) => (j + 1 < starts[i].length ? starts[i][j + 1] : i + 1 < segments.length ? starts[i + 1][0] : total);
+
+    let voices: SpeechSynthesisVoice[] = [];
+    let index = 0;
+    let part = 0;
+    let clock = 0;
+    let playing = false;
+    let dragging = false;
+    let token = 0;
+    let ticker: number | undefined;
+    let lastUserScroll = 0;
+    let current: HTMLElement | undefined;
+
+    try {
+      const [i, j] = (localStorage.getItem(positionKey) ?? '').split(':').map(Number);
+      if (i >= 0 && i < segments.length) {
+        index = i;
+        part = j >= 0 && j < parts[i].length ? j : 0;
+        clock = startOf(index, part);
+      }
+    } catch {}
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const format = (value: number) => {
+      const s = Math.max(0, Math.floor(value));
+      const h = Math.floor(s / 3600);
+      return total >= 3600 ? `${h}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}` : `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+    };
+    seek.max = String(Math.ceil(total));
+
+    const updateTime = () => {
+      if (picking) {
+        time.textContent = 'Tap a paragraph';
+        return;
+      }
+      const shown = dragging ? Number(seek.value) : clock;
+      time.textContent = `${format(shown)} / ${format(total)}`;
+      if (!dragging) seek.value = String(Math.floor(clock));
+      seek.setAttribute('aria-valuetext', `${format(shown)} of ${format(total)}`);
+    };
+
+    const started = () => index > 0 || part > 0;
+    const render = () => {
+      root.classList.toggle('is-playing', playing);
+      toggle.setAttribute('aria-label', playing ? 'Pause' : started() ? 'Resume listening' : 'Listen to this page');
+      label.textContent = playing ? 'Pause' : started() ? 'Resume' : 'Listen';
+      updateTime();
+    };
+
+    const pickVoice = () => {
+      voices = synth.getVoices();
+      const english = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+      const list = (english.length ? english : voices).slice().sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
+      voiceSelect.replaceChildren(new Option('Auto', ''), ...list.map((v) => new Option(`${v.name} (${v.lang})`, v.voiceURI)));
+      voiceSelect.value = list.some((v) => v.voiceURI === settings.voice) ? settings.voice : '';
+      return list;
+    };
+    let ranked = pickVoice();
+    synth.addEventListener?.('voiceschanged', () => {
+      ranked = pickVoice();
+      if (ranked.length) root.hidden = false;
+    });
+    const voice = () => voices.find((v) => v.voiceURI === voiceSelect.value) ?? ranked[0];
+
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const column = root.parentElement as HTMLElement;
+    const spot = document.createElement('div');
+    spot.setAttribute('aria-hidden', 'true');
+    root.before(spot);
+    let active = false;
+    let picking = false;
+    let frame = 0;
+    const headerBottom = () => Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+
+    const place = () => {
+      frame = 0;
+      const top = headerBottom() + 8;
+      const float = active && spot.getBoundingClientRect().top < top;
+      if (float !== root.classList.contains('is-floating')) {
+        spot.style.height = float ? `${root.offsetHeight + parseFloat(getComputedStyle(root).marginBottom)}px` : '';
+        root.classList.toggle('is-floating', float);
+      }
+      if (float) {
+        const box = column.getBoundingClientRect();
+        root.style.top = `${top}px`;
+        root.style.left = `${box.left}px`;
+        root.style.width = `${box.width}px`;
+      } else {
+        root.style.top = root.style.left = root.style.width = '';
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+
+    const setActive = (on: boolean) => {
+      active = on;
+      close.hidden = !on;
+      place();
+    };
+
+    const highlight = (i: number) => {
+      current?.classList.remove('listen-current');
+      current = segments[i]?.el;
+      if (!current) return;
+      for (let d = current.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      current.classList.add('listen-current');
+      if (Date.now() - lastUserScroll < 4000) return;
+      const box = current.getBoundingClientRect();
+      const top = headerBottom() + (active ? root.offsetHeight + 24 : 0);
+      if (box.top < top || box.bottom > window.innerHeight) current.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+
+    const remember = () => {
+      try {
+        if (started()) localStorage.setItem(positionKey, `${index}:${part}`);
+        else localStorage.removeItem(positionKey);
+      } catch {}
+    };
+
+    const stopTicker = () => {
+      clearInterval(ticker);
+      ticker = undefined;
+    };
+    const startTicker = () => {
+      stopTicker();
+      ticker = window.setInterval(() => {
+        const j = Math.min(part, parts[index].length - 1);
+        clock = Math.max(startOf(index, j), Math.min(clock + TICK * settings.rate, endOf(index, j) - 0.05));
+        updateTime();
+      }, TICK * 1000);
+    };
+
+    const play = (i: number, j = 0) => {
+      const mine = ++token;
+      synth.cancel();
+      index = Math.max(0, Math.min(i, segments.length - 1));
+      part = Math.max(0, Math.min(j, parts[index].length - 1));
+      clock = startOf(index, part);
+      playing = true;
+      setActive(true);
+      highlight(index);
+      remember();
+      startTicker();
+      render();
+      const speak = () => {
+        if (mine !== token) return;
+        if (part >= parts[index].length) {
+          const advance = () => {
+            if (mine !== token) return;
+            if (index + 1 < segments.length) play(index + 1);
+            else finish();
+          };
+          if (segments[index].pause) setTimeout(advance, (PAUSE * 1000) / settings.rate);
+          else advance();
+          return;
+        }
+        clock = startOf(index, part);
+        remember();
+        updateTime();
+        const utterance = new SpeechSynthesisUtterance(parts[index][part]);
+        const chosen = voice();
+        if (chosen) {
+          utterance.voice = chosen;
+          utterance.lang = chosen.lang;
+        }
+        utterance.rate = settings.rate;
+        const done = () => {
+          if (mine !== token) return;
+          part++;
+          speak();
+        };
+        utterance.onend = done;
+        utterance.onerror = (event) => {
+          if (event.error !== 'interrupted' && event.error !== 'canceled') done();
+        };
+        synth.resume();
+        synth.speak(utterance);
+      };
+      setTimeout(speak, 30);
+    };
+
+    const pause = () => {
+      token++;
+      synth.cancel();
+      stopTicker();
+      playing = false;
+      part = Math.min(part, parts[index].length - 1);
+      clock = startOf(index, part);
+      remember();
+      render();
+    };
+
+    const finish = () => {
+      token++;
+      stopTicker();
+      playing = false;
+      index = 0;
+      part = 0;
+      clock = 0;
+      remember();
+      current?.classList.remove('listen-current');
+      current = undefined;
+      setActive(false);
+      render();
+    };
+
+    const goTo = (i: number, j: number) => {
+      if (playing) return play(i, j);
+      index = i;
+      part = j;
+      clock = startOf(i, j);
+      highlight(index);
+      remember();
+      render();
+    };
+
+    const move = (step: number) => goTo(Math.max(0, Math.min(index + step, segments.length - 1)), 0);
+
+    const seekTo = (seconds: number) => {
+      let i = 0;
+      while (i + 1 < segments.length && starts[i + 1][0] <= seconds) i++;
+      let j = 0;
+      while (j + 1 < starts[i].length && starts[i][j + 1] <= seconds) j++;
+      goTo(i, j);
+    };
+
+    seek.addEventListener('input', () => {
+      dragging = true;
+      updateTime();
+    });
+    seek.addEventListener('change', () => {
+      dragging = false;
+      seekTo(Number(seek.value));
+    });
+
+    toggle.addEventListener('click', () => (playing ? pause() : play(index, part)));
+    $('[data-listen-prev]').addEventListener('click', () => move(-1));
+    $('[data-listen-next]').addEventListener('click', () => move(1));
+    close.addEventListener('click', () => {
+      pause();
+      setPicking(false);
+      current?.classList.remove('listen-current');
+      setActive(false);
+    });
+    rateSelect.value = String(settings.rate);
+    rateSelect.addEventListener('change', () => {
+      settings.rate = Number(rateSelect.value);
+      saveSettings(settings, domain);
+      if (playing) play(index, part);
+      else render();
+    });
+    voiceSelect.addEventListener('change', () => {
+      settings.voice = voiceSelect.value;
+      saveSettings(settings, domain);
+      if (playing) play(index, part);
+    });
+
+    const firstIndex = new Map<Element, number>();
+    segments.forEach((segment, i) => {
+      if (!firstIndex.has(segment.el)) firstIndex.set(segment.el, i);
+    });
+    const pick = $<HTMLButtonElement>('[data-listen-pick]');
+    const setPicking = (on: boolean) => {
+      picking = on;
+      pick.setAttribute('aria-pressed', String(on));
+      document.documentElement.classList.toggle('listen-picking', on);
+      updateTime();
+    };
+    pick.addEventListener('click', () => setPicking(!picking));
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!picking || root.contains(event.target as Node)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setPicking(false);
+        for (let el = event.target as Element | null; el && el !== document.body; el = el.parentElement) {
+          const i = firstIndex.get(el);
+          if (i !== undefined) return play(i);
+        }
+      },
+      true,
+    );
+    addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && picking) setPicking(false);
+    });
+
+    const blocks = new Set<HTMLElement>();
+    segments.forEach((segment, i) => {
+      const el = segment.el;
+      if (el.matches('tr, .table-wrap, table') || blocks.has(el)) return;
+      blocks.add(el);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'listen-play';
+      button.setAttribute('aria-label', 'Listen from here');
+      button.title = 'Listen from here';
+      button.textContent = '▶';
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        play(i);
+      });
+      el.classList.add('listen-target');
+      el.prepend(button);
+    });
+
+    for (const type of ['wheel', 'touchmove'] as const) addEventListener(type, () => (lastUserScroll = Date.now()), { passive: true });
+    addEventListener('keydown', (event) => {
+      if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) lastUserScroll = Date.now();
+    });
+    addEventListener('pagehide', () => {
+      token++;
+      stopTicker();
+      synth.cancel();
+    });
+
+    render();
+    root.hidden = ranked.length === 0;
+  }
+
+  if (root && prose && synth && 'SpeechSynthesisUtterance' in window) start(root, prose, synth);
+</script>
+
+<style>
+  .listen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0 0 1.5rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--bg-soft);
+    font-size: 0.85rem;
+  }
+
+  .listen[hidden] {
+    display: none;
+  }
+
+  .listen.is-floating {
+    position: fixed;
+    z-index: 15;
+    margin: 0;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .listen-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .listen-main:hover {
+    background: var(--accent-strong);
+  }
+
+  .i-pause,
+  .is-playing .i-play {
+    display: none;
+  }
+
+  .is-playing .i-pause {
+    display: block;
+  }
+
+  .listen-time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .listen-skip,
+  .listen-fields {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+  }
+
+  .listen-fields {
+    margin-left: auto;
+  }
+
+  .listen-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+  }
+
+  .listen-field select {
+    max-width: 11rem;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .listen-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+  }
+
+  .listen-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .listen-seek {
+    order: 1;
+    flex-basis: 100%;
+    width: 100%;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .listen-close[hidden],
+  .listen-pick {
+    display: none;
+  }
+
+  .listen-pick[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  @media (hover: none) {
+    .listen-pick {
+      display: inline-grid;
+    }
+  }
+
+  :global(.listen-picking .listen-target) {
+    outline: 1px dashed var(--border-strong);
+    outline-offset: 0.2rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 40rem) {
+    .listen-main {
+      padding: 0.5rem;
+    }
+
+    .listen-main [data-listen-label] {
+      display: none;
+    }
+
+    .listen-skip {
+      margin-left: auto;
+    }
+
+    .listen-fields {
+      order: 2;
+      flex-basis: 100%;
+      min-width: 0;
+      margin-left: 0;
+    }
+
+    .listen-voice {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .listen-voice select {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+  }
+
+  :global(.listen-target) {
+    position: relative;
+  }
+
+  :global(.listen-play) {
+    position: absolute;
+    top: 0.15em;
+    left: -1.75rem;
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.15s,
+      visibility 0s linear 0.6s;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 0.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (min-width: 52rem) {
+    :global(.listen-play) {
+      display: grid;
+      place-items: center;
+    }
+
+    :global(.listen-target:hover > .listen-play),
+    :global(.listen-play:hover),
+    :global(.listen-play:focus-visible) {
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+  }
+
+  :global(.listen-current) {
+    background: var(--accent-bg);
+    box-shadow: 0 0 0 0.35rem var(--accent-bg);
+    border-radius: 0.2rem;
+    transition: background 0.2s;
+  }
+</style>
