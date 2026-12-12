@@ -4,6 +4,7 @@ import { toString } from 'mdast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
 import type { VFile } from 'vfile';
 import { config } from '../lib/config';
+import { IMAGE_EXT, originalUrl } from '../lib/originals';
 import { findHeading, headingText, keyForFile, loadSite, resolveAsset, resolveNote, type Note, type Site } from '../lib/content';
 import {
   RESTRICTED_TARGET,
@@ -15,7 +16,6 @@ import {
 } from '../lib/obsidian';
 
 const WIKILINK = /(!?)\[\[([^\n]+?)\]\]/g;
-const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|svg|bmp|tiff?)$/i;
 const FLOW_PARENTS = new Set(['root', 'blockquote', 'listItem', 'footnoteDefinition']);
 
 function restricted(): Text {
@@ -204,6 +204,7 @@ export function remarkObsidian() {
         return [SKIP, index + 1];
       }
       node.url = relativeAssetUrl(file.path as string, asset);
+      node.data = { ...node.data, hProperties: { ...(node.data?.hProperties ?? {}), 'data-full': originalUrl(asset) } };
     });
   };
 }
@@ -235,9 +236,7 @@ function convertWikilink(
       url: relativeAssetUrl(filePath, asset),
       alt: parsed.alias ?? path.basename(parsed.target, path.extname(parsed.target)),
     };
-    if (parsed.size) {
-      image.data = { hProperties: { width: parsed.size.width, ...(parsed.size.height ? { height: parsed.size.height } : {}) } };
-    }
+    image.data = { hProperties: { 'data-full': originalUrl(asset), ...(parsed.size ? { width: parsed.size.width, ...(parsed.size.height ? { height: parsed.size.height } : {}) } : {}) } };
     return [image];
   }
   if (!embed && IMAGE_EXT.test(parsed.target)) {

@@ -290,6 +290,115 @@ const fakeSpeech = () => {
   await context.close();
 }
 
+const zoomPages = [post, diagram].filter((u) => u && /<img|class="mermaid"/.test(html(u)));
+for (const [label, options] of [
+  ['laptop', { viewport: { width: 1366, height: 900 } }],
+  ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
+]) {
+  const context = await browser.newContext(options);
+  for (const url of zoomPages) {
+    const page = await context.newPage();
+    page.on('pageerror', (err) => problems.push(`[zoom ${label}] ${url}: page error: ${err.message}`));
+    page.on('response', (res) => {
+      if (res.url().startsWith(origin) && res.status() >= 400) problems.push(`[zoom ${label}] ${url}: HTTP ${res.status()} ${res.url()}`);
+    });
+    await page.goto(`${origin}${url}`, { waitUntil: 'networkidle' });
+    const counts = await page.evaluate(() => ({
+      images: document.querySelectorAll('.prose img').length,
+      diagrams: document.querySelectorAll('.prose figure.mermaid').length,
+      buttons: document.querySelectorAll('.prose .zoom-btn').length,
+      originals: [...document.querySelectorAll('.prose img')].filter((img) => img.dataset.full).length,
+    }));
+    if (counts.buttons !== counts.images + counts.diagrams) problems.push(`[zoom ${label}] ${url}: ${counts.buttons} buttons for ${counts.images} images and ${counts.diagrams} diagrams`);
+    if (counts.originals !== counts.images) problems.push(`[zoom ${label}] ${url}: only ${counts.originals} of ${counts.images} images link their original`);
+    const state = () =>
+      page.evaluate(() => {
+        const dialog = document.querySelector('[data-zoom]');
+        const content = dialog.querySelector('[data-zoom-content]');
+        const img = content.querySelector('img');
+        return {
+          open: dialog.open,
+          level: dialog.querySelector('[data-zoom-level]').textContent,
+          transform: content.style.transform,
+          src: img ? new URL(img.src).pathname : null,
+          natural: img ? img.naturalWidth : null,
+          svg: !!content.querySelector('svg'),
+          box: content.getBoundingClientRect().width,
+          locked: document.documentElement.classList.contains('zoom-open'),
+        };
+      });
+    const kinds = [
+      ['image', '.prose .zoom-frame:has(> img) .zoom-btn'],
+      ['diagram', '.prose .zoom-figure .zoom-btn'],
+    ];
+    for (const [kind, selector] of kinds) {
+      const btn = page.locator(selector).first();
+      if (!(await btn.count())) continue;
+      await btn.scrollIntoViewIfNeeded();
+      await btn.click({ force: true });
+      if (kind === 'image') {
+        const full = await page.locator(selector).first().evaluate((el) => el.parentElement.querySelector('img').dataset.full);
+        await page.waitForFunction((f) => new URL(document.querySelector('[data-zoom-content] img')?.src ?? 'http://x/').pathname === f, full, { timeout: 5000 }).catch(() => {});
+        const opened = await state();
+        const size = await page.evaluate((f) => new Promise((done) => { const i = new Image(); i.onload = () => done(i.naturalWidth); i.src = f; }), full);
+        if (!opened.open || opened.src !== full || opened.natural !== size) problems.push(`[zoom ${label}] ${url}: image viewer did not show the original: ${JSON.stringify({ ...opened, full, size })}`);
+      } else {
+        const opened = await state();
+        if (!opened.open || !opened.svg || opened.box < 50) problems.push(`[zoom ${label}] ${url}: diagram viewer is empty: ${JSON.stringify(opened)}`);
+      }
+      const fitted = await state();
+      if (!fitted.locked) problems.push(`[zoom ${label}] ${url}: page behind the viewer can still scroll`);
+      await page.screenshot({ path: path.join(outDir, `zoom-${label}-${kind}.png`) });
+      await page.click('[data-zoom-in]');
+      await page.click('[data-zoom-in]');
+      const bigger = await state();
+      if (parseInt(bigger.level) <= parseInt(fitted.level)) problems.push(`[zoom ${label}] ${url}: zoom in did not enlarge (${fitted.level} → ${bigger.level})`);
+      const stage = await page.locator('[data-zoom-stage]').boundingBox();
+      const cx = stage.x + stage.width / 2;
+      const cy = stage.y + stage.height / 2;
+      if (label === 'laptop') {
+        await page.mouse.move(cx, cy);
+        await page.mouse.down();
+        await page.mouse.move(cx - 120, cy - 80, { steps: 5 });
+        await page.mouse.up();
+        const dragged = await state();
+        if (dragged.transform === bigger.transform) problems.push(`[zoom ${label}] ${url}: dragging did not move the view`);
+        await page.mouse.wheel(0, 400);
+        const wheeled = await state();
+        if (parseInt(wheeled.level) >= parseInt(bigger.level)) problems.push(`[zoom ${label}] ${url}: wheel did not zoom out (${bigger.level} → ${wheeled.level})`);
+        await page.click('[data-zoom-actual]');
+        if ((await state()).level !== '100%') problems.push(`[zoom ${label}] ${url}: 1:1 did not show actual size`);
+      }
+      await page.click('[data-zoom-fit]');
+      const back = await state();
+      if (back.level !== fitted.level) problems.push(`[zoom ${label}] ${url}: Fit did not return to ${fitted.level} (got ${back.level})`);
+      if (label === 'phone') {
+        await page.touchscreen.tap(cx, cy);
+        await page.waitForTimeout(80);
+        await page.touchscreen.tap(cx, cy);
+        await page.waitForTimeout(80);
+        const tapped = await state();
+        if (tapped.level === back.level) problems.push(`[zoom ${label}] ${url}: double tap did not zoom`);
+        await page.click('[data-zoom-fit]');
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+      const closed = await state();
+      if (closed.open || closed.locked) problems.push(`[zoom ${label}] ${url}: Escape did not close the viewer`);
+    }
+    const image = page.locator('.prose img.zoom-target').first();
+    if (await image.count()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.click();
+      if (!(await state()).open) problems.push(`[zoom ${label}] ${url}: clicking the image did not open it`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+    }
+    await page.close();
+  }
+  await context.close();
+}
+
 await browser.close();
 server.close();
 console.log(`Checked ${pages.length} pages at ${viewports.length} sizes; screenshots in ${outDir}`);

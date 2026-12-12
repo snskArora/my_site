@@ -1,0 +1,441 @@
+<dialog class="zoom" data-zoom aria-label="Enlarged view" data-pagefind-ignore>
+  <div class="zoom-stage" data-zoom-stage>
+    <div class="zoom-content" data-zoom-content></div>
+  </div>
+  <div class="zoom-bar">
+    <button type="button" class="zoom-tool" data-zoom-out aria-label="Zoom out" title="Zoom out (−)">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+    </button>
+    <span class="zoom-level" data-zoom-level aria-live="polite">100%</span>
+    <button type="button" class="zoom-tool" data-zoom-in aria-label="Zoom in" title="Zoom in (+)">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+    </button>
+    <button type="button" class="zoom-tool zoom-text" data-zoom-fit title="Fit to screen (0)">Fit</button>
+    <button type="button" class="zoom-tool zoom-text" data-zoom-actual title="Actual size (1)">1:1</button>
+    <a class="zoom-tool" data-zoom-original href="#" target="_blank" rel="noopener" aria-label="Open the original file" title="Open the original file">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </a>
+    <button type="button" class="zoom-tool" data-zoom-close aria-label="Close" title="Close (Esc)">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const STEP = 1.25;
+  const EXPAND = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-zoom]');
+  const prose = document.querySelector<HTMLElement>('.prose');
+
+  if (dialog && prose) {
+    const stage = dialog.querySelector<HTMLElement>('[data-zoom-stage]')!;
+    const content = dialog.querySelector<HTMLElement>('[data-zoom-content]')!;
+    const level = dialog.querySelector<HTMLElement>('[data-zoom-level]')!;
+    const original = dialog.querySelector<HTMLAnchorElement>('[data-zoom-original]')!;
+
+    let width = 1;
+    let height = 1;
+    let scale = 1;
+    let x = 0;
+    let y = 0;
+    let touched = false;
+    let opener: HTMLElement | null = null;
+
+    const fit = () => Math.min((stage.clientWidth - 16) / width, (stage.clientHeight - 16) / height, 3);
+    const limits = () => [Math.min(fit(), 1) / 2, Math.max(fit(), 1) * 8];
+
+    function clamp() {
+      const w = width * scale;
+      const h = height * scale;
+      const sw = stage.clientWidth;
+      const sh = stage.clientHeight;
+      x = w <= sw ? (sw - w) / 2 : Math.min(0, Math.max(sw - w, x));
+      y = h <= sh ? (sh - h) / 2 : Math.min(0, Math.max(sh - h, y));
+    }
+
+    function apply() {
+      clamp();
+      content.style.width = `${width}px`;
+      content.style.height = `${height}px`;
+      content.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      level.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomTo(next: number, cx = stage.clientWidth / 2, cy = stage.clientHeight / 2) {
+      const [min, max] = limits();
+      next = Math.min(max, Math.max(min, next));
+      x = cx - ((cx - x) * next) / scale;
+      y = cy - ((cy - y) * next) / scale;
+      scale = next;
+      touched = true;
+      apply();
+    }
+
+    function reset() {
+      scale = fit();
+      touched = false;
+      apply();
+    }
+
+    function toggle(cx?: number, cy?: number) {
+      const f = fit();
+      const close = Math.abs(scale - f) < 0.01;
+      const target = Math.abs(f - 1) < 0.1 ? f * 2 : 1;
+      if (close) zoomTo(target, cx, cy);
+      else reset();
+    }
+
+    function open(source: HTMLElement, trigger: HTMLElement) {
+      opener = trigger;
+      content.replaceChildren();
+      if (source instanceof HTMLImageElement) {
+        const img = document.createElement('img');
+        const full = source.dataset.full;
+        img.alt = source.alt;
+        img.src = source.currentSrc || source.src;
+        img.draggable = false;
+        width = Number(source.getAttribute('width')) || source.naturalWidth || 800;
+        height = Number(source.getAttribute('height')) || source.naturalHeight || 600;
+        if (full) {
+          const loader = new Image();
+          loader.onload = () => {
+            if (!content.contains(img)) return;
+            const before = width;
+            img.src = full;
+            width = loader.naturalWidth;
+            height = loader.naturalHeight;
+            if (touched) scale = (scale * before) / width;
+            else scale = fit();
+            apply();
+          };
+          loader.src = full;
+        }
+        original.href = full || img.src;
+        original.hidden = false;
+        content.append(img);
+      } else {
+        const svg = [...source.querySelectorAll<SVGSVGElement>('svg')].find((s) => s.getClientRects().length) ?? source.querySelector('svg');
+        if (!svg) return;
+        const copy = svg.cloneNode(true) as SVGSVGElement;
+        const box = svg.viewBox.baseVal;
+        width = box?.width || svg.getBoundingClientRect().width;
+        height = box?.height || svg.getBoundingClientRect().height;
+        copy.removeAttribute('style');
+        copy.setAttribute('width', String(width));
+        copy.setAttribute('height', String(height));
+        original.hidden = true;
+        content.append(copy);
+      }
+      document.documentElement.classList.add('zoom-open');
+      dialog!.showModal();
+      reset();
+    }
+
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('zoom-open');
+      content.replaceChildren();
+      opener?.focus();
+    });
+
+    dialog.querySelector('[data-zoom-in]')!.addEventListener('click', () => zoomTo(scale * STEP));
+    dialog.querySelector('[data-zoom-out]')!.addEventListener('click', () => zoomTo(scale / STEP));
+    dialog.querySelector('[data-zoom-fit]')!.addEventListener('click', reset);
+    dialog.querySelector('[data-zoom-actual]')!.addEventListener('click', () => zoomTo(1));
+    dialog.querySelector('[data-zoom-close]')!.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const pan = 60;
+      const keys: Record<string, () => void> = {
+        '+': () => zoomTo(scale * STEP),
+        '=': () => zoomTo(scale * STEP),
+        '-': () => zoomTo(scale / STEP),
+        '0': reset,
+        '1': () => zoomTo(1),
+        ArrowLeft: () => ((x += pan), apply()),
+        ArrowRight: () => ((x -= pan), apply()),
+        ArrowUp: () => ((y += pan), apply()),
+        ArrowDown: () => ((y -= pan), apply()),
+      };
+      const action = keys[event.key];
+      if (!action) return;
+      event.preventDefault();
+      action();
+    });
+
+    stage.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        zoomTo(scale * Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.05 : 0.002)), event.clientX - rect.left, event.clientY - rect.top);
+      },
+      { passive: false },
+    );
+
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinch: { distance: number; scale: number } | undefined;
+    let lastTap = { time: 0, x: 0, y: 0 };
+    let tappedAt = 0;
+    let moved = false;
+
+    const local = (event: PointerEvent) => {
+      const rect = stage.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    };
+    const spread = () => {
+      const [a, b] = [...pointers.values()];
+      return { distance: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+    };
+
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      stage.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, local(event));
+      moved = false;
+      if (pointers.size === 2) pinch = { distance: spread().distance, scale };
+      stage.classList.add('is-dragging');
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      const prev = pointers.get(event.pointerId);
+      if (!prev) return;
+      const now = local(event);
+      pointers.set(event.pointerId, now);
+      if (pointers.size >= 2 && pinch) {
+        const { distance, cx, cy } = spread();
+        if (pinch.distance > 0) zoomTo((pinch.scale * distance) / pinch.distance, cx, cy);
+        moved = true;
+        return;
+      }
+      const dx = now.x - prev.x;
+      const dy = now.y - prev.y;
+      if (Math.abs(dx) + Math.abs(dy) > 0) {
+        if (Math.hypot(dx, dy) > 2) moved = true;
+        x += dx;
+        y += dy;
+        apply();
+      }
+    });
+
+    const release = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return;
+      const at = pointers.get(event.pointerId)!;
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinch = undefined;
+      if (!pointers.size) stage.classList.remove('is-dragging');
+      if (event.type !== 'pointerup' || event.pointerType === 'mouse' || moved) return;
+      const now = performance.now();
+      if (now - lastTap.time < 320 && Math.hypot(at.x - lastTap.x, at.y - lastTap.y) < 30) {
+        toggle(at.x, at.y);
+        tappedAt = now;
+        lastTap = { time: 0, x: 0, y: 0 };
+      } else lastTap = { time: now, x: at.x, y: at.y };
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+
+    stage.addEventListener('dblclick', (event) => {
+      if (performance.now() - tappedAt < 600) return;
+      const rect = stage.getBoundingClientRect();
+      toggle(event.clientX - rect.left, event.clientY - rect.top);
+    });
+
+    window.addEventListener('resize', () => {
+      if (!dialog.open) return;
+      if (touched) apply();
+      else reset();
+    });
+
+    function button(label: string): HTMLButtonElement {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'zoom-btn';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      btn.innerHTML = EXPAND;
+      return btn;
+    }
+
+    for (const img of prose.querySelectorAll<HTMLImageElement>('img')) {
+      const frame = document.createElement('span');
+      frame.className = 'zoom-frame';
+      img.replaceWith(frame);
+      const btn = button('Enlarge image');
+      frame.append(img, btn);
+      btn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        open(img, btn);
+      });
+      if (!img.closest('a')) {
+        img.classList.add('zoom-target');
+        img.addEventListener('click', () => open(img, btn));
+      }
+    }
+
+    for (const figure of prose.querySelectorAll<HTMLElement>('figure.mermaid')) {
+      const frame = document.createElement('div');
+      frame.className = 'zoom-frame zoom-figure';
+      figure.replaceWith(frame);
+      const btn = button('Enlarge diagram');
+      frame.append(figure, btn);
+      btn.addEventListener('click', () => open(figure, btn));
+      figure.classList.add('zoom-target');
+      figure.addEventListener('click', (event) => {
+        if (!(event.target as Element).closest('a')) open(figure, btn);
+      });
+    }
+  }
+</script>
+
+<style is:global>
+  .prose .zoom-frame {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1.6em auto;
+  }
+
+  .prose .zoom-frame > img {
+    margin: 0;
+  }
+
+  .prose .zoom-figure {
+    width: auto;
+  }
+
+  .prose .zoom-figure > figure.mermaid {
+    margin: 0;
+  }
+
+  .prose .zoom-target {
+    cursor: zoom-in;
+  }
+
+  .zoom-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s;
+  }
+
+  .zoom-frame:hover > .zoom-btn,
+  .zoom-btn:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .zoom-btn {
+      opacity: 0;
+    }
+  }
+
+  html.zoom-open {
+    overflow: hidden;
+  }
+
+  .zoom {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .zoom::backdrop {
+    background: var(--bg);
+  }
+
+  .zoom-stage {
+    position: absolute;
+    inset: 3.75rem 0 0;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .zoom-stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .zoom-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  .zoom-content > img,
+  .zoom-content > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .zoom-bar {
+    position: absolute;
+    top: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font-size: 0.85rem;
+  }
+
+  .zoom-tool {
+    display: grid;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.4rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .zoom-tool:hover {
+    background: var(--bg-soft);
+  }
+
+  .zoom-tool[hidden] {
+    display: none;
+  }
+
+  .zoom-level {
+    min-width: 3.4rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

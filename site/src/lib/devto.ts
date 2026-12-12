@@ -10,6 +10,7 @@ import { visit } from 'unist-util-visit';
 import { MARKER, splitFirstLine, trimTitle } from '../plugins/remark-callouts';
 import { remarkObsidian } from '../plugins/remark-obsidian';
 import { config } from './config';
+import { contentType } from './originals';
 import { loadSite, splitFrontmatter, type Note } from './content';
 import { renderMermaidPng } from './mermaid';
 
@@ -30,22 +31,9 @@ export interface DevtoExport {
   posts: DevtoPost[];
 }
 
-const CONTENT_TYPES: Record<string, string> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.avif': 'image/avif',
-  '.svg': 'image/svg+xml',
-  '.bmp': 'image/bmp',
-  '.tif': 'image/tiff',
-  '.tiff': 'image/tiff',
-};
-
 export const filesBase = `${config.basePath}/devto/files`;
 export const absolute = (pathname: string) => new URL(pathname, config.siteUrl).href;
-export const contentType = (name: string) => CONTENT_TYPES[path.extname(name).toLowerCase()] ?? 'application/octet-stream';
+export { contentType };
 const sha = (data: string | Buffer, length: number) => crypto.createHash('sha256').update(data).digest('hex').slice(0, length);
 
 // dev.to takes up to 4 tags, lowercase letters and digits only.

@@ -157,6 +157,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         site: ${{ fromJSON(needs.prepare.outputs.sites) }}
     steps:
@@ -182,8 +183,16 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${GITHUB_REPOSITORY#*/}/${SITE}"
           tag="${VERSION%-*}"
-          docker build --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.version=${VERSION}" -t "${image}:${tag}" .
-          docker push "${image}:${tag}"
+          docker buildx create --use --driver docker-container --driver-opt image=docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+          for attempt in 1 2 3; do
+            if docker buildx build --provenance=false --sbom=false --build-arg SOURCE_DATE_EPOCH=0 \
+              --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.version=${VERSION}" \
+              --output "type=image,name=${image}:${tag},push=true,rewrite-timestamp=true" .; then
+              exit 0
+            fi
+            [ "$attempt" -lt 3 ] && echo "::warning::Image upload attempt ${attempt} failed; retrying in 20 s" && sleep 20
+          done
+          exit 1
 
       - name: Keep the newest 5 images
         continue-on-error: true

@@ -4,6 +4,7 @@ import '../../../styles/prose.css';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import SortControl from '../../../components/SortControl.astro';
 import Tree from '../../../components/Tree.astro';
+import Zoom from '../../../components/Zoom.astro';
 import Base from '../../../layouts/Base.astro';
 import { allSeries, countPosts, loadSite, type Series } from '../../../lib/content';
 import { config } from '../../../lib/config';
@@ -43,6 +44,7 @@ const total = countPosts(series);
       <Tree series={series} />
     </section>
   </div>
+  <Zoom />
 </Base>
 
 <style>

@@ -21,6 +21,7 @@ const sectionRoutes: AstroIntegration = {
         ['/series/[...path]', 'series/[...path].astro'],
         ['/tags/[tag]', 'tags/[tag].astro'],
         ['/rss.xml', 'rss.xml.ts'],
+        ['/originals/[file]', 'originals.ts'],
       ];
       if (config.copy.crossposted) routes.push(['/devto/posts.json', 'devto/posts.json.ts'], ['/devto/files/[file]', 'devto/[file].ts']);
       for (const [pattern, entry] of routes) {
@@ -70,7 +71,7 @@ export default defineConfig({
         borderRadius: '0.5rem',
       },
     }),
-    sitemap({ filter: (page) => !page.includes('/og/') && !page.includes('/devto/') }),
+    sitemap({ filter: (page) => !page.includes('/og/') && !page.includes('/devto/') && !page.includes('/originals/') }),
   ],
   security: {
     csp: {

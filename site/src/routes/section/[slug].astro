@@ -4,6 +4,7 @@ import '../../styles/prose.css';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Listen from '../../components/Listen.astro';
 import Toc from '../../components/Toc.astro';
+import Zoom from '../../components/Zoom.astro';
 import Base from '../../layouts/Base.astro';
 import { config } from '../../lib/config';
 import { loadSite, neighbours, type Note } from '../../lib/content';
@@ -94,6 +95,7 @@ const showUpdated = !sameDay(note.published, note.updated);
       <Toc headings={note.headings} />
     </aside>
   </div>
+  <Zoom />
 </Base>
 
 <style>
