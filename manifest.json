@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "d4cb438203a7687d12781f377d1e0ea707bf321c"
+    "commit": "8521fe9a4388bc180eea1b35b1d14b820542e0a5"
   },
   "folders": [
     "posts",
@@ -122,6 +122,41 @@
       "id": "d02940",
       "published": "2026-12-12T01:18:41+05:30",
       "updated": "2026-12-13T18:25:21+05:30"
+    },
+    "posts/haulpass/_landing.md": {
+      "id": "51009c",
+      "published": "2026-12-17T19:14:04+05:30",
+      "updated": "2026-12-17T19:14:04+05:30"
+    },
+    "posts/haulpass/⛵ Episode 4 - Eight Sails, No Wind.md": {
+      "id": "744e29",
+      "published": "2026-12-17T19:14:04+05:30",
+      "updated": "2026-12-17T19:14:04+05:30"
+    },
+    "posts/haulpass/🌊 Episode 6 - Dead in the Water.md": {
+      "id": "664e75",
+      "published": "2026-12-17T19:14:04+05:30",
+      "updated": "2026-12-17T19:14:04+05:30"
+    },
+    "posts/haulpass/🔒 Episode 5 - Stuck in the Lock.md": {
+      "id": "12b556",
+      "published": "2026-12-17T19:14:04+05:30",
+      "updated": "2026-12-17T19:14:04+05:30"
+    },
+    "posts/haulpass/🚢 Episode 1 - We're Going to Need a Bigger Boat.md": {
+      "id": "f4b36e",
+      "published": "2026-12-17T19:14:04+05:30",
+      "updated": "2026-12-17T19:14:04+05:30"
+    },
+    "posts/haulpass/🛃 Episode 3 - Nothing to Declare.md": {
+      "id": "e1ef7e",
+      "published": "2026-12-17T19:14:04+05:30",
+      "updated": "2026-12-17T19:14:04+05:30"
+    },
+    "posts/haulpass/🧨 Episode 2 - Scuttling My Own Ship.md": {
+      "id": "05d9cd",
+      "published": "2026-12-17T19:14:04+05:30",
+      "updated": "2026-12-17T19:14:04+05:30"
     },
     "learningDocs/GPS Data Formats Deep Dive.md": {
       "id": "63d467",
