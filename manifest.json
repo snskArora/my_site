@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "0f6a285438dfda46d5f5e9553a838835308e8e48"
+    "commit": "98fc3fc7520cb3914a430958f61c40f81ac745f7"
   },
   "folders": [
     "posts",
@@ -2186,242 +2186,277 @@
     "learningDocs/Networking/01 - How a Packet Travels.md": {
       "id": "2bff09",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
     "learningDocs/Networking/02 - Bits, Signals and the Physical Link.md": {
       "id": "9ed0b5",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
     "learningDocs/Networking/03 - Ethernet Frames and MAC Addressing.md": {
       "id": "902f89",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
     "learningDocs/Networking/04 - Switching, VLANs and Loop Prevention.md": {
       "id": "a528fe",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
     "learningDocs/Networking/05 - ARP and Neighbor Discovery.md": {
       "id": "aeb830",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
     "learningDocs/Networking/06 - Wi-Fi and Cellular Links.md": {
       "id": "f39b33",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
-    "learningDocs/Networking/07 - IPv4.md": {
-      "id": "cc9683",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+    "learningDocs/Networking/07 - Link-Layer Security.md": {
+      "id": "6164d6",
+      "published": "2026-12-25T02:48:12+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
     },
-    "learningDocs/Networking/08 - IPv6.md": {
-      "id": "b2c7d2",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/09 - ICMP, Path MTU and Fragmentation.md": {
-      "id": "384d9d",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/10 - IP Forwarding and Route Lookup.md": {
-      "id": "d3eca9",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/11 - Routing Inside a Network - OSPF, IS-IS and BFD.md": {
-      "id": "873a8d",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/12 - BGP and How the Internet Is Wired.md": {
-      "id": "5e9ad3",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/13 - NAT, Firewalls and Middleboxes.md": {
-      "id": "9b74ee",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/14 - Tunnels and Overlays.md": {
-      "id": "a4493d",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/15 - The Linux Packet Path.md": {
-      "id": "ee51da",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/16 - Sockets and IO Models.md": {
-      "id": "97ed44",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/17 - Kernel Bypass and Programmable Data Planes.md": {
-      "id": "729d87",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/18 - Queues, Scheduling and QoS.md": {
-      "id": "e0424e",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/19 - UDP and Datagram Transport.md": {
-      "id": "9caa31",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/20 - TCP Connections and State.md": {
-      "id": "8e1696",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/21 - TCP Reliability and Flow Control.md": {
-      "id": "cbb526",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/22 - Congestion Control.md": {
-      "id": "628207",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/23 - SCTP, MPTCP and Other Transports.md": {
-      "id": "3e6795",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/24 - QUIC.md": {
-      "id": "f3a93a",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/25 - Cryptography for Protocol Designers.md": {
-      "id": "196433",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/26 - TLS 1.3, Certificates and DTLS.md": {
-      "id": "a44ea2",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/27 - DNS.md": {
-      "id": "b7dc8a",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/28 - DHCP, NTP and PTP.md": {
-      "id": "7c5179",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/29 - HTTP Semantics and HTTP 1.1.md": {
-      "id": "782b80",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/30 - HTTP 2 and HTTP 3.md": {
-      "id": "b0aa96",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/31 - RPC, Messaging and Real-Time Protocols.md": {
-      "id": "9d4293",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/32 - Serialization and Wire Formats.md": {
-      "id": "fec681",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/33 - Load Balancing and Proxies.md": {
-      "id": "18797f",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/34 - Datacenter Networks.md": {
-      "id": "91acf4",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/35 - Container and Cloud Networking.md": {
-      "id": "70cdb3",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/36 - Measuring and Debugging Networks.md": {
-      "id": "95c6a0",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/37 - Protocol Design - Principles.md": {
-      "id": "f6e2c3",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/38 - Protocol Design - Reliability, Performance and Security.md": {
-      "id": "536b66",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/39 - Protocol Case Studies.md": {
-      "id": "89e267",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/40 - Specifying, Testing and Deploying a Protocol.md": {
-      "id": "8dd9e9",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/41 - Implementing a Protocol.md": {
-      "id": "3f7843",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/42 - State Replication, Consensus and Storage Protocols.md": {
-      "id": "81e145",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/43 - Forward Error Correction and Network Coding.md": {
-      "id": "0d3a25",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/44 - Peer-to-Peer and Overlay Networks.md": {
-      "id": "490bfc",
-      "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
-    },
-    "learningDocs/Networking/45 - Constrained-Device Networking.md": {
+    "learningDocs/Networking/08 - Constrained-Device Networking.md": {
       "id": "58ec85",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
-    "learningDocs/Networking/46 - Datacenter Transports.md": {
-      "id": "8b0815",
+    "learningDocs/Networking/09 - IPv4.md": {
+      "id": "cc9683",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
-    "learningDocs/Networking/47 - Carrier and WAN Networks.md": {
+    "learningDocs/Networking/10 - IPv6.md": {
+      "id": "b2c7d2",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/11 - ICMP, Path MTU and Fragmentation.md": {
+      "id": "384d9d",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/12 - IP Forwarding and Route Lookup.md": {
+      "id": "d3eca9",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/13 - Routing Inside a Network - OSPF, IS-IS and BFD.md": {
+      "id": "873a8d",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/14 - BGP and How the Internet Is Wired.md": {
+      "id": "5e9ad3",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/15 - NAT, Firewalls and Middleboxes.md": {
+      "id": "9b74ee",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/16 - Tunnels and Overlays.md": {
+      "id": "a4493d",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/17 - Carrier and WAN Networks.md": {
       "id": "f1f33e",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/18 - The Linux Packet Path.md": {
+      "id": "ee51da",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/19 - Sockets and IO Models.md": {
+      "id": "97ed44",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/20 - Kernel Bypass and Programmable Data Planes.md": {
+      "id": "729d87",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/21 - Queues, Scheduling and QoS.md": {
+      "id": "e0424e",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/22 - UDP and Datagram Transport.md": {
+      "id": "9caa31",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/23 - TCP Connections and State.md": {
+      "id": "8e1696",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/24 - TCP Reliability and Flow Control.md": {
+      "id": "cbb526",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/25 - Congestion Control.md": {
+      "id": "628207",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/26 - SCTP, MPTCP and Other Transports.md": {
+      "id": "3e6795",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/27 - QUIC.md": {
+      "id": "f3a93a",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/28 - Forward Error Correction and Network Coding.md": {
+      "id": "0d3a25",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/29 - Delay-Tolerant Networking.md": {
+      "id": "a02e6b",
+      "published": "2026-12-25T02:48:12+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/30 - Cryptography for Protocol Designers.md": {
+      "id": "196433",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/31 - TLS 1.3, Certificates and DTLS.md": {
+      "id": "a44ea2",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/32 - Application Security Objects and Group Keys.md": {
+      "id": "13389f",
+      "published": "2026-12-25T02:48:12+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/33 - DNS.md": {
+      "id": "b7dc8a",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/34 - DHCP, NTP and PTP.md": {
+      "id": "7c5179",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/35 - HTTP Semantics and HTTP 1.1.md": {
+      "id": "782b80",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/36 - HTTP 2 and HTTP 3.md": {
+      "id": "b0aa96",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/37 - RPC, Messaging and Real-Time Protocols.md": {
+      "id": "9d4293",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/38 - Serialization and Wire Formats.md": {
+      "id": "fec681",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/39 - Peer-to-Peer and Overlay Networks.md": {
+      "id": "490bfc",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/40 - Anonymity Overlays.md": {
+      "id": "bbc55b",
+      "published": "2026-12-25T02:48:12+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/41 - Load Balancing and Proxies.md": {
+      "id": "18797f",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/42 - Datacenter Networks.md": {
+      "id": "91acf4",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/43 - Datacenter Transports.md": {
+      "id": "8b0815",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/44 - Container and Cloud Networking.md": {
+      "id": "70cdb3",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/45 - Management and Telemetry Protocols.md": {
+      "id": "6f2897",
+      "published": "2026-12-25T02:48:12+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/46 - Measuring and Debugging Networks.md": {
+      "id": "95c6a0",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/47 - State Replication, Consensus and Storage Protocols.md": {
+      "id": "81e145",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/48 - Byzantine and Leaderless Consensus and Distributed Transactions.md": {
+      "id": "380507",
+      "published": "2026-12-25T02:48:12+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/49 - Durable State - Write-Ahead Logs and Crash Recovery.md": {
+      "id": "477c95",
+      "published": "2026-12-25T02:48:12+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/50 - Protocol Design - Principles.md": {
+      "id": "f6e2c3",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/51 - Protocol Design - Reliability, Performance and Security.md": {
+      "id": "536b66",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/52 - Protocol Case Studies.md": {
+      "id": "89e267",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/53 - Specifying, Testing and Deploying a Protocol.md": {
+      "id": "8dd9e9",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
+    },
+    "learningDocs/Networking/54 - Implementing a Protocol.md": {
+      "id": "3f7843",
+      "published": "2026-12-24T22:03:15+05:30",
+      "updated": "2026-12-25T02:48:12+05:30"
     },
     "learningDocs/Networking/_landing.md": {
       "id": "569ece",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-24T22:03:15+05:30"
+      "updated": "2026-12-25T02:48:12+05:30"
     },
     "learningDocs/Trino/01 - How Trino Works.md": {
       "id": "eb219b",

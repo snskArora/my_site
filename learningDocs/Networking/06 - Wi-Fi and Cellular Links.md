@@ -34,7 +34,7 @@ The most useful sentence in this file: **on a wireless path, delay is a poor sig
 
 Ethernet framing is in [[03 - Ethernet Frames and MAC Addressing]]. Bit errors and line rates are in [[02 - Bits, Signals and the Physical Link]].
 
-Two later files go further: [[45 - Constrained-Device Networking]] covers low-power links and header compression, and [[47 - Carrier and WAN Networks]] covers broadband and satellite access.
+Two later files go further: [[08 - Constrained-Device Networking]] covers low-power links and header compression, and [[17 - Carrier and WAN Networks]] covers broadband and satellite access.
 
 ## Why radio links retransmit locally
 
@@ -131,7 +131,7 @@ Two consequences matter to upper layers. First, each access costs time that does
 
 *AIFS* (Arbitration Interframe Space) is the fixed part of the wait. Shorter waits win more often, but not always. RFC 8325 section 2 says that 802.11 therefore cannot provide strict priority or a guaranteed bandwidth. The small windows also mean that many voice-class senders collide more.
 
-The category is normally chosen from the DSCP field of the IP header (the six-bit traffic class, see [[18 - Queues, Scheduling and QoS]]). A common default takes the top three bits of the DSCP. RFC 8325 recommends a better mapping, because with the simple default, voice traffic marked EF lands in the video category. Linux v7.4 special-cases EF (DSCP 46) and gives it user priority 6, voice, in `cfg80211_classify8021d()`.
+The category is normally chosen from the DSCP field of the IP header (the six-bit traffic class, see [[21 - Queues, Scheduling and QoS]]). A common default takes the top three bits of the DSCP. RFC 8325 recommends a better mapping, because with the simple default, voice traffic marked EF lands in the video category. Linux v7.4 special-cases EF (DSCP 46) and gives it user priority 6, voice, in `cfg80211_classify8021d()`.
 
 ### Rate adaptation
 
@@ -295,9 +295,9 @@ The contrast between rows 1 and 9 is the lesson. Voice accepts 1% loss for less 
 | N-PDU number | 8 | appear together if any of E, S or PN is set |
 | Next extension header type | 8 | 0 means none |
 
-The TEID is the important idea. The receiver chooses it, and it alone identifies the tunnel. The kernel's `Documentation/networking/gtp.rst` stresses that the source IP address and port have no meaning for finding the tunnel. This lets the far end change during handover without breaking the session. The same idea appears in QUIC connection IDs ([[24 - QUIC]]).
+The TEID is the important idea. The receiver chooses it, and it alone identifies the tunnel. The kernel's `Documentation/networking/gtp.rst` stresses that the source IP address and port have no meaning for finding the tunnel. This lets the far end change during handover without breaking the session. The same idea appears in QUIC connection IDs ([[27 - QUIC]]).
 
-GTP-U has no authentication or encryption of its own, as the field list shows. Operators protect it with separate means such as IPsec. More on tunnels is in [[14 - Tunnels and Overlays]].
+GTP-U has no authentication or encryption of its own, as the field list shows. Operators protect it with separate means such as IPsec. More on tunnels is in [[16 - Tunnels and Overlays]].
 
 ### Handover
 
@@ -338,9 +338,9 @@ So the round-trip time after silence is not the round-trip time during a transfe
 
 ### Addresses and carrier NAT
 
-IPv4 addresses are scarce, so many operators share public ones among subscribers with *CGN* (carrier-grade NAT). RFC 6598 reserves 100.64.0.0/10 for the space between the subscriber and the CGN. RFC 6888 (BCP 127) sets requirements, including a per-subscriber limit on ports. IPv6-only access with translation to IPv4 is also common; see [[08 - IPv6]].
+IPv4 addresses are scarce, so many operators share public ones among subscribers with *CGN* (carrier-grade NAT). RFC 6598 reserves 100.64.0.0/10 for the space between the subscriber and the CGN. RFC 6888 (BCP 127) sets requirements, including a per-subscriber limit on ports. IPv6-only access with translation to IPv4 is also common; see [[10 - IPv6]].
 
-The 3GPP architecture does not require a NAT. Whether one exists is a deployment choice (RFC 6459 section 8.4). Assume there is one, plus a stateful firewall that drops unsolicited inbound packets. Behaviour and timeouts are covered in [[13 - NAT, Firewalls and Middleboxes]].
+The 3GPP architecture does not require a NAT. Whether one exists is a deployment choice (RFC 6459 section 8.4). Assume there is one, plus a stateful firewall that drops unsolicited inbound packets. Behaviour and timeouts are covered in [[15 - NAT, Firewalls and Middleboxes]].
 
 ## MTU on wireless links
 
@@ -350,7 +350,7 @@ The 3GPP architecture does not require a NAT. Whether one exists is a deployment
 
 A UE might not use the value. Clause 5.6.10.4 gives the case where the radio modem and the host are separate devices, such as a laptop behind a phone. And oversized packets may not fail visibly: TS 29.281 clause 4.2.4 requires the tunnel sender to fragment the *outer* packet when needed. Your packet is then carried as two fragments, and losing either one loses the whole packet.
 
-Path MTU discovery is in [[09 - ICMP, Path MTU and Fragmentation]].
+Path MTU discovery is in [[11 - ICMP, Path MTU and Fragmentation]].
 
 ## Low-power links, briefly
 
@@ -395,7 +395,7 @@ RFC 3819 section 8.5.1 gives a simple upper bound for one Reno-style TCP flow: `
 | 10^-2 (no link repair) | `0.93 x 11680 / (0.05 x 0.1)` | about 2.2 Mbit/s |
 | 10^-8 (after link repair) | `0.93 x 11680 / (0.05 x 0.0001)` | about 2170 Mbit/s |
 
-The cost is that about 1 packet in 100 is late by at least one link retry. Real radio loss comes in bursts, not independently, so real links do worse than this. Newer congestion controllers follow different formulas ([[22 - Congestion Control]]).
+The cost is that about 1 packet in 100 is late by at least one link retry. Real radio loss comes in bursts, not independently, so real links do worse than this. Newer congestion controllers follow different formulas ([[25 - Congestion Control]]).
 
 ### 2. Why aggregation exists
 
@@ -568,11 +568,11 @@ A protected QoS data frame from a station to an AP, header only:
 
 10. **Assume a path MTU below 1500, and start low.** Decision: begin at a size that fits 1280-byte packets, and probe upwards. Trade-off: some header overhead at first. Evidence: annex J of TS 23.501, and the 1200-byte minimum datagram in RFC 9000 section 14.
 
-11. **Accept congestion signals that are not loss or delay.** Decision: support ECN feedback. Trade-off: it needs support in the network and in the receiver. Evidence: 5G specifies ECN marking for L4S at the gNB or the UPF, per QoS flow (TS 23.501 clause 5.37.3). It is optional ("may be supported"), so do not depend on it. L4S is covered in [[18 - Queues, Scheduling and QoS]].
+11. **Accept congestion signals that are not loss or delay.** Decision: support ECN feedback. Trade-off: it needs support in the network and in the receiver. Evidence: 5G specifies ECN marking for L4S at the gNB or the UPF, per QoS flow (TS 23.501 clause 5.37.3). It is optional ("may be supported"), so do not depend on it. L4S is covered in [[21 - Queues, Scheduling and QoS]].
 
 12. **Keep transport streams independent, but expect shared stalls.** Decision: independent streams avoid blocking caused by your own retransmissions. Trade-off: they cannot avoid blocking in a link reorder buffer below you. Evidence: the 100 ms release timeout in mac80211 and the `t-Reordering` range in TS 38.331.
 
-**Rule of thumb** for a new protocol: test it with 1% random loss, a 500 ms total freeze, a tenfold drop in rate, an address change in mid-transfer, and a 1280-byte path. These five cover most of this file. They can be emulated on one machine; see [[36 - Measuring and Debugging Networks]].
+**Rule of thumb** for a new protocol: test it with 1% random loss, a 500 ms total freeze, a tenfold drop in rate, an address change in mid-transfer, and a 1280-byte path. These five cover most of this file. They can be emulated on one machine; see [[46 - Measuring and Debugging Networks]].
 
 ## Failure modes
 
@@ -711,4 +711,4 @@ Paper (measurement only): T. Høiland-Jørgensen, M. Kazior, D. Täht, P. Hurtig
 > 7. Link repair can delay one packet while many others pass, so the count is highly variable and grows with speed. The delay itself is usually shorter than one round trip.
 > 8. The phone is asleep or in an idle state between pings, so each ping waits for a wake-up or for paging and a radio connection. During a download the radio stays active.
 
-**Next:** [[07 - IPv4]]
+**Next:** [[07 - Link-Layer Security]]

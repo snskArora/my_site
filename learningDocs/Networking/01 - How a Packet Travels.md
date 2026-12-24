@@ -24,28 +24,28 @@ The most useful idea in this file is **scope**: how far each header travels befo
 - The TCP header lives from one TCP endpoint to the other, which may be a load balancer rather than the server.
 - The TLS encryption lives between the two holders of the keys, and nothing between them can read or change it unnoticed.
 
-If you know the scope of a header, you know who can read it, who can change it, and who will break if you change its format. That is why scope is the first question for a protocol designer. The principles are developed in [[37 - Protocol Design - Principles]]; this file supplies the vocabulary for the whole series.
+If you know the scope of a header, you know who can read it, who can change it, and who will break if you change its format. That is why scope is the first question for a protocol designer. The principles are developed in [[50 - Protocol Design - Principles]]; this file supplies the vocabulary for the whole series.
 
 ## Vocabulary for the whole series
 
 | Term | Meaning in this series | Deeper in |
 |---|---|---|
 | Host | A device that runs applications and sends or receives packets for itself. | this file |
-| Router | A device that forwards IP packets not addressed to itself. | [[10 - IP Forwarding and Route Lookup]] |
+| Router | A device that forwards IP packets not addressed to itself. | [[12 - IP Forwarding and Route Lookup]] |
 | Switch | A device that forwards Ethernet frames by MAC address, without changing the IP packet inside. | [[04 - Switching, VLANs and Loop Prevention]] |
-| Middlebox | A device on the path that does more than standard IP forwarding, such as a NAT, a firewall or a load balancer (RFC 3234). | [[13 - NAT, Firewalls and Middleboxes]] |
+| Middlebox | A device on the path that does more than standard IP forwarding, such as a NAT, a firewall or a load balancer (RFC 3234). | [[15 - NAT, Firewalls and Middleboxes]] |
 | Link | One layer 2 network: the set of devices reachable without passing through a router. | [[03 - Ethernet Frames and MAC Addressing]] |
 | Hop | One step from one IP device to the next. | this file |
-| Path | The sequence of routers that packets from one host to another cross at a given moment. It is one-directional (RFC 1122, section 1.3.3). | [[12 - BGP and How the Internet Is Wired]] |
+| Path | The sequence of routers that packets from one host to another cross at a given moment. It is one-directional (RFC 1122, section 1.3.3). | [[14 - BGP and How the Internet Is Wired]] |
 | Header | Bytes a layer puts in front of its payload to do its job. | this file |
 | Trailer | Bytes a layer puts after its payload, such as Ethernet's frame check sequence. | [[03 - Ethernet Frames and MAC Addressing]] |
 | Payload | What a layer carries without interpreting it. One layer's payload is the next layer's header plus payload. | this file |
-| MTU (maximum transmission unit) | The largest packet, IP header included, that a link can carry. It does not count the Ethernet header. | [[09 - ICMP, Path MTU and Fragmentation]] |
-| Path MTU | The smallest MTU of all links on a path. | [[09 - ICMP, Path MTU and Fragmentation]] |
+| MTU (maximum transmission unit) | The largest packet, IP header included, that a link can carry. It does not count the Ethernet header. | [[11 - ICMP, Path MTU and Fragmentation]] |
+| Path MTU | The smallest MTU of all links on a path. | [[11 - ICMP, Path MTU and Fragmentation]] |
 | 5-tuple | Protocol, source address, source port, destination address, destination port. | this file |
 | Flow | Packets sharing the same 5-tuple. | this file |
-| RTT (round-trip time) | The time for a packet to reach the other end and an answer to come back. | [[21 - TCP Reliability and Flow Control]] |
-| Wire image | What a protocol looks like to an observer who does not take part in it. | [[37 - Protocol Design - Principles]] |
+| RTT (round-trip time) | The time for a packet to reach the other end and an answer to come back. | [[24 - TCP Reliability and Flow Control]] |
+| Wire image | What a protocol looks like to an observer who does not take part in it. | [[50 - Protocol Design - Principles]] |
 
 ### Names of the unit at each layer
 
@@ -56,7 +56,7 @@ If you know the scope of a header, you know who can read it, who can change it, 
 | Transport (L4) | Segment for TCP, datagram for UDP | TCP segment |
 | Application (L7) | Message | HTTP request |
 
-Older texts use these words slightly differently, so be ready to translate. RFC 1122 (section 1.3.3) calls the complete IP unit a "datagram" and uses "packet" for what is passed to the link layer, which may be a whole datagram or one fragment of it. It also uses "message" for a transport unit. In this series "message" means an application unit, and "datagram" is used at the IP layer only where the difference between a whole datagram and a fragment matters. Newer protocols add their own names: QUIC (a UDP-based transport, see [[24 - QUIC]]) has QUIC packets, and one UDP datagram can hold several of them (RFC 9000, section 12). HTTP/2 calls its internal units "frames" too, and those have nothing to do with Ethernet frames.
+Older texts use these words slightly differently, so be ready to translate. RFC 1122 (section 1.3.3) calls the complete IP unit a "datagram" and uses "packet" for what is passed to the link layer, which may be a whole datagram or one fragment of it. It also uses "message" for a transport unit. In this series "message" means an application unit, and "datagram" is used at the IP layer only where the difference between a whole datagram and a fragment matters. Newer protocols add their own names: QUIC (a UDP-based transport, see [[27 - QUIC]]) has QUIC packets, and one UDP datagram can hold several of them (RFC 9000, section 12). HTTP/2 calls its internal units "frames" too, and those have nothing to do with Ethernet frames.
 
 ## Layers in theory and in practice
 
@@ -89,10 +89,10 @@ The layer numbers describe roles, not a law. Many successful protocols straddle 
 | Protocol | Why it does not fit cleanly | Covered in |
 |---|---|---|
 | ARP (Address Resolution Protocol, finds the MAC address for an IPv4 address) | Carried directly in Ethernet frames like an L3 protocol, but it only serves the link. | [[05 - ARP and Neighbor Discovery]] |
-| ICMP (Internet Control Message Protocol, IP's error reporting) | Carried inside IP like a transport, but RFC 1122 calls it an integral part of IP. | [[09 - ICMP, Path MTU and Fragmentation]] |
-| TLS (Transport Layer Security) | Runs above TCP but below HTTP. It serves the application and is not one. | [[26 - TLS 1.3, Certificates and DTLS]] |
-| QUIC | A full transport with encryption built in, carried inside another transport, UDP. | [[24 - QUIC]] |
-| VXLAN (Virtual Extensible LAN) | Puts an Ethernet frame inside a UDP datagram, so L2 runs above L4. | [[14 - Tunnels and Overlays]] |
+| ICMP (Internet Control Message Protocol, IP's error reporting) | Carried inside IP like a transport, but RFC 1122 calls it an integral part of IP. | [[11 - ICMP, Path MTU and Fragmentation]] |
+| TLS (Transport Layer Security) | Runs above TCP but below HTTP. It serves the application and is not one. | [[31 - TLS 1.3, Certificates and DTLS]] |
+| QUIC | A full transport with encryption built in, carried inside another transport, UDP. | [[27 - QUIC]] |
+| VXLAN (Virtual Extensible LAN) | Puts an Ethernet frame inside a UDP datagram, so L2 runs above L4. | [[16 - Tunnels and Overlays]] |
 
 > [!tip] Ask about scope, not about the layer number
 > "Which layer is it?" often has no clean answer. "Between which two points does this header survive, and who reads it on the way?" always does.
@@ -103,7 +103,7 @@ Layering is not free. RFC 3439 (section 3) lists the costs: strict layering make
 
 - **Bytes.** Every layer adds a header. A small request can be more than half overhead, as the worked example below shows.
 - **Round trips.** Separate handshakes at separate layers run one after another. TCP and TLS 1.3 each need one round trip before the request can leave. QUIC joins them into one.
-- **Hidden information.** TCP sees one ordered byte stream and does not know that HTTP/2 has placed several independent requests in it. One lost segment therefore delays all of them. See [[30 - HTTP 2 and HTTP 3]].
+- **Hidden information.** TCP sees one ordered byte stream and does not know that HTTP/2 has placed several independent requests in it. One lost segment therefore delays all of them. See [[36 - HTTP 2 and HTTP 3]].
 
 ## Addresses and identifiers at each layer
 
@@ -113,7 +113,7 @@ Each layer names things in its own way because each layer reaches a different di
 |---|---|---|---|---|
 | L2 | MAC (media access control) address | 48 bits | A network interface | One link |
 | L3 | IPv4 address | 32 bits | An interface on a network | Global, or one private network |
-| L3 | IPv6 address | 128 bits | An interface on a network | Depends on the address type, see [[08 - IPv6]] |
+| L3 | IPv6 address | 128 bits | An interface on a network | Depends on the address type, see [[10 - IPv6]] |
 | L4 | Port | 16 bits | An application endpoint on a host | One IP address and one transport protocol |
 | L7 | Domain name | Variable | A service, by a name people can use | Global, through DNS |
 
@@ -134,7 +134,7 @@ Each header contains a field that tells the receiver how to interpret the payloa
 | TLS to a protocol | ALPN (Application-Layer Protocol Negotiation) | `http/1.1` or `h2` | Which application protocol follows the handshake |
 | HTTP to an application | Host field, method and path | `GET /status` | Which site and which code handles the request |
 
-The EtherType values come from the IANA (Internet Assigned Numbers Authority) IEEE 802 Numbers registry and the protocol values from the IANA Protocol Numbers registry. Both are small, shared number spaces. A new protocol has to enter this chain somewhere, and the position it picks decides which devices can handle it. [[40 - Specifying, Testing and Deploying a Protocol]] explains how to obtain a number.
+The EtherType values come from the IANA (Internet Assigned Numbers Authority) IEEE 802 Numbers registry and the protocol values from the IANA Protocol Numbers registry. Both are small, shared number spaces. A new protocol has to enter this chain somewhere, and the position it picks decides which devices can handle it. [[53 - Specifying, Testing and Deploying a Protocol]] explains how to obtain a number.
 
 ### Who may choose a port
 
@@ -188,7 +188,7 @@ The client fetches `https://www.example.com/status`. The example uses IPv4 and H
 
 ### Step 1: before the first packet leaves
 
-1. **Name to address.** The application asks the resolver for `www.example.com` and gets 198.51.100.80. If the answer is not cached, this step is a network exchange of its own, with the same journey as the one described here. See [[27 - DNS]].
+1. **Name to address.** The application asks the resolver for `www.example.com` and gets 198.51.100.80. If the answer is not cached, this step is a network exchange of its own, with the same journey as the one described here. See [[33 - DNS]].
 2. **Socket and route.** The application calls `connect()`. The kernel looks up the destination in its routing table and learns the outgoing interface, the next hop (192.0.2.1) and the source address to use (192.0.2.10). Because 198.51.100.80 is not inside a directly connected prefix, the packet must go to a router (RFC 1122, section 3.3.1.1).
 3. **Port.** The kernel picks an ephemeral port, 51514 here. The 5-tuple is now complete.
 4. **Next hop to MAC.** The kernel needs the MAC address of the **router**, not of the server. It looks in its neighbour table and sends an ARP request if the entry is missing. See [[05 - ARP and Neighbor Discovery]].
@@ -196,7 +196,7 @@ The client fetches `https://www.example.com/status`. The example uses IPv4 and H
 > [!tip] The rule behind most of this section
 > The destination IP address names the final target. The destination MAC address names the next hop. They belong to the same device only on the last link.
 
-The kernel then builds the first segment, a TCP SYN (the "synchronize" segment that opens a connection), adds the IP and Ethernet headers, and hands the frame to the network card. [[15 - The Linux Packet Path]] follows this inside the kernel.
+The kernel then builds the first segment, a TCP SYN (the "synchronize" segment that opens a connection), adds the IP and Ethernet headers, and hands the frame to the network card. [[18 - The Linux Packet Path]] follows this inside the kernel.
 
 ### Step 2: the switch
 
@@ -214,7 +214,7 @@ The router accepts the frame because the destination MAC address is its own. RFC
 6. Fragment if the packet is too big and fragmentation is allowed. If it is not allowed, drop the packet and report the problem with ICMP.
 7. Find the link-layer address of the next hop, write a new link header, and queue the packet.
 
-Because the TTL changed, the IPv4 header checksum must change too. IPv6 dropped the header checksum, so an IPv6 router only decrements the Hop Limit. A router may also mark the ECN bits (Explicit Congestion Notification, two bits that signal congestion without dropping) and may rewrite the DSCP bits (Differentiated Services Code Point, six bits that request a kind of treatment). See [[18 - Queues, Scheduling and QoS]].
+Because the TTL changed, the IPv4 header checksum must change too. IPv6 dropped the header checksum, so an IPv6 router only decrements the Hop Limit. A router may also mark the ECN bits (Explicit Congestion Notification, two bits that signal congestion without dropping) and may rewrite the DSCP bits (Differentiated Services Code Point, six bits that request a kind of treatment). See [[21 - Queues, Scheduling and QoS]].
 
 The router does not need the TCP header to do this. Many routers look at the ports anyway, to spread flows over several equal paths. This is ECMP (equal-cost multipath): the router hashes header fields and uses the result to pick a path, so all packets of one flow stay on one path and stay in order.
 
@@ -243,7 +243,7 @@ The packet now crosses networks run by different organisations. Each router repe
 
 - **The path can change at any time.** BGP (Border Gateway Protocol) and internal routing protocols react to failures and policy. The RTT, the path MTU and the TTL seen by the receiver can all change during a connection.
 - **The two directions can differ.** RFC 1122 (section 1.3.3) notes that different paths in the two directions are not unusual. A one-way delay cannot be derived by halving the RTT.
-- **Links are not all Ethernet, and packets may be tunnelled.** A tunnel adds outer headers and so lowers the MTU left for your packet. See [[14 - Tunnels and Overlays]].
+- **Links are not all Ethernet, and packets may be tunnelled.** A tunnel adds outer headers and so lowers the MTU left for your packet. See [[16 - Tunnels and Overlays]].
 
 ### Step 6: the load balancer
 
@@ -253,7 +253,7 @@ It then sends the request on a second, separate TCP connection. HTTP calls such 
 
 The server therefore sees the load balancer's address as the source. If it needs the client's address, that address must travel inside the application data. The standard field is `Forwarded` (RFC 7239), while many products use the older non-standard `X-Forwarded-For`. RFC 7239 (section 8.1) warns that the field can be modified by every node on the way, including the client, so a server should trust only what its own proxies added.
 
-A layer 4 load balancer behaves differently. It forwards packets of the client's connection without ending it, so the TLS session reaches the server. [[33 - Load Balancing and Proxies]] compares the types.
+A layer 4 load balancer behaves differently. It forwards packets of the client's connection without ending it, so the TLS session reaches the server. [[41 - Load Balancing and Proxies]] compares the types.
 
 ### Step 7: the server
 
@@ -372,14 +372,14 @@ The second byte is drawn as "Type of Service" in RFC 791. It has since been rede
 
 ### Other notations
 
-Protocols whose fields do not fall on 32-bit rows use other notations. RFC 9000 (section 1.3) lists fields with their length in bits, for example `Length (24)`. Its symbol `(i)` means a variable-length integer, `(..)` means any length, and square brackets mean an optional field. HTTP/2 uses the same style (RFC 9113). TLS uses its own C-like description, in which `uint16 length` means two bytes in network order. Text protocols such as HTTP/1.1 use ABNF, a grammar notation. [[32 - Serialization and Wire Formats]] and [[40 - Specifying, Testing and Deploying a Protocol]] compare them.
+Protocols whose fields do not fall on 32-bit rows use other notations. RFC 9000 (section 1.3) lists fields with their length in bits, for example `Length (24)`. Its symbol `(i)` means a variable-length integer, `(..)` means any length, and square brackets mean an optional field. HTTP/2 uses the same style (RFC 9113). TLS uses its own C-like description, in which `uint16 length` means two bytes in network order. Text protocols such as HTTP/1.1 use ABNF, a grammar notation. [[38 - Serialization and Wire Formats]] and [[53 - Specifying, Testing and Deploying a Protocol]] compare them.
 
 ## Worked examples
 
 ### Decode a SYN by hand
 
 > [!info] Illustrative bytes
-> This frame was built offline with scapy and was never sent. The option order follows what Linux v7.4 writes in `net/ipv4/tcp_output.c`. Sequence number, ID and timestamp are invented. A real Linux v7.4 host writes an ID of 0 in a packet with DF set, as [[07 - IPv4]] explains; a non-zero value is used here so the field is visible in the sums. The FCS is not shown.
+> This frame was built offline with scapy and was never sent. The option order follows what Linux v7.4 writes in `net/ipv4/tcp_output.c`. Sequence number, ID and timestamp are invented. A real Linux v7.4 host writes an ID of 0 in a packet with DF set, as [[09 - IPv4]] explains; a non-zero value is used here so the field is visible in the sums. The FCS is not shown.
 
 This is the SYN between the client and router R, 74 bytes:
 
@@ -420,7 +420,7 @@ This is the SYN between the client and router R, 74 bytes:
 | `01` | Option: no-operation | One byte of padding |
 | `03 03 07` | Option: window scale | Later window values are multiplied by 2^7 = 128 |
 
-The options are 4 + 2 + 10 + 1 + 3 = 20 bytes, which matches 40 - 20. File [[20 - TCP Connections and State]] explains what each option does.
+The options are 4 + 2 + 10 + 1 + 3 = 20 bytes, which matches 40 - 20. File [[23 - TCP Connections and State]] explains what each option does.
 
 ### Compute the IPv4 header checksum
 
@@ -522,7 +522,7 @@ The total is 3 x 40 + 6 = 126 ms, and only 6 ms of it is behind the load balance
 
 5. **Count round trips before you count bytes.**
    - *Decision:* combine handshakes, and let the first flight carry as much as is safe.
-   - *Trade-off:* merging layers gives up independent replacement. Data sent in the very first flight also raises replay and amplification problems ([[38 - Protocol Design - Reliability, Performance and Security]]).
+   - *Trade-off:* merging layers gives up independent replacement. Data sent in the very first flight also raises replay and amplification problems ([[51 - Protocol Design - Reliability, Performance and Security]]).
    - *Evidence:* in the timing example, one round trip is 40 ms, while the full header overhead of the small request is 112 byte-times, which is less than one microsecond at 1 Gbit/s.
 
 6. **Avoid making routers do per-packet work.**
@@ -545,7 +545,7 @@ The total is 3 x 40 + 6 = 126 ms, and only 6 ms of it is behind the load balance
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Hosts on the same subnet work, everything else fails | Missing or wrong default route, or the router's MAC address cannot be resolved | Check the route and the neighbour entry for the next hop, not for the final target |
-| Small requests work, large transfers or TLS handshakes hang | Path MTU smaller than the packets, with the ICMP errors filtered | Allow ICMP "fragmentation needed" and "packet too big", and see [[09 - ICMP, Path MTU and Fragmentation]] |
+| Small requests work, large transfers or TLS handshakes hang | Path MTU smaller than the packets, with the ICMP errors filtered | Allow ICMP "fragmentation needed" and "packet too big", and see [[11 - ICMP, Path MTU and Fragmentation]] |
 | Idle connection hangs on the next write | NAT or firewall dropped its state while the connection was quiet | Send keepalives more often than the shortest timeout on the path, or reconnect quickly |
 | Server logs show one client address for everyone | A proxy or NAT is in front | Use `Forwarded` or the PROXY protocol, and accept them only from trusted proxies |
 | Packets reach the target, but no answer comes back | The return path is different or missing, or a stateful firewall saw only one direction | Check routing from the server's side, and capture at both ends |
@@ -555,7 +555,7 @@ The total is 3 x 40 + 6 = 126 ms, and only 6 ms of it is behind the load balance
 
 ## Debugging
 
-Work up the layers and ask one question at each. Stop at the first one that fails. [[36 - Measuring and Debugging Networks]] gives the full method.
+Work up the layers and ask one question at each. Stop at the first one that fails. [[46 - Measuring and Debugging Networks]] gives the full method.
 
 | Layer | Question | Command |
 |---|---|---|
@@ -570,7 +570,7 @@ Work up the layers and ask one question at each. Stop at the first one that fail
 
 - **Capture in two places.** One capture shows what one host saw. Comparing both sides of a device shows what the device did.
 - **Match flows across a NAT by content.** The addresses and ports differ on each side. For TCP, the sequence numbers normally stay the same through a simple NAT, so use them to match packets. This does not work across a proxy.
-- **Do not trust sizes and checksums in a capture on the sending host.** Linux can hand the network card one large segment to split and an unfinished checksum to complete (segmentation and checksum offload). The capture is taken before that happens. See [[15 - The Linux Packet Path]].
+- **Do not trust sizes and checksums in a capture on the sending host.** Linux can hand the network card one large segment to split and an unfinished checksum to complete (segmentation and checksum offload). The capture is taken before that happens. See [[18 - The Linux Packet Path]].
 
 These are the Linux defaults that shaped the trace above:
 

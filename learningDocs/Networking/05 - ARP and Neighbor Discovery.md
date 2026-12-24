@@ -31,7 +31,7 @@ Both store results in a cache. RFC 4861 calls it the Neighbor Cache. Linux uses 
 | Proof that the sender is on the link | It is not routable at all | Hop Limit must be 255 |
 | Authentication | None | None by default; SEND exists but is rarely implemented |
 
-The rest of the file explains these rows. For the frame itself see [[03 - Ethernet Frames and MAC Addressing]], for how broadcast and multicast spread see [[04 - Switching, VLANs and Loop Prevention]], and for how the next hop is chosen see [[10 - IP Forwarding and Route Lookup]].
+The rest of the file explains these rows. For the frame itself see [[03 - Ethernet Frames and MAC Addressing]], for how broadcast and multicast spread see [[04 - Switching, VLANs and Loop Prevention]], and for how the next hop is chosen see [[12 - IP Forwarding and Route Lookup]].
 
 ## When address resolution runs
 
@@ -122,7 +122,7 @@ An ARP Announcement is a gratuitous ARP in request form. Failover systems depend
 Gratuitous ARP is sent once or a few times, as an unacknowledged broadcast. A neighbour that misses it keeps the old entry until its own checks find the problem.
 
 > [!warning] Layer 2 failover does not work everywhere
-> Moving an address with gratuitous ARP needs a link that carries broadcast. AWS states "We do not support broadcast in a VPC" (Amazon VPC User Guide, subnet CIDR blocks page, read 2026-12-24). In such networks an address moves through the provider's API. See [[35 - Container and Cloud Networking]].
+> Moving an address with gratuitous ARP needs a link that carries broadcast. AWS states "We do not support broadcast in a VPC" (Amazon VPC User Guide, subnet CIDR blocks page, read 2026-12-24). In such networks an address moves through the provider's API. See [[44 - Container and Cloud Networking]].
 
 ### Detecting a duplicate IPv4 address
 
@@ -217,13 +217,13 @@ A router multicasts an RA at random intervals. By default the maximum interval i
 | Prefix Information option | 256 | A prefix, its lifetimes, and the L (on-link) and A (use for autoconfiguration) flags |
 | MTU option | 64 | MTU that all nodes on the link should use |
 
-So the network controls the neighbour timers of its hosts. Address autoconfiguration from the A flag belongs to [[08 - IPv6]].
+So the network controls the neighbour timers of its hosts. Address autoconfiguration from the A flag belongs to [[10 - IPv6]].
 
 ### Redirect
 
 A router that forwards a packet back out to the same link knows a better first hop exists. It sends a Redirect with a **Target Address** (the better hop) and a **Destination Address** (what it applies to). If the two are equal, the destination is itself a neighbour. The host accepts it only if it comes from the link-local address of the router it currently uses for that destination, among other checks (RFC 4861 section 8.1).
 
-The Redirect can carry the MAC address of the target, so the host can switch without another lookup. A router MUST limit the rate of Redirects and MUST NOT change its own routing table when it receives one. The IPv4 version is an ICMP message, covered in [[09 - ICMP, Path MTU and Fragmentation]].
+The Redirect can carry the MAC address of the target, so the host can switch without another lookup. A router MUST limit the rate of Redirects and MUST NOT change its own routing table when it receives one. The IPv4 version is an ICMP message, covered in [[11 - ICMP, Path MTU and Fragmentation]].
 
 ### Duplicate address detection
 
@@ -362,7 +362,7 @@ In Linux an IPv4 address belongs to the host, not to an interface. With `arp_ign
 | `arp_notify` | 0 | 1: announce addresses when the interface comes up or its MAC changes |
 | `arp_accept` | 0 | 1: also create entries from gratuitous ARP; 2: only for addresses in the interface's subnets |
 
-Load balancers that use direct server return depend on the first two, because every server holds the same virtual address and must keep quiet about it. See [[33 - Load Balancing and Proxies]].
+Load balancers that use direct server return depend on the first two, because every server holds the same virtual address and must keep quiet about it. See [[41 - Load Balancing and Proxies]].
 
 Note the limits of `arp_notify`. The kernel reacts to an interface event, not to a new address. Adding an address to an interface that is already up sends no gratuitous ARP, so failover software must send its own.
 
@@ -385,7 +385,7 @@ Three separate costs grow with the size of a layer 2 domain.
 | A prefix per host | The router keeps one route per host, no per-address entries | More prefixes to manage | RFC 9898, RFC 9663 |
 | ARP and ND suppression | The local switch answers from a table filled by the control plane | A wrong table gives wrong answers | RFC 9161, `neigh_suppress` in bridge(8) |
 
-The last line is common in datacenter overlays; see [[14 - Tunnels and Overlays]] and [[34 - Datacenter Networks]].
+The last line is common in datacenter overlays; see [[16 - Tunnels and Overlays]] and [[42 - Datacenter Networks]].
 
 ## Spoofing and published defences
 
@@ -502,7 +502,7 @@ The answer has type `88`, flags `60 00 00 00` (R=0, S=1, O=1) and option type 2 
 | PROBE, 3 unicast probes | 3 s | 3 s |
 | Total | 23 s | 53 s |
 
-During this whole time the packets are sent to a dead MAC address and lost. If a routing protocol or BFD (a fast failure detection protocol) is available, do not wait for NUD: see [[11 - Routing Inside a Network - OSPF, IS-IS and BFD]].
+During this whole time the packets are sent to a dead MAC address and lost. If a routing protocol or BFD (a fast failure detection protocol) is available, do not wait for NUD: see [[13 - Routing Inside a Network - OSPF, IS-IS and BFD]].
 
 ### Example 4: how few packets fill a table
 
@@ -536,7 +536,7 @@ This is start-up latency that users feel, for example when a phone joins a netwo
 
 **3. Let real traffic confirm liveness, and probe only when it cannot.** The DELAY state waits 5 seconds because TCP will probably answer the question for free. Unused entries are never checked. Trade-off: a layer violation, since TCP informs the neighbour table, and slower failure detection (23 to 53 seconds in example 3). Evidence: RFC 4861 section 7.3.2. If you need detection in under a second, design an explicit mechanism and pay for it.
 
-**4. Do not create state for strangers without a budget.** The router allocates an entry for each unknown destination before anything proves that it exists. The attacker pays one packet, the router pays memory, a timer and three multicasts. Evidence: RFC 6583, RFC 9898 section 2.3. Separate the budget for unverified state from verified state, so that a flood of new entries cannot push out working ones. The same mistake and its repair appear in TCP SYN handling ([[20 - TCP Connections and State]]).
+**4. Do not create state for strangers without a budget.** The router allocates an entry for each unknown destination before anything proves that it exists. The attacker pays one packet, the router pays memory, a timer and three multicasts. Evidence: RFC 6583, RFC 9898 section 2.3. Separate the budget for unverified state from verified state, so that a flood of new entries cannot push out working ones. The same mistake and its repair appear in TCP SYN handling ([[23 - TCP Connections and State]]).
 
 **5. A cheap check that covers most attackers is worth having.** Hop Limit 255 needs no keys, no setup and one comparison, and it removes every off-link sender. RFC 5082 generalises the idea to other protocols between adjacent nodes. Trade-off: it says nothing about on-link attackers and must not be described as authentication.
 
@@ -548,7 +548,7 @@ This is start-up latency that users feel, for example when a phone joins a netwo
 
 **9. Randomise, back off, and do not stop too early.** ReachableTime is spread over 0.5 to 1.5 times its base, RA intervals are random, and the first RS is delayed, all so that thousands of nodes do not act together after a power failure. The fixed "three tries, one second apart" was later found wrong twice: too impatient for NUD (RFC 7048), and giving up too soon for router solicitation (RFC 7559). Exponential backoff with a cap replaced both.
 
-**10. Leave a way to extend, with rules for the unknown.** ND options are type, length, value. Unknown types must be ignored, and length 0 makes the whole message invalid, which prevents an endless loop in the parser. Prefixes, DNS servers and nonces were all added without a new version. ARP has fixed fields and gained only new operation codes and new uses of existing fields. Trade-off: options also gave attackers more ways to hide a message, until RFC 6980 banned fragments. Evidence: RFC 4861 sections 4.6 and 9. See [[32 - Serialization and Wire Formats]].
+**10. Leave a way to extend, with rules for the unknown.** ND options are type, length, value. Unknown types must be ignored, and length 0 makes the whole message invalid, which prevents an endless loop in the parser. Prefixes, DNS servers and nonces were all added without a new version. ARP has fixed fields and gained only new operation codes and new uses of existing fields. Trade-off: options also gave attackers more ways to hide a message, until RFC 6980 banned fragments. Evidence: RFC 4861 sections 4.6 and 9. See [[38 - Serialization and Wire Formats]].
 
 **11. Multicast is not free.** Solicited-node groups remove the CPU cost on hosts, but only MLD snooping removes the link cost, and on Wi-Fi multicast is slower and less reliable than unicast. RFC 9898 names multicast as one of three root causes of ND problems. If one node can keep the list, unicast to that node scales better.
 
@@ -605,7 +605,7 @@ Useful counters in `/proc/net/stat/arp_cache` and `/proc/net/stat/ndisc_cache` (
 | `forced_gc_runs` | The table was above `gc_thresh2` or at `gc_thresh3` when an entry was created |
 | `table_fulls` | An entry was refused at `gc_thresh3` |
 
-Tools that show kernel drop reasons report `NEIGH_FAILED`, `NEIGH_QUEUEFULL` and `NEIGH_CREATEFAIL` for these cases, and `IPV6_NDISC_HOP_LIMIT` or `IPV6_NDISC_FRAG` for refused ND messages. See [[36 - Measuring and Debugging Networks]].
+Tools that show kernel drop reasons report `NEIGH_FAILED`, `NEIGH_QUEUEFULL` and `NEIGH_CREATEFAIL` for these cases, and `IPV6_NDISC_HOP_LIMIT` or `IPV6_NDISC_FRAG` for refused ND messages. See [[46 - Measuring and Debugging Networks]].
 
 ### Where standards and implementations differ
 

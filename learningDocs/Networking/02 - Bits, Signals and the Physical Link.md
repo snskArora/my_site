@@ -148,7 +148,7 @@ RFC 5136 warns that capacity "is only meaningful when defined relative to a give
 
 The overhead per frame is fixed, so small packets are expensive. A 64-byte frame occupies 84 bytes of link time. At 10 Gb/s that allows 14,880,952 frames per second (RFC 5180), and 1,518-byte frames only 812,743. Devices usually struggle with the packet rate before the bit rate.
 
-This is also why a link can be "full" while an application sees less than the advertised speed, with nothing wrong. Retransmission, congestion control and small receive windows lower the number further. See [[21 - TCP Reliability and Flow Control]] and [[22 - Congestion Control]].
+This is also why a link can be "full" while an application sees less than the advertised speed, with nothing wrong. Retransmission, congestion control and small receive windows lower the number further. See [[24 - TCP Reliability and Flow Control]] and [[25 - Congestion Control]].
 
 ## Errors: rates, bursts and correction
 
@@ -276,7 +276,7 @@ If the router's memory flips a bit while the packet waits, FCS 2 (frame check se
 This does happen. Stone and Partridge (SIGCOMM 2000) studied traces in which between 1 packet in 1,100 and 1 in 32,000 failed the TCP checksum, on links where the CRC should have caught nearly everything. They traced causes to host hardware, host software, router memory and network interfaces. They estimated that 1 packet in 16 million to 10 billion carried an error the checksum missed. The measurements are old and the rates should not be reused today. The mechanism has not changed.
 
 > [!warning]
-> Neither check gives security. RFC 3385 section 10 notes that an attacker who can change the data "can also change the error-detection code to match". Protection against deliberate change needs a cryptographic check with a key. See [[25 - Cryptography for Protocol Designers]].
+> Neither check gives security. RFC 3385 section 10 notes that an attacker who can change the data "can also change the error-detection code to match". Protection against deliberate change needs a cryptographic check with a key. See [[30 - Cryptography for Protocol Designers]].
 
 A cryptographic check also catches accidents. QUIC has no checksum of its own inside the UDP payload. Its AEAD (authenticated encryption, which rejects any modified packet) protects packets "against accidental modification" (RFC 9000 section 12.1). If your protocol authenticates every packet, a separate CRC adds little.
 
@@ -289,7 +289,7 @@ The delay across one hop has four parts:
 | Transmission (serialisation) | bits / link rate | A faster link, or smaller packets |
 | Propagation | distance / signal speed | A shorter path only |
 | Processing | Depends on the device | Better hardware or less work |
-| Queuing | Bytes waiting ahead / link rate | Less load, better queue management ([[18 - Queues, Scheduling and QoS]]) |
+| Queuing | Bytes waiting ahead / link rate | Less load, better queue management ([[21 - Queues, Scheduling and QoS]]) |
 
 Transmission time, including the 20 bytes of preamble and gap:
 
@@ -321,7 +321,7 @@ RFC 8238 section 2.2 notes that datacenter devices are often store-and-forward f
 
 ### Bandwidth-delay product
 
-Multiply the rate by the round-trip time to get the **bandwidth-delay product** (BDP): the data in flight when the link is kept full. At 10 Gb/s over 1,000 km of fibre that is about 12.2 MB. A protocol that waits for an acknowledgement after each packet leaves almost all of it unused. This number drives window sizes, sequence number width and buffer sizes in [[21 - TCP Reliability and Flow Control]].
+Multiply the rate by the round-trip time to get the **bandwidth-delay product** (BDP): the data in flight when the link is kept full. At 10 Gb/s over 1,000 km of fibre that is about 12.2 MB. A protocol that waits for an acknowledgement after each packet leaves almost all of it unused. This number drives window sizes, sequence number width and buffer sizes in [[24 - TCP Reliability and Flow Control]].
 
 ## Worked examples
 
@@ -420,7 +420,7 @@ Distance is 99% of the budget. Moving to 100 Gb/s saves 5.5 us. Removing one rou
 **1. Count round trips before bytes.**
 Decision: spend bytes to remove a round trip, for example by sending parameters early.
 Trade-off: larger first packets, and data sent before the peer has agreed.
-Evidence: in example 6, one round trip takes over a thousand times longer than sending a full packet. Link speeds keep rising and signal speed does not. [[24 - QUIC]] and [[26 - TLS 1.3, Certificates and DTLS]] are built around this.
+Evidence: in example 6, one round trip takes over a thousand times longer than sending a full packet. Link speeds keep rising and signal speed does not. [[27 - QUIC]] and [[31 - TLS 1.3, Certificates and DTLS]] are built around this.
 
 **2. Put an integrity check at the ends, even over good links.**
 Decision: carry an end-to-end check that covers the payload and the fields that identify the conversation.
@@ -468,7 +468,7 @@ Evidence: the duplex mismatch is a link that reports success while its two ends 
 | Link stays down although both optics are fine | FEC mode or speed differs between the ends | Compare the active FEC mode; set both ends alike |
 | Sudden loss on a link that was perfect yesterday | Errors have passed what FEC can repair | Watch corrected and uncorrectable FEC counts; replace the part before corrected counts become uncorrectable |
 | TCP or UDP checksum errors with clean link counters | Damage inside a device: memory, a driver or an offload fault | Compare captures at several points; test with offloads disabled |
-| Outgoing packets show bad checksums in a local capture | Usually not an error: the NIC fills in the checksum after the capture point | Capture at the receiver ([[36 - Measuring and Debugging Networks]]) |
+| Outgoing packets show bad checksums in a local capture | Usually not an error: the NIC fills in the checksum after the capture point | Capture at the receiver ([[46 - Measuring and Debugging Networks]]) |
 | Upgrading the link did not reduce response time | Propagation or round trips dominate | Shorten the path or remove round trips |
 
 ## Debugging

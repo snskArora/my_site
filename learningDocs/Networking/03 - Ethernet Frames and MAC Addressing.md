@@ -101,18 +101,18 @@ An EtherType is the first step in the demultiplexing chain described in [[01 - H
 
 | EtherType | Protocol | Covered in |
 |---|---|---|
-| `0x0800` | IPv4 | [[07 - IPv4]] |
+| `0x0800` | IPv4 | [[09 - IPv4]] |
 | `0x0806` | ARP | [[05 - ARP and Neighbor Discovery]] |
-| `0x86DD` | IPv6 | [[08 - IPv6]] |
+| `0x86DD` | IPv6 | [[10 - IPv6]] |
 | `0x8100` | VLAN tag, customer (C-Tag) | [[04 - Switching, VLANs and Loop Prevention]] |
 | `0x88A8` | VLAN tag, service provider (S-Tag) | [[04 - Switching, VLANs and Loop Prevention]] |
-| `0x8847`, `0x8848` | MPLS | [[14 - Tunnels and Overlays]] |
+| `0x8847`, `0x8848` | MPLS | [[16 - Tunnels and Overlays]] |
 | `0x8808` | MAC control, including pause frames | this file |
 | `0x8809` | Slow protocols, including link aggregation control | [[04 - Switching, VLANs and Loop Prevention]] |
 | `0x8863`, `0x8864` | PPPoE discovery and session | not covered |
 | `0x88CC` | LLDP | this file |
 | `0x88E5` | MACsec, encryption for one link | not covered |
-| `0x88F7` | PTP, precise time | [[28 - DHCP, NTP and PTP]] |
+| `0x88F7` | PTP, precise time | [[34 - DHCP, NTP and PTP]] |
 | `0x88B5`, `0x88B6` | Local experiments | this file |
 | `0x88B7` | OUI Extended: an OUI and a 16-bit protocol number follow | this file |
 
@@ -130,7 +130,7 @@ A tag adds 4 bytes and moves the largest frame from 1518 to 1522 bytes. The payl
 - **For an IETF protocol:** IEEE will normally not assign the number until the specification has been approved for publication (IESG statement of May 2023, copied in RFC 9542, appendix B.1).
 
 > [!warning] Do not pick a free-looking value
-> The Linux header lists several EtherTypes marked "NOT AN OFFICIALLY REGISTERED ID". Each of them could collide with a future assignment. Registration is described further in [[40 - Specifying, Testing and Deploying a Protocol]].
+> The Linux header lists several EtherTypes marked "NOT AN OFFICIALLY REGISTERED ID". Each of them could collide with a future assignment. Registration is described further in [[53 - Specifying, Testing and Deploying a Protocol]].
 
 ## MAC addresses
 
@@ -239,10 +239,10 @@ The limits therefore depend on the hardware. The Linux `ixgbe` driver documents 
 | 1500 | 1538 | 97.5 % | 812,743 | 8,127,438 |
 | 9000 | 9038 | 99.6 % | 138,305 | 1,383,049 |
 
-The gain in efficiency is only about 2 percentage points. The real gain is six times fewer packets to process. Much of it is already available at MTU 1500, because the kernel and the card handle groups of packets as one large unit (see [[15 - The Linux Packet Path]]).
+The gain in efficiency is only about 2 percentage points. The real gain is six times fewer packets to process. Much of it is already available at MTU 1500, because the kernel and the card handle groups of packets as one large unit (see [[18 - The Linux Packet Path]]).
 
 > [!warning] Every device in one layer 2 network needs the same MTU
-> Ethernet has no way to report "frame too big". A switch or a receiver that cannot take the frame drops it, and the sender hears nothing. Routers can send an ICMP message, but only at layer 3. Set the MTU on the hosts only after every switch port between them supports it. See [[09 - ICMP, Path MTU and Fragmentation]].
+> Ethernet has no way to report "frame too big". A switch or a receiver that cannot take the frame drops it, and the sender hears nothing. Routers can send an ICMP message, but only at layer 3. Set the MTU on the hosts only after every switch port between them supports it. See [[11 - ICMP, Path MTU and Fragmentation]].
 
 ### The gap and the preamble
 
@@ -332,14 +332,14 @@ at 100 Gbit/s:  0.336 ms
 
 Pause stops **all** traffic on the link, including traffic that had nothing to do with the full buffer. PFC (priority flow control) is the refinement. The frame has opcode `0x0101`, a 16-bit field with one enable bit for each of 8 priorities, and eight 16-bit timers. Each priority can stop alone. The priority normally comes from the VLAN tag.
 
-PFC exists mainly for RDMA (remote direct memory access) over Ethernet, where loss is expensive. See [[17 - Kernel Bypass and Programmable Data Planes]] and [[34 - Datacenter Networks]].
+PFC exists mainly for RDMA (remote direct memory access) over Ethernet, where loss is expensive. See [[20 - Kernel Bypass and Programmable Data Planes]] and [[42 - Datacenter Networks]].
 
 ### The hazards
 
 - **Congestion spreads.** A paused switch fills its own buffers and then pauses its neighbours. One slow receiver can stop traffic between hosts that never talk to it. This is head-of-line blocking at the level of links.
 - **A broken device can stop a network.** A host that has crashed but keeps sending pause frames blocks its switch port, and then more. Linux has a counter for this case, `tx-pause-storm-events`: the card noticed that it had been asserting pause for too long and disabled its own pause function "to protect the network from itself" (`Documentation/netlink/specs/ethtool.yaml`).
 - **Pause needs spare buffer.** After a receiver asks for silence, data already on its way still arrives. The buffer kept free for it is called headroom, and it grows with speed and cable length.
-- **It works on one hop only.** Pause tells the neighbour, not the source of the traffic. Slowing the source is the job of end-to-end congestion control ([[22 - Congestion Control]]).
+- **It works on one hop only.** Pause tells the neighbour, not the source of the traffic. Slowing the source is the job of end-to-end congestion control ([[25 - Congestion Control]]).
 
 **Rule of thumb:** leave link flow control off for ordinary TCP traffic, unless your vendor or storage design needs it. TCP handles a short burst of loss, while a spreading pause is hard to diagnose. To test it on your network, watch the pause counters under load and compare tail latency with it on and off. Note that some drivers enable it by default: the `ixgbe` documentation says so.
 

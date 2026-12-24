@@ -26,7 +26,7 @@ That transparency has a price. An Ethernet frame has no hop count (RFC 6325 sect
 | Idle links waste capacity | Link aggregation | One flow is limited to one link |
 | Multicast is flooded like broadcast | IGMP and MLD snooping | The switch reads layer 3, and depends on periodic queries |
 
-This file covers the switch. Frame layout and addresses are in [[03 - Ethernet Frames and MAC Addressing]], ARP and Neighbor Discovery in [[05 - ARP and Neighbor Discovery]], and large fabrics in [[34 - Datacenter Networks]].
+This file covers the switch. Frame layout and addresses are in [[03 - Ethernet Frames and MAC Addressing]], ARP and Neighbor Discovery in [[05 - ARP and Neighbor Discovery]], and large fabrics in [[42 - Datacenter Networks]].
 
 ## Transparent bridging
 
@@ -63,7 +63,7 @@ An entry that is not refreshed must expire, because the host may have moved or g
 If a known address appears as the source on a different port, the switch moves the entry at once. The last frame wins. This is why a virtual machine that has migrated sends a gratuitous announcement: one frame from the new place corrects every switch it passes through. It is also why any host that can send a chosen source address can pull another host's traffic to itself, and why a loop makes entries jump between ports (**MAC flapping**).
 
 > [!warning]
-> Learning is unauthenticated. A MAC address is a claim, not an identity. A protocol that needs to know who sent a frame must prove it itself, see [[25 - Cryptography for Protocol Designers]].
+> Learning is unauthenticated. A MAC address is a claim, not an identity. A protocol that needs to know who sent a frame must prove it itself, see [[30 - Cryptography for Protocol Designers]].
 
 ### Unknown unicast flooding that never stops
 
@@ -91,7 +91,7 @@ The tag is 4 bytes, inserted between the source MAC address and the original Eth
 | Field | Bits | Meaning |
 |---|---|---|
 | TPID (tag protocol identifier) | 16 | `0x8100` for an 802.1Q customer tag. It sits where the EtherType would be, so equipment without VLAN support sees an unknown EtherType |
-| PCP (priority code point) | 3 | Priority from 0 to 7, see [[18 - Queues, Scheduling and QoS]] |
+| PCP (priority code point) | 3 | Priority from 0 to 7, see [[21 - Queues, Scheduling and QoS]] |
 | DEI (drop eligible indicator) | 1 | The frame may be dropped first under congestion. Formerly the CFI (canonical format indicator) bit |
 | VID (VLAN identifier) | 12 | The VLAN number |
 
@@ -137,7 +137,7 @@ This works by pairing a primary VLAN with secondary VLANs, so the restriction su
 > [!warning]
 > Isolation at layer 2 does not stop traffic that goes up to the router and comes back down. The router needs its own rule for that.
 
-When 4094 segments are not enough, the usual answer is an overlay such as VXLAN, which has a 24-bit identifier. See [[14 - Tunnels and Overlays]].
+When 4094 segments are not enough, the usual answer is an overlay such as VXLAN, which has a 24-bit identifier. See [[16 - Tunnels and Overlays]].
 
 ## Loops and spanning tree
 
@@ -250,7 +250,7 @@ Any host can send BPDUs. Without protection, one that announces priority 0 may b
 
 ### The alternative: route instead
 
-Spanning tree avoids loops by leaving links unused. The other approach is to compute shortest paths, and to put a hop count in the header so that short-lived loops are survivable. TRILL (Transparent Interconnection of Lots of Links, RFC 6325) did this at layer 2, with the IS-IS routing protocol and a 6-bit hop count. In most current datacenters the same idea appears as IP routing between switches, with layer 2 carried on top. See [[34 - Datacenter Networks]] and [[11 - Routing Inside a Network - OSPF, IS-IS and BFD]].
+Spanning tree avoids loops by leaving links unused. The other approach is to compute shortest paths, and to put a hop count in the header so that short-lived loops are survivable. TRILL (Transparent Interconnection of Lots of Links, RFC 6325) did this at layer 2, with the IS-IS routing protocol and a 6-bit hop count. In most current datacenters the same idea appears as IP routing between switches, with layer 2 carried on top. See [[42 - Datacenter Networks]] and [[13 - Routing Inside a Network - OSPF, IS-IS and BFD]].
 
 ## Link aggregation
 
@@ -296,7 +296,7 @@ Each end chooses its own policy for what it sends, so the two directions of a co
 
 Reordering also happens when the group changes. Linux picks a link with `hash % count`. If `count` changes, most flows move, and packets already queued on the old link can be overtaken. RFC 2992 section 3 gives the fraction that moves with modulo selection as (N-1)/N, against 1/N for the best method it compares.
 
-The round-robin mode (`balance-rr`) lets one flow use several links, at the cost of regular reordering. `bonding.rst` warns that TCP often reacts by retransmitting. How transports tolerate reordering is covered in [[21 - TCP Reliability and Flow Control]].
+The round-robin mode (`balance-rr`) lets one flow use several links, at the cost of regular reordering. `bonding.rst` warns that TCP often reacts by retransmitting. How transports tolerate reordering is covered in [[24 - TCP Reliability and Flow Control]].
 
 ### Two switches acting as one (MLAG)
 
@@ -312,7 +312,7 @@ The coordination between the switches is vendor-specific, and that vendor requir
 
 ## Multicast snooping
 
-A switch floods multicast by default, since a multicast address never appears as a source and so is never learned. **Snooping** means the switch reads the membership messages that hosts send to routers: IGMP (Internet Group Management Protocol) for IPv4, and MLD (Multicast Listener Discovery) for IPv6. It then forwards a group only to ports with members and to ports with multicast routers. The protocols themselves are covered in [[07 - IPv4]] and [[08 - IPv6]].
+A switch floods multicast by default, since a multicast address never appears as a source and so is never learned. **Snooping** means the switch reads the membership messages that hosts send to routers: IGMP (Internet Group Management Protocol) for IPv4, and MLD (Multicast Listener Discovery) for IPv6. It then forwards a group only to ports with members and to ports with multicast routers. The protocols themselves are covered in [[09 - IPv4]] and [[10 - IPv6]].
 
 There is no snooping standard. RFC 4541 is Informational and gives recommendations. The important ones:
 
@@ -332,7 +332,7 @@ IPv6 makes this more serious. Neighbor Discovery uses multicast, so broken MLD s
 
 ## The Linux bridge
 
-The kernel bridge is a full switch in software. It connects virtual machines and containers ([[35 - Container and Cloud Networking]]). With **switchdev**, the same configuration can be offloaded to switch hardware.
+The kernel bridge is a full switch in software. It connects virtual machines and containers ([[44 - Container and Cloud Networking]]). With **switchdev**, the same configuration can be offloaded to switch hardware.
 
 ### The path of a frame
 
@@ -391,7 +391,7 @@ net.bridge.bridge-nf-call-ip6tables = 1
 net.bridge.bridge-nf-call-arptables = 1
 ```
 
-Loading the module can therefore make a layer 2 path start to obey layer 3 firewall rules. See [[13 - NAT, Firewalls and Middleboxes]].
+Loading the module can therefore make a layer 2 path start to obey layer 3 firewall rules. See [[15 - NAT, Firewalls and Middleboxes]].
 
 ## Worked examples
 
@@ -509,7 +509,7 @@ With the default `layer2` policy, and MAC addresses that end in `0a` and `14`, t
 
 Four more points for a protocol that will run over switched networks:
 
-1. **Expose a stable flow identifier early in the header.** Every LAG and equal-cost path on the way hashes what it can parse. If your protocol shows only addresses, all traffic between two hosts shares one link. If the fields change within a flow, you get reordering. UDP ports work today, which is a strong argument for UDP as a substrate ([[38 - Protocol Design - Reliability, Performance and Security]]).
+1. **Expose a stable flow identifier early in the header.** Every LAG and equal-cost path on the way hashes what it can parse. If your protocol shows only addresses, all traffic between two hosts shares one link. If the fields change within a flow, you get reordering. UDP ports work today, which is a strong argument for UDP as a substrate ([[51 - Protocol Design - Reliability, Performance and Security]]).
 2. **Tolerate some reordering and rare duplicates.** RFC 5556 section 3.1 promises order and no duplicates only under normal operation, and exempts transients during reconfiguration. A link joining a LAG or a spanning tree change breaks the promise for a moment.
 3. **Let both ends send.** A receiver that never transmits falls out of forwarding tables. A periodic acknowledgement or keepalive also keeps switches informed.
 4. **Do not use broadcast for discovery if multicast will do, and do not rely on multicast unless you know who the querier is.** Broadcast interrupts every host. Multicast depends on snooping being correct in every switch.
@@ -554,7 +554,7 @@ Work from the port to the table to the protocol.
 > [!tip]
 > Many VLAN drops have no reason of their own. In `__allowed_ingress()` a frame in a VLAN that is not allowed is freed with plain `kfree_skb()`, so the tracepoint shows an unspecified reason. If frames disappear between a port and the bridge, check `bridge vlan show` first.
 
-When you capture on a Linux port, the VLAN tag may have been removed by the NIC and kept in metadata. Use `tcpdump -e` to show it, and see [[36 - Measuring and Debugging Networks]].
+When you capture on a Linux port, the VLAN tag may have been removed by the NIC and kept in metadata. Use `tcpdump -e` to show it, and see [[46 - Measuring and Debugging Networks]].
 
 ### Where standards and implementations differ
 

@@ -9,17 +9,18 @@
 > - How UDP, TCP, congestion control and QUIC work, and why each was designed the way it was
 > - How cryptography, TLS, DNS, HTTP and other application protocols are built on top
 > - How load balancers, datacenter fabrics, containers and clouds treat your packets
+> - How to replicate state between nodes and keep it safe across crashes
 > - How to design, specify, test and deploy a new protocol, using what the earlier files establish
 
 This series is an informational, book-style set of notes on computer networking from layer 2 to layer 7. It exists for one purpose: to give you fundamentals solid enough to design a new, efficient protocol. So each file explains not only what a protocol does but why it was built that way and what it costs, and each has a "Design lessons" section that states what a protocol designer should take from the topic.
 
-Nothing here asks you to run anything. The worked examples are there to be read. Every file ends with a short "Try it yourself" section of two to four small exercises for your own Linux machine. They state a goal and what to observe, and give no solutions or steps.
+Nothing here asks you to run anything. The worked examples are there to be read. Every file has, near its end, a short "Try it yourself" section of two to four small exercises for your own Linux machine. They state a goal and what to observe, and give no solutions or steps.
 
-The series does not assume where your protocol will sit. It covers every layer evenly, with the Linux host as the base and both the datacenter and the public internet in scope. Ethernet is covered in depth and wireless in one overview file.
+The series does not assume where your protocol will sit. It covers every layer evenly, with the Linux host as the base and both the datacenter and the public internet in scope. Ethernet is covered in depth and wireless in one overview file. The series was written in three rounds and then reordered by topic, so a few files are overviews by design: their opening summary says so.
 
 ## Versions and sources
 
-Checked on 2026-12-24.
+Checked on 2026-12-24. The seven files added in the last round (07, 29, 32, 40, 45, 48 and 49) were checked on 2026-12-25.
 
 | Source | Version | Note |
 | --- | --- | --- |
@@ -34,7 +35,7 @@ Your own hosts may run an older kernel. Where a behaviour changed recently, the 
 
 ## How these notes treat standards and implementations
 
-The main text follows the standard: the current RFC, or another standards document that was actually read. Official project documentation comes next, then source code. Where an implementation differs from the standard, the difference is logged in a table called "Where standards and implementations differ", inside the "Debugging" section of the file that covers it. Across the series there are about 270 such rows. Where a difference could lose data, break connectivity or weaken security, a warning also sits beside the main text.
+The main text follows the standard: the current RFC, or another standards document that was actually read. For systems that no standards body defines, such as Raft, Kademlia or Homa, the primary paper or the consortium's specification is the authority and the files that rely on one name what was read. Official project documentation comes next, then source code. Where an implementation differs from the standard, the difference is logged in a table called "Where standards and implementations differ", inside the "Debugging" section of the file that covers it. Across the series there are about 360 such rows. Where a difference could lose data, break connectivity or weaken security, a warning also sits beside the main text.
 
 Three limits apply to every file:
 
@@ -66,184 +67,208 @@ Files marked ★ are the protocol design and implementation files, which the res
 | [[04 - Switching, VLANs and Loop Prevention]] | Learning and flooding, VLAN tags, spanning tree, link aggregation and the Linux bridge. |
 | [[05 - ARP and Neighbor Discovery]] | How IP finds a MAC address in IPv4 and IPv6, and the Linux neighbour table. |
 | [[06 - Wi-Fi and Cellular Links]] | Overview of how wireless links change loss, delay, reordering and MTU for upper layers. |
+| [[07 - Link-Layer Security]] | 802.1X and EAP, MACsec, and Wi-Fi security from WPA2 to WPA3, with what per-hop protection does and does not give you. |
+| [[08 - Constrained-Device Networking]] | Low-power links, 6LoWPAN and SCHC header compression, and security at low byte cost. |
 
 ### Layer 3
 
 | File | What it covers |
 | --- | --- |
-| [[07 - IPv4]] | The header field by field, addressing, fragmentation fields, options and why they are dead. |
-| [[08 - IPv6]] | The fixed header, extension headers and how the internet treats them, addressing and transition. |
-| [[09 - ICMP, Path MTU and Fragmentation]] | The ICMP messages that matter, path MTU discovery and its black holes, and why fragmentation is fragile. |
-| [[10 - IP Forwarding and Route Lookup]] | Longest prefix match, the Linux route lookup, policy routing, and ECMP flow hashing. |
-| [[11 - Routing Inside a Network - OSPF, IS-IS and BFD]] | Link-state routing, convergence and fast failure detection. |
-| [[12 - BGP and How the Internet Is Wired]] | Autonomous systems, path selection, route security and what internet paths look like end to end. |
-| [[13 - NAT, Firewalls and Middleboxes]] | Connection tracking, NAT behaviour and timeouts, NAT traversal, and protocol ossification. |
-| [[14 - Tunnels and Overlays]] | GRE, VXLAN, Geneve, MPLS, WireGuard and IPsec, with the overhead and MTU arithmetic. |
+| [[09 - IPv4]] | The header field by field, addressing, fragmentation fields, options and why they are dead. |
+| [[10 - IPv6]] | The fixed header, extension headers and how the internet treats them, addressing and transition. |
+| [[11 - ICMP, Path MTU and Fragmentation]] | The ICMP messages that matter, path MTU discovery and its black holes, and why fragmentation is fragile. |
+| [[12 - IP Forwarding and Route Lookup]] | Longest prefix match, the Linux route lookup, policy routing, and ECMP flow hashing. |
+| [[13 - Routing Inside a Network - OSPF, IS-IS and BFD]] | Link-state routing, convergence and fast failure detection. |
+| [[14 - BGP and How the Internet Is Wired]] | Autonomous systems, path selection, route security and what internet paths look like end to end. |
+| [[15 - NAT, Firewalls and Middleboxes]] | Connection tracking, NAT behaviour and timeouts, NAT traversal, and protocol ossification. |
+| [[16 - Tunnels and Overlays]] | GRE, VXLAN, Geneve, MPLS, WireGuard and IPsec, with the overhead and MTU arithmetic. |
+| [[17 - Carrier and WAN Networks]] | A short overview of operator networks: MPLS, optical transport, broadband and satellite access, and what they do to an end-to-end protocol. |
 
 ### The Linux host
 
 | File | What it covers |
 | --- | --- |
-| [[15 - The Linux Packet Path]] | A packet's path through the kernel on receive and transmit, the offloads, and where drops are counted. |
-| [[16 - Sockets and IO Models]] | The socket API, readiness and completion I/O, batching, zero copy and buffer sizing. |
-| [[17 - Kernel Bypass and Programmable Data Planes]] | eBPF, XDP, AF_XDP, DPDK and RDMA, and where a new protocol can be implemented. |
-| [[18 - Queues, Scheduling and QoS]] | Why queues exist, bufferbloat, active queue management, pacing and DiffServ in practice. |
+| [[18 - The Linux Packet Path]] | A packet's path through the kernel on receive and transmit, the offloads, and where drops are counted. |
+| [[19 - Sockets and IO Models]] | The socket API, readiness and completion I/O, batching, zero copy and buffer sizing. |
+| [[20 - Kernel Bypass and Programmable Data Planes]] | eBPF, XDP, AF_XDP, DPDK and RDMA, and where a new protocol can be implemented. |
+| [[21 - Queues, Scheduling and QoS]] | Why queues exist, bufferbloat, active queue management, pacing and DiffServ in practice. |
 
 ### Layer 4
 
 | File | What it covers |
 | --- | --- |
-| [[19 - UDP and Datagram Transport]] | The header and checksum, what UDP leaves to the application, and how to do that safely. |
-| [[20 - TCP Connections and State]] | The header, handshake, state machine, close and reset, and the SYN and accept queues. |
-| [[21 - TCP Reliability and Flow Control]] | Acknowledgements, retransmission timers, SACK, RACK-TLP, windows and Nagle. |
-| [[22 - Congestion Control]] | Why it exists, Reno, CUBIC, BBR, ECN, DCTCP and L4S, and the requirements for a new controller. |
-| [[23 - SCTP, MPTCP and Other Transports]] | What other transports tried, and why they did or did not deploy. |
-| [[24 - QUIC]] | Packets, connection IDs, the handshake with TLS, streams, loss recovery, migration and extensions. |
+| [[22 - UDP and Datagram Transport]] | The header and checksum, what UDP leaves to the application, and how to do that safely. |
+| [[23 - TCP Connections and State]] | The header, handshake, state machine, close and reset, and the SYN and accept queues. |
+| [[24 - TCP Reliability and Flow Control]] | Acknowledgements, retransmission timers, SACK, RACK-TLP, windows and Nagle. |
+| [[25 - Congestion Control]] | Why it exists, Reno, CUBIC, BBR, ECN, DCTCP and L4S, and the requirements for a new controller. |
+| [[26 - SCTP, MPTCP and Other Transports]] | What other transports tried, and why they did or did not deploy. |
+| [[27 - QUIC]] | Packets, connection IDs, the handshake with TLS, streams, loss recovery, migration and extensions. |
+| [[28 - Forward Error Correction and Network Coding]] | Repair codes and what they cost, where FEC sits, its interaction with congestion control, and when it pays. |
+| [[29 - Delay-Tolerant Networking]] | Store-carry-forward networking with the Bundle Protocol, for paths that are never connected end to end at one moment. |
 
 ### Security
 
 | File | What it covers |
 | --- | --- |
-| [[25 - Cryptography for Protocol Designers]] | What each primitive guarantees and requires, nonce and key limits, and post-quantum status. |
-| [[26 - TLS 1.3, Certificates and DTLS]] | The handshake and key schedule, the record layer, resumption, certificates and DTLS 1.3. |
+| [[30 - Cryptography for Protocol Designers]] | What each primitive guarantees and requires, nonce and key limits, and post-quantum status. |
+| [[31 - TLS 1.3, Certificates and DTLS]] | The handshake and key schedule, the record layer, resumption, certificates and DTLS 1.3. |
+| [[32 - Application Security Objects and Group Keys]] | Security that travels with the message: JOSE and COSE, tokens and OAuth in outline, and group keys with MLS. |
 
 ### Layer 7
 
 | File | What it covers |
 | --- | --- |
-| [[27 - DNS]] | Delegation and resolution, the message format, size limits, DNSSEC, encrypted DNS and the Linux resolver. |
-| [[28 - DHCP, NTP and PTP]] | How a host gets configured and gets the time, and why clocks matter to protocol design. |
-| [[29 - HTTP Semantics and HTTP 1.1]] | The semantics all versions share, caching, HTTP/1.1 framing and request smuggling as a framing lesson. |
-| [[30 - HTTP 2 and HTTP 3]] | Framing, streams, flow control, header compression, known attack classes and HTTP over QUIC. |
-| [[31 - RPC, Messaging and Real-Time Protocols]] | How gRPC, WebSocket, MQTT, CoAP, SSH and RTP solve framing, multiplexing and liveness. |
-| [[32 - Serialization and Wire Formats]] | Fixed layouts, TLV and self-describing formats, schema evolution and parsing safety. |
+| [[33 - DNS]] | Delegation and resolution, the message format, size limits, DNSSEC, encrypted DNS and the Linux resolver. |
+| [[34 - DHCP, NTP and PTP]] | How a host gets configured and gets the time, and why clocks matter to protocol design. |
+| [[35 - HTTP Semantics and HTTP 1.1]] | The semantics all versions share, caching, HTTP/1.1 framing and request smuggling as a framing lesson. |
+| [[36 - HTTP 2 and HTTP 3]] | Framing, streams, flow control, header compression, known attack classes and HTTP over QUIC. |
+| [[37 - RPC, Messaging and Real-Time Protocols]] | How gRPC, WebSocket, MQTT, CoAP, SSH and RTP solve framing, multiplexing and liveness. |
+| [[38 - Serialization and Wire Formats]] | Fixed layouts, TLV and self-describing formats, schema evolution and parsing safety. |
+| [[39 - Peer-to-Peer and Overlay Networks]] | Discovery, distributed hash tables, gossip, swarming and NAT traversal at scale, for protocols with no fixed server. |
+| [[40 - Anonymity Overlays]] | Onion routing and Tor, mixnets, traffic analysis, and what hiding metadata costs in latency and bytes. |
 
 ### Systems
 
 | File | What it covers |
 | --- | --- |
-| [[33 - Load Balancing and Proxies]] | Layer 4 and layer 7 balancing, consistent hashing, PROXY protocol and QUIC-aware routing. |
-| [[34 - Datacenter Networks]] | Leaf-spine fabrics, ECMP at scale, EVPN-VXLAN, lossless Ethernet and incast. |
-| [[35 - Container and Cloud Networking]] | Namespaces and veth pairs, Kubernetes networking, and AWS VPC as the cloud example. |
-| [[36 - Measuring and Debugging Networks]] | A method by layer, packet capture and where it lies, counters, emulation and latency measurement. |
+| [[41 - Load Balancing and Proxies]] | Layer 4 and layer 7 balancing, consistent hashing, PROXY protocol and QUIC-aware routing. |
+| [[42 - Datacenter Networks]] | Leaf-spine fabrics, ECMP at scale, EVPN-VXLAN, lossless Ethernet and incast. |
+| [[43 - Datacenter Transports]] | Delay-based, receiver-driven and RDMA transports built for the datacenter, compared. |
+| [[44 - Container and Cloud Networking]] | Namespaces and veth pairs, Kubernetes networking, and AWS VPC as the cloud example. |
+| [[45 - Management and Telemetry Protocols]] | SNMP, NETCONF and YANG, gNMI, flow export and in-band telemetry, with Netlink as a wire-format case study. |
+| [[46 - Measuring and Debugging Networks]] | A method by layer, packet capture and where it lies, counters, emulation and latency measurement. |
 
-### Protocol design
-
-| File | What it covers |
-| --- | --- |
-| ★ [[37 - Protocol Design - Principles]] | The end-to-end argument, framing, state machines, versioning, greasing and the robustness debate. |
-| ★ [[38 - Protocol Design - Reliability, Performance and Security]] | Acknowledgements, timers, error correction, MTU strategy, handshakes, DoS resistance and substrate choice. |
-| ★ [[39 - Protocol Case Studies]] | Ten design histories read as problem, constraints, decision, outcome and lesson. |
-| ★ [[40 - Specifying, Testing and Deploying a Protocol]] | Writing a specification, code points, test vectors, fuzzing, interoperability and staged deployment. |
-| ★ [[41 - Implementing a Protocol]] | Turning a specification into code: structure, state machines, timers, buffers, the application API, observability and simulation testing. |
-
-### Going further
-
-These files were added after the main series. Each goes as deep as its topic needs for a protocol designer; 47 is a short overview.
+### Replication and durable state
 
 | File | What it covers |
 | --- | --- |
-| [[42 - State Replication, Consensus and Storage Protocols]] | Quorums, Paxos and Raft, log replication and membership change, and how NFS, iSCSI, NVMe over TCP, Kafka and etcd move replicated data. |
-| [[43 - Forward Error Correction and Network Coding]] | Repair codes and what they cost, where FEC sits, its interaction with congestion control, and when it pays. |
-| [[44 - Peer-to-Peer and Overlay Networks]] | Discovery, distributed hash tables, gossip, swarming and NAT traversal at scale, for protocols with no fixed server. |
-| [[45 - Constrained-Device Networking]] | Low-power links, 6LoWPAN and SCHC header compression, and security at low byte cost. |
-| [[46 - Datacenter Transports]] | Delay-based, receiver-driven and RDMA transports built for the datacenter, compared. |
-| [[47 - Carrier and WAN Networks]] | A short overview of operator networks: MPLS, optical transport, broadband and satellite access, and what they do to an end-to-end protocol. |
+| [[47 - State Replication, Consensus and Storage Protocols]] | Quorums, Paxos and Raft, log replication and membership change, and how NFS, iSCSI, NVMe over TCP, Kafka and etcd move replicated data. |
+| [[48 - Byzantine and Leaderless Consensus and Distributed Transactions]] | PBFT and HotStuff, leaderless consensus, clocks for ordering, and transactions across replica groups. |
+| [[49 - Durable State - Write-Ahead Logs and Crash Recovery]] | What a protocol must write to disk before it answers, how a write-ahead log is framed, and what fsync really guarantees. |
+
+### Protocol design and implementation
+
+| File | What it covers |
+| --- | --- |
+| ★ [[50 - Protocol Design - Principles]] | The end-to-end argument, framing, state machines, versioning, greasing and the robustness debate. |
+| ★ [[51 - Protocol Design - Reliability, Performance and Security]] | Acknowledgements, timers, error correction, MTU strategy, handshakes, DoS resistance and substrate choice. |
+| ★ [[52 - Protocol Case Studies]] | Ten design histories read as problem, constraints, decision, outcome and lesson. |
+| ★ [[53 - Specifying, Testing and Deploying a Protocol]] | Writing a specification, code points, test vectors, fuzzing, interoperability and staged deployment. |
+| ★ [[54 - Implementing a Protocol]] | Turning a specification into code: structure, state machines, timers, buffers, the application API, observability and simulation testing. |
 
 ## Reading paths
 
 ### From zero, in order
 
-Read 01 to 47 in order. Each file ends with a link to the next, and the last links back here. Files 01 and 02 set the terms, so read them first whatever path you take.
+Read 01 to 54 in order. Each file ends with a link to the next, and the last links back here. Files 01 and 02 set the terms, so read them first whatever path you take.
 
 ### The shortest path to designing a protocol
 
 1. [[01 - How a Packet Travels]]
-2. [[09 - ICMP, Path MTU and Fragmentation]]
-3. [[13 - NAT, Firewalls and Middleboxes]]
-4. [[19 - UDP and Datagram Transport]]
-5. [[21 - TCP Reliability and Flow Control]]
-6. [[22 - Congestion Control]]
-7. [[24 - QUIC]]
-8. [[25 - Cryptography for Protocol Designers]]
-9. [[32 - Serialization and Wire Formats]]
-10. [[37 - Protocol Design - Principles]] to [[41 - Implementing a Protocol]]
+2. [[11 - ICMP, Path MTU and Fragmentation]]
+3. [[15 - NAT, Firewalls and Middleboxes]]
+4. [[22 - UDP and Datagram Transport]]
+5. [[24 - TCP Reliability and Flow Control]]
+6. [[25 - Congestion Control]]
+7. [[27 - QUIC]]
+8. [[30 - Cryptography for Protocol Designers]]
+9. [[38 - Serialization and Wire Formats]]
+10. [[50 - Protocol Design - Principles]] to [[54 - Implementing a Protocol]]
 
 ### If your protocol runs over UDP
 
-1. [[19 - UDP and Datagram Transport]]
-2. [[13 - NAT, Firewalls and Middleboxes]]
-3. [[09 - ICMP, Path MTU and Fragmentation]]
-4. [[16 - Sockets and IO Models]]
-5. [[22 - Congestion Control]]
-6. [[24 - QUIC]]
-7. [[33 - Load Balancing and Proxies]]
-8. [[38 - Protocol Design - Reliability, Performance and Security]]
-9. [[43 - Forward Error Correction and Network Coding]], if the path is lossy
+1. [[22 - UDP and Datagram Transport]]
+2. [[15 - NAT, Firewalls and Middleboxes]]
+3. [[11 - ICMP, Path MTU and Fragmentation]]
+4. [[19 - Sockets and IO Models]]
+5. [[25 - Congestion Control]]
+6. [[27 - QUIC]]
+7. [[41 - Load Balancing and Proxies]]
+8. [[51 - Protocol Design - Reliability, Performance and Security]]
+9. [[28 - Forward Error Correction and Network Coding]], if the path is lossy
 
 ### If your protocol sits below IP or directly on IP
 
 1. [[03 - Ethernet Frames and MAC Addressing]]
 2. [[04 - Switching, VLANs and Loop Prevention]]
-3. [[10 - IP Forwarding and Route Lookup]]
-4. [[13 - NAT, Firewalls and Middleboxes]]
-5. [[14 - Tunnels and Overlays]]
-6. [[15 - The Linux Packet Path]]
-7. [[17 - Kernel Bypass and Programmable Data Planes]]
-8. [[34 - Datacenter Networks]]
+3. [[12 - IP Forwarding and Route Lookup]]
+4. [[15 - NAT, Firewalls and Middleboxes]]
+5. [[16 - Tunnels and Overlays]]
+6. [[18 - The Linux Packet Path]]
+7. [[20 - Kernel Bypass and Programmable Data Planes]]
+8. [[42 - Datacenter Networks]]
 
 ### If your protocol is an application protocol
 
-1. [[20 - TCP Connections and State]]
-2. [[21 - TCP Reliability and Flow Control]]
-3. [[26 - TLS 1.3, Certificates and DTLS]]
-4. [[29 - HTTP Semantics and HTTP 1.1]]
-5. [[30 - HTTP 2 and HTTP 3]]
-6. [[31 - RPC, Messaging and Real-Time Protocols]]
-7. [[32 - Serialization and Wire Formats]]
+1. [[23 - TCP Connections and State]]
+2. [[24 - TCP Reliability and Flow Control]]
+3. [[31 - TLS 1.3, Certificates and DTLS]]
+4. [[35 - HTTP Semantics and HTTP 1.1]]
+5. [[36 - HTTP 2 and HTTP 3]]
+6. [[37 - RPC, Messaging and Real-Time Protocols]]
+7. [[38 - Serialization and Wire Formats]]
 
 ### How the Linux host handles packets
 
-1. [[15 - The Linux Packet Path]]
-2. [[16 - Sockets and IO Models]]
-3. [[18 - Queues, Scheduling and QoS]]
-4. [[17 - Kernel Bypass and Programmable Data Planes]]
-5. [[35 - Container and Cloud Networking]]
-6. [[36 - Measuring and Debugging Networks]]
+1. [[18 - The Linux Packet Path]]
+2. [[19 - Sockets and IO Models]]
+3. [[21 - Queues, Scheduling and QoS]]
+4. [[20 - Kernel Bypass and Programmable Data Planes]]
+5. [[44 - Container and Cloud Networking]]
+6. [[46 - Measuring and Debugging Networks]]
 
 ### How the internet treats your packets
 
-1. [[08 - IPv6]]
-2. [[09 - ICMP, Path MTU and Fragmentation]]
-3. [[12 - BGP and How the Internet Is Wired]]
-4. [[13 - NAT, Firewalls and Middleboxes]]
+1. [[10 - IPv6]]
+2. [[11 - ICMP, Path MTU and Fragmentation]]
+3. [[14 - BGP and How the Internet Is Wired]]
+4. [[15 - NAT, Firewalls and Middleboxes]]
 5. [[06 - Wi-Fi and Cellular Links]]
-6. [[47 - Carrier and WAN Networks]]
-7. [[39 - Protocol Case Studies]]
+6. [[17 - Carrier and WAN Networks]]
+7. [[52 - Protocol Case Studies]]
 
 ### If your protocol replicates state
 
-1. [[21 - TCP Reliability and Flow Control]]
-2. [[28 - DHCP, NTP and PTP]], for why clocks cannot be trusted for ordering
-3. [[32 - Serialization and Wire Formats]]
-4. [[42 - State Replication, Consensus and Storage Protocols]]
-5. [[44 - Peer-to-Peer and Overlay Networks]], for gossip and membership
-6. [[46 - Datacenter Transports]]
-7. [[41 - Implementing a Protocol]]
+1. [[24 - TCP Reliability and Flow Control]]
+2. [[34 - DHCP, NTP and PTP]], for why clocks cannot be trusted for ordering
+3. [[38 - Serialization and Wire Formats]]
+4. [[47 - State Replication, Consensus and Storage Protocols]]
+5. [[48 - Byzantine and Leaderless Consensus and Distributed Transactions]]
+6. [[49 - Durable State - Write-Ahead Logs and Crash Recovery]]
+7. [[39 - Peer-to-Peer and Overlay Networks]], for gossip and membership
+8. [[43 - Datacenter Transports]]
+9. [[54 - Implementing a Protocol]]
+
+### Hard environments: lossy, slow, tiny or disconnected
+
+1. [[06 - Wi-Fi and Cellular Links]]
+2. [[08 - Constrained-Device Networking]]
+3. [[17 - Carrier and WAN Networks]], for satellite and broadband access
+4. [[28 - Forward Error Correction and Network Coding]]
+5. [[29 - Delay-Tolerant Networking]]
+
+### Operating what you build
+
+1. [[45 - Management and Telemetry Protocols]]
+2. [[46 - Measuring and Debugging Networks]]
+3. [[54 - Implementing a Protocol]], for observability built in from the start
 
 ### Security of a protocol
 
-1. [[25 - Cryptography for Protocol Designers]]
-2. [[26 - TLS 1.3, Certificates and DTLS]]
-3. [[24 - QUIC]]
-4. [[38 - Protocol Design - Reliability, Performance and Security]]
+1. [[30 - Cryptography for Protocol Designers]]
+2. [[31 - TLS 1.3, Certificates and DTLS]]
+3. [[27 - QUIC]]
+4. [[07 - Link-Layer Security]]
+5. [[32 - Application Security Objects and Group Keys]]
+6. [[40 - Anonymity Overlays]]
+7. [[51 - Protocol Design - Reliability, Performance and Security]]
 
 ### Debugging a network problem
 
-1. [[36 - Measuring and Debugging Networks]]
-2. [[15 - The Linux Packet Path]]
-3. [[09 - ICMP, Path MTU and Fragmentation]]
-4. [[13 - NAT, Firewalls and Middleboxes]]
+1. [[46 - Measuring and Debugging Networks]]
+2. [[18 - The Linux Packet Path]]
+3. [[11 - ICMP, Path MTU and Fragmentation]]
+4. [[15 - NAT, Firewalls and Middleboxes]]
 5. The "Failure modes" and "Debugging" sections of the file for the layer involved
 
 ## Ready to design
