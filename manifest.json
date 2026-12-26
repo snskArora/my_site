@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "98fc3fc7520cb3914a430958f61c40f81ac745f7"
+    "commit": "8b17a3ab20418eb7a890befdd8c36e1a8fcf6074"
   },
   "folders": [
     "posts",
@@ -167,6 +167,11 @@
       "id": "05d9cd",
       "published": "2026-12-17T19:14:04+05:30",
       "updated": "2026-12-17T19:14:04+05:30"
+    },
+    "learningDocs/Designing a Fast NAT-Traversing Transfer Protocol.md": {
+      "id": "f11ec7",
+      "published": "2026-12-26T23:21:23+05:30",
+      "updated": "2026-12-26T23:21:23+05:30"
     },
     "learningDocs/GPS Data Formats Deep Dive.md": {
       "id": "63d467",
