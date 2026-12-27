@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "8b17a3ab20418eb7a890befdd8c36e1a8fcf6074"
+    "commit": "ddcd5cb855a381381d7cf54bcf22060cdbbe45ad"
   },
   "folders": [
     "posts",
@@ -187,6 +187,11 @@
       "id": "2707e3",
       "published": "2026-11-21T16:53:46+05:30",
       "updated": "2026-11-28T21:55:16+05:30"
+    },
+    "learningDocs/sso-architecture.md": {
+      "id": "952a3b",
+      "published": "2026-12-28T03:24:48+05:30",
+      "updated": "2026-12-28T03:24:48+05:30"
     },
     "learningDocs/victorialogs.md": {
       "id": "cdb920",
