@@ -46,6 +46,7 @@ export const config = {
     devto: 'https://dev.to/snskarora/',
     airflow: 'https://airflow.sanskararora.in/',
     grafana: 'https://grafana.sanskararora.in/',
+    account: 'https://auth.sanskararora.in/',
   },
 };
 

@@ -133,7 +133,7 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 ## Site features
 
 - Dark theme by default with a toggle that remembers the choice; no flash on load.
-- Header and footer link both sites (Blogs, Notes); the footer also links RSS, dev.to, Airflow and Grafana.
+- Header and footer link both sites (Blogs, Notes); the footer also links RSS, dev.to, Airflow, Grafana and the SSO account page.
 - Sort control on the post tree, series and tag pages (see Ordering).
 - Search (press `/` or Ctrl+K): Pagefind index built with the site, loaded only when the search opens, covering post bodies.
 - Expressive Code for code blocks (copy button, light and dark themes).
