@@ -250,7 +250,7 @@ A **service mesh** puts a proxy next to applications to add mutual TLS, retries,
 
 For the transport this is a large change. One TCP connection becomes a chain of connections: application to local proxy, proxy to proxy, proxy to application. Acknowledgements, congestion control and keepalives are local to each part. A successful `write()` followed by a transport acknowledgement now proves only that the nearest proxy has the bytes. An end-to-end guarantee has to come from the application protocol.
 
-Istio's documentation states that non-TCP protocols such as UDP are not proxied. They pass by without mesh features. In HBONE, several application connections between the same two identities share one HTTP/2 connection, so they also share its fate when a TCP segment is lost. See head-of-line blocking in [[36 - HTTP 2 and HTTP 3]].
+Istio's documentation states that non-TCP protocols such as UDP are not proxied. They pass by without mesh features. In HBONE, several application connections share one HTTP/2 connection, so they also share its fate when a TCP segment is lost. Sharing is narrower than "the same two identities": from a reading of the ztunnel source at 1.32.2 (not run), the connection pool is keyed by the source and destination addresses as well as the identity, so connections are shared per source pod. See head-of-line blocking in [[36 - HTTP 2 and HTTP 3]].
 
 ## AWS VPC as the cloud example
 

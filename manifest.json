@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "ddcd5cb855a381381d7cf54bcf22060cdbbe45ad"
+    "commit": "3cbc15dc49e590361fdd824d1d863b0fef08b17a"
   },
   "folders": [
     "posts",
@@ -2193,6 +2193,701 @@
       "published": "2026-12-10T21:23:43+05:30",
       "updated": "2026-12-10T21:23:43+05:30"
     },
+    "learningDocs/Kubernetes/_landing.md": {
+      "id": "945481",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/01 - How Kubernetes Works - From kubectl apply to a Running Container.md": {
+      "id": "3215bc",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/02 - Containers from First Principles.md": {
+      "id": "62a0ff",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/03 - Cluster Architecture.md": {
+      "id": "3dcd90",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/04 - The Kubernetes API - Objects, Groups and Versions.md": {
+      "id": "9dfb91",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/05 - kubectl and kubeconfig.md": {
+      "id": "b1efb0",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/06 - Declarative Management and Server-Side Apply.md": {
+      "id": "d7a32b",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/07 - Namespaces, Labels, Annotations and Selectors.md": {
+      "id": "93049e",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/01 Foundations/_landing.md": {
+      "id": "143e12",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/01 - Pods.md": {
+      "id": "8180d0",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/02 - Pod Lifecycle, Probes and Termination.md": {
+      "id": "948dc0",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/03 - Init Containers, Sidecars and Multi-Container Patterns.md": {
+      "id": "21d9a9",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/04 - ReplicaSets and Deployments.md": {
+      "id": "851f6d",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/05 - StatefulSets.md": {
+      "id": "8aa998",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/06 - DaemonSets.md": {
+      "id": "e5d25c",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/07 - Jobs and CronJobs.md": {
+      "id": "f30037",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/08 - Resource Requests, Limits and Quality of Service.md": {
+      "id": "3f30b3",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/09 - ConfigMaps, Secrets and the Downward API.md": {
+      "id": "8f177c",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/10 - Disruptions, Eviction and Graceful Shutdown.md": {
+      "id": "a570ac",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/11 - Designing Applications for Kubernetes.md": {
+      "id": "693a97",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/02 Workloads/_landing.md": {
+      "id": "ff40f3",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/01 - The Network Model and CNI.md": {
+      "id": "e0be0f",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/02 - Pod Networking Data Paths - Bridge, Routed, Overlay and eBPF.md": {
+      "id": "c769f5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/03 - CNI Plugins in Depth - Calico, Cilium and Flannel.md": {
+      "id": "41cda3",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/04 - Services and EndpointSlices.md": {
+      "id": "b7fc75",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/05 - kube-proxy and the Service Data Plane.md": {
+      "id": "52ad59",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/06 - External Load Balancing - Cloud Controllers, MetalLB and BGP.md": {
+      "id": "e85cff",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/07 - Cluster DNS and Service Discovery.md": {
+      "id": "0c85f4",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/08 - Ingress.md": {
+      "id": "947ffd",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/09 - The Gateway API.md": {
+      "id": "39dcbf",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/10 - Network Policies.md": {
+      "id": "5cba51",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/11 - Service Mesh.md": {
+      "id": "354c2c",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/03 Networking/_landing.md": {
+      "id": "f8ae79",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/04 Storage/01 - Volumes and Ephemeral Storage.md": {
+      "id": "199008",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/04 Storage/02 - Persistent Volumes, Claims and Storage Classes.md": {
+      "id": "54f200",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/04 Storage/03 - CSI and How Storage Drivers Work.md": {
+      "id": "edf1d9",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/04 Storage/04 - Volume Snapshots, Clones and Data Sources.md": {
+      "id": "87950a",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/04 Storage/05 - Storage Backends Compared - Cloud Block, Ceph, Longhorn and Local.md": {
+      "id": "1839ba",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/04 Storage/06 - Running Stateful Workloads.md": {
+      "id": "6d3191",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/04 Storage/_landing.md": {
+      "id": "51f3c5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/01 - The Scheduler - Queue, Cycle and Framework.md": {
+      "id": "6ea0c5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/02 - Scheduler Plugins One by One.md": {
+      "id": "23d5cb",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/03 - Placement - Affinity, Taints and Topology Spread.md": {
+      "id": "7ef87e",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/04 - Priority and Preemption.md": {
+      "id": "df07b8",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/05 - Autoscaling Pods - HPA, VPA and KEDA.md": {
+      "id": "d98b97",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/06 - Autoscaling Nodes - Cluster Autoscaler and Karpenter.md": {
+      "id": "cad29c",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/07 - Node Resource Managers - CPU, Memory and Topology.md": {
+      "id": "1529bb",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/08 - Devices, GPUs and Dynamic Resource Allocation.md": {
+      "id": "c2db94",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/09 - Batch and AI Workloads - Kueue, JobSet and Friends.md": {
+      "id": "e991d8",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/05 Scheduling and Capacity/_landing.md": {
+      "id": "947f2f",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/01 - The Kubernetes Threat Model and Attack Paths.md": {
+      "id": "d06774",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/02 - Authentication.md": {
+      "id": "7ea68c",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/03 - Authorization and RBAC.md": {
+      "id": "c2707c",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/04 - Service Accounts and Workload Identity.md": {
+      "id": "db87e2",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/05 - Admission Control, Webhooks and CEL Policies.md": {
+      "id": "d91771",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/06 - Pod Security - Security Contexts and Pod Security Standards.md": {
+      "id": "cfced7",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/07 - Sandboxing and Runtime Security.md": {
+      "id": "50c9d3",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/08 - Secrets Management and Encryption at Rest.md": {
+      "id": "954f42",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/09 - Image and Supply Chain Security.md": {
+      "id": "22e0ef",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/10 - Policy Engines - Kyverno and Gatekeeper.md": {
+      "id": "a9acea",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/11 - Multi-Tenancy.md": {
+      "id": "502941",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/12 - Cluster Hardening and Benchmarks.md": {
+      "id": "fc87e9",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/13 - Break-Glass and Emergency Access.md": {
+      "id": "51fe79",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/06 Security/_landing.md": {
+      "id": "1c6e99",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/_landing.md": {
+      "id": "f9f9ee",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/01 API Server/01 - The API Server Request Path.md": {
+      "id": "842580",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/01 API Server/02 - API Machinery - Schemes, Codecs, Conversion and Validation.md": {
+      "id": "050fab",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/01 API Server/03 - Storage, Resource Versions and the Watch Cache.md": {
+      "id": "335352",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/01 API Server/04 - API Priority and Fairness.md": {
+      "id": "8db2c6",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/01 API Server/_landing.md": {
+      "id": "affc63",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/02 etcd/01 - etcd Internals - Raft, MVCC and bbolt.md": {
+      "id": "c60c91",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/02 etcd/02 - etcd for Kubernetes - Data, Sizing and Operations.md": {
+      "id": "4bd50a",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/02 etcd/_landing.md": {
+      "id": "08fc30",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/03 Controllers/01 - Controllers, Informers and the Reconciliation Loop.md": {
+      "id": "21deda",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/03 Controllers/02 - Leader Election and Leases.md": {
+      "id": "46a4bc",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/03 Controllers/03 - Object Lifecycle - Finalizers, Owner References and Garbage Collection.md": {
+      "id": "09533e",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/03 Controllers/04 - The Built-in Controllers and the Cloud Controller Manager.md": {
+      "id": "b7bc21",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/03 Controllers/05 - Reading the Source - The Deployment Controller Line by Line.md": {
+      "id": "6261ce",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/03 Controllers/_landing.md": {
+      "id": "cc52f9",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/04 Nodes/01 - The Kubelet - Architecture and the Sync Loop.md": {
+      "id": "ba71b7",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/04 Nodes/02 - Kubelet Pod Startup and Shutdown - From Spec to Processes.md": {
+      "id": "23bf4a",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/04 Nodes/03 - Kubelet Resource Enforcement - Cgroups, Eviction and Garbage Collection.md": {
+      "id": "697ff8",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/04 Nodes/04 - Container Runtimes - CRI, containerd and runc.md": {
+      "id": "235389",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/04 Nodes/05 - Node Lifecycle, Heartbeats and Failure Handling.md": {
+      "id": "b9b5d5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/07 Internals/04 Nodes/_landing.md": {
+      "id": "59b07e",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/01 - Bootstrapping a Cluster by Hand.md": {
+      "id": "471af2",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/02 - Building a Cluster with kubeadm.md": {
+      "id": "5e2766",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/03 - Cluster PKI and Certificates.md": {
+      "id": "7f5f20",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/04 - Node Operating System, Kernel and Runtime Setup.md": {
+      "id": "5e92b1",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/05 - High Availability Control Planes.md": {
+      "id": "8b58a6",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/06 - Upgrades, Version Skew and API Deprecations.md": {
+      "id": "03a4b4",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/07 - Backup, Restore and Disaster Recovery.md": {
+      "id": "09f6a0",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/08 - Scale Limits and Performance.md": {
+      "id": "512ee8",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/09 - Cost and Efficiency.md": {
+      "id": "134624",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/10 - Cluster Lifecycle Tools and Distributions.md": {
+      "id": "e72920",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/08 Running Clusters/_landing.md": {
+      "id": "7e72e8",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/09 Observability and Troubleshooting/01 - Logging.md": {
+      "id": "1784a5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/09 Observability and Troubleshooting/02 - Metrics and Monitoring.md": {
+      "id": "ed00e3",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/09 Observability and Troubleshooting/03 - Events, Audit Logs and Tracing.md": {
+      "id": "c54b30",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/09 Observability and Troubleshooting/04 - Troubleshooting Workloads.md": {
+      "id": "8ca5c6",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/09 Observability and Troubleshooting/05 - Troubleshooting Cluster Networking.md": {
+      "id": "6b4d9f",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/09 Observability and Troubleshooting/06 - Troubleshooting Clusters and Nodes.md": {
+      "id": "011b53",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/09 Observability and Troubleshooting/_landing.md": {
+      "id": "004a03",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/_landing.md": {
+      "id": "216653",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/01 - Custom Resources and CRDs.md": {
+      "id": "154bf0",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/02 - Programming Against the API - client-go and Friends.md": {
+      "id": "cf42ee",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/03 - Code Generation and Typed Clients.md": {
+      "id": "cb36ee",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/04 - Writing Controllers with controller-runtime.md": {
+      "id": "ce2384",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/05 - Advanced Controller Design.md": {
+      "id": "fd3654",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/06 - Testing and Debugging Controllers.md": {
+      "id": "a9d2a5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/08 - Operators - Patterns, Pitfalls and Lifecycle.md": {
+      "id": "f1fb32",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/09 - Building an Operator Step by Step.md": {
+      "id": "7f7502",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/01 - API Aggregation and Other Extension Points.md": {
+      "id": "dc3e08",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/02 - Writing Admission Webhooks.md": {
+      "id": "7abe95",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/03 - Conversion Webhooks and Moving a Type Through Versions.md": {
+      "id": "a84ff6",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/04 - Building an Extension API Server.md": {
+      "id": "9c759b",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/01 - Writing a Scheduler Plugin.md": {
+      "id": "d16957",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/02 - Writing Device Plugins and DRA Drivers.md": {
+      "id": "1125bc",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/03 - Node and Runtime Hooks - NRI, OCI Hooks and Credential Providers.md": {
+      "id": "cfd100",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/01 - Writing a CNI Plugin.md": {
+      "id": "fb9eba",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/02 - Writing a CSI Driver.md": {
+      "id": "1bb98b",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/03 - Writing a Cloud Controller Manager.md": {
+      "id": "4adf8b",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/05 The Project/01 - The Kubernetes Project - SIGs, KEPs and Releases.md": {
+      "id": "a29421",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/01 - Kustomize.md": {
+      "id": "722028",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/02 - Helm.md": {
+      "id": "8444ad",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/03 - GitOps and Progressive Delivery.md": {
+      "id": "9c1beb",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/04 - Cluster Add-ons - cert-manager, external-dns and Friends.md": {
+      "id": "989cef",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/05 - Multi-Cluster Kubernetes.md": {
+      "id": "6aa2dc",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/06 - Virtual Machines, Serverless and WebAssembly on Kubernetes.md": {
+      "id": "5c06b8",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/07 - Windows Nodes and Mixed-OS Clusters.md": {
+      "id": "53e9a5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/11 Ecosystem/_landing.md": {
+      "id": "6008d5",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/12 Platforms/01 - EKS - What Differs.md": {
+      "id": "717658",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/12 Platforms/02 - MicroK8s - What Differs.md": {
+      "id": "d185a1",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/12 Platforms/03 - GKE and AKS - What Differs.md": {
+      "id": "cf8839",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/12 Platforms/_landing.md": {
+      "id": "e59da0",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/13 Putting It Together/01 - Reference Architectures.md": {
+      "id": "0ba478",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/13 Putting It Together/02 - Production Readiness Review.md": {
+      "id": "62c2b4",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/13 Putting It Together/03 - Failure Case Studies.md": {
+      "id": "9886a2",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/13 Putting It Together/_landing.md": {
+      "id": "69e011",
+      "published": "2026-12-31T02:37:16+05:30",
+      "updated": "2026-12-31T02:37:16+05:30"
+    },
     "learningDocs/Networking/01 - How a Packet Travels.md": {
       "id": "2bff09",
       "published": "2026-12-24T22:03:15+05:30",
@@ -2411,7 +3106,7 @@
     "learningDocs/Networking/44 - Container and Cloud Networking.md": {
       "id": "70cdb3",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-25T02:48:12+05:30"
+      "updated": "2026-12-31T02:37:16+05:30"
     },
     "learningDocs/Networking/45 - Management and Telemetry Protocols.md": {
       "id": "6f2897",
@@ -2426,7 +3121,7 @@
     "learningDocs/Networking/47 - State Replication, Consensus and Storage Protocols.md": {
       "id": "81e145",
       "published": "2026-12-24T22:03:15+05:30",
-      "updated": "2026-12-25T02:48:12+05:30"
+      "updated": "2026-12-31T02:37:16+05:30"
     },
     "learningDocs/Networking/48 - Byzantine and Leaderless Consensus and Distributed Transactions.md": {
       "id": "380507",

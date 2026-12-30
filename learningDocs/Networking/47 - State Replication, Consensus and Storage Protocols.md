@@ -311,7 +311,7 @@ The papers describe messages as procedure calls and leave the transport open. A 
 | A promise (Paxos) | The promised number | A second value can be chosen |
 | An append from the leader | Nothing | The leader may write in parallel, and counts itself only when its own write is done |
 
-The last row is a documented speed-up (dissertation, section 10.2.1). It removes one disk write from the path. The leader may even commit before its own disk has finished, if a majority of followers have. etcd v3.7.5 does this: the leader sends first and saves after, while a follower saves first and answers after.
+The last row is a documented speed-up (dissertation, section 10.2.1). It removes one disk write from the path. The leader's commit index may even advance before its own disk has finished, if a majority of followers have. etcd v3.7.5 does this: the leader sends first and saves after, while a follower saves first and answers after. From a reading of the etcd v3.7.3 source (not run), this does not let the leader act early: etcd applies an entry and answers the client only after its own write-ahead log flush for that batch has ended, so a slow leader disk still slows every write.
 
 **Storage can lie.** Rebello and others (USENIX ATC 2020) studied `fsync`, the call that forces data to disk, on ext4, XFS and Btrfs. After a failed `fsync` the pages are marked clean, so calling it again can report success without having stored the data. None of the five applications they studied handled this well enough. A replica whose log write fails should stop, not retry. etcd exits when it fails to save its log.
 
