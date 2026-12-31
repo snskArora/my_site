@@ -11,8 +11,9 @@
 > - How to confine a container, and when to give it another kernel.
 > - How to protect Secrets and container images from their source to the node.
 > - How to share a cluster between teams, and how to harden each component.
+> - How to get back into a cluster when the normal login is broken, without leaving a door open.
 
-This part explains how a cluster is attacked and defended. It begins with a threat model that serves as the map. It then follows a request through authentication, authorization and admission, moves on to the pod and the kernel below it, then to secrets and images, and ends with tenancy and hardening for the whole cluster. It is written for defenders: it explains mechanisms and controls and leaves out attack steps. It assumes [[Kubernetes/01 Foundations/_landing]], above all containers and the API, and the pod from [[Kubernetes/02 Workloads/_landing]].
+This part explains how a cluster is attacked and defended. It begins with a threat model that serves as the map. It then follows a request through authentication, authorization and admission, moves on to the pod and the kernel below it, then to secrets and images, and ends with tenancy, hardening and emergency access for the whole cluster. It is written for defenders: it explains mechanisms and controls and leaves out attack steps. It assumes [[Kubernetes/01 Foundations/_landing]], above all containers and the API, and the pod from [[Kubernetes/02 Workloads/_landing]].
 
 ## Reading order
 
@@ -28,10 +29,11 @@ This part explains how a cluster is attacked and defended. It begins with a thre
 10. [[10 - Policy Engines - Kyverno and Gatekeeper]]: what does an engine add to the built-in policies? What happens when its pods are down?
 11. [[11 - Multi-Tenancy]]: which controls turn a namespace into a boundary? When are namespaces no longer enough?
 12. [[12 - Cluster Hardening and Benchmarks]]: what is open by default, and what does kubeadm close? What does a benchmark result prove?
+13. [[13 - Break-Glass and Emergency Access]]: which credential still works when the login, a webhook or a policy fails? How do you keep it safe until then?
 
-Start with [[01 - The Kubernetes Threat Model and Attack Paths]], because it names each control and links to the file that explains it. The next four files follow the order in which the API server handles a write: [[02 - Authentication]], then [[03 - Authorization and RBAC]], and then [[05 - Admission Control, Webhooks and CEL Policies]], with [[04 - Service Accounts and Workload Identity]] as the special case of identity for pods. [[06 - Pod Security - Security Contexts and Pod Security Standards]] needs some admission knowledge, and [[07 - Sandboxing and Runtime Security]] goes deeper into the same kernel controls. [[10 - Policy Engines - Kyverno and Gatekeeper]] builds directly on the admission file. [[11 - Multi-Tenancy]] and [[12 - Cluster Hardening and Benchmarks]] combine the controls of all the other files, so they come last.
+Start with [[01 - The Kubernetes Threat Model and Attack Paths]], because it names each control and links to the file that explains it. The next four files follow the order in which the API server handles a write: [[02 - Authentication]], then [[03 - Authorization and RBAC]], and then [[05 - Admission Control, Webhooks and CEL Policies]], with [[04 - Service Accounts and Workload Identity]] as the special case of identity for pods. [[06 - Pod Security - Security Contexts and Pod Security Standards]] needs some admission knowledge, and [[07 - Sandboxing and Runtime Security]] goes deeper into the same kernel controls. [[10 - Policy Engines - Kyverno and Gatekeeper]] builds directly on the admission file. [[11 - Multi-Tenancy]] and [[12 - Cluster Hardening and Benchmarks]] combine the controls of all the other files, so they come late. [[13 - Break-Glass and Emergency Access]] is the last one, because it needs to know everything that can lock you out.
 
-On a first pass, read [[01 - The Kubernetes Threat Model and Attack Paths]], [[03 - Authorization and RBAC]], [[04 - Service Accounts and Workload Identity]] and [[06 - Pod Security - Security Contexts and Pod Security Standards]]. If you operate the cluster, add [[02 - Authentication]] and [[12 - Cluster Hardening and Benchmarks]]. You can skip [[07 - Sandboxing and Runtime Security]] until you write kernel profiles or run untrusted code, [[10 - Policy Engines - Kyverno and Gatekeeper]] until the built-in policies are not enough, and [[11 - Multi-Tenancy]] until several teams share a cluster.
+On a first pass, read [[01 - The Kubernetes Threat Model and Attack Paths]], [[03 - Authorization and RBAC]], [[04 - Service Accounts and Workload Identity]] and [[06 - Pod Security - Security Contexts and Pod Security Standards]]. If you operate the cluster, add [[02 - Authentication]], [[12 - Cluster Hardening and Benchmarks]] and [[13 - Break-Glass and Emergency Access]], and read the last one before you need it. You can skip [[07 - Sandboxing and Runtime Security]] until you write kernel profiles or run untrusted code, [[10 - Policy Engines - Kyverno and Gatekeeper]] until the built-in policies are not enough, and [[11 - Multi-Tenancy]] until several teams share a cluster.
 
 ## You are ready to move on when…
 
@@ -45,6 +47,7 @@ On a first pass, read [[01 - The Kubernetes Threat Model and Attack Paths]], [[0
 - You can say what encryption at rest protects against, and what it does nothing against.
 - You can explain why you should verify a digest and then run that same digest.
 - You can say what a namespace with all controls isolates, and what its tenants still share.
+- You can say which of your credentials still works when the identity provider is down, and who can use it.
 
 ## Where this part connects
 

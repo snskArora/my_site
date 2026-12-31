@@ -38,8 +38,8 @@ Everything in this chapter was compiled and tested. Output is real. Where it is 
 | Libraries | `k8s.io/kubelet`, `k8s.io/dynamic-resource-allocation`, `k8s.io/client-go` v0.38.0, gRPC v1.85.0, `tags.cncf.io/container-device-interface/specs-go` v1.1.1 |
 | Go | 1.27.4 |
 | Machine | Laptop, AMD Ryzen 7 7445HS, 14 GiB of memory, Linux 6.12, shared with other work |
-| Light tests | 19 test functions with a small fake kubelet, all passing, race detector on. No API server is needed. |
-| Tests with real components | 11 test functions, all passing in 36 seconds, race detector off. kube-apiserver v1.38.0 and etcd run as processes. The v1.38.0 scheduler, the ResourceClaim controller, the device taint eviction controller, and the kubelet's device manager, DRA manager and plugin watcher run inside the test process. |
+| Light tests | 20 test functions with a small fake kubelet, all passing, race detector on. No API server is needed. |
+| Tests with real components | 12 test functions, all passing in 36 seconds, race detector off. kube-apiserver v1.38.0 and etcd run as processes. The v1.38.0 scheduler, the ResourceClaim controller, the device taint eviction controller, and the kubelet's device manager, DRA manager and plugin watcher run inside the test process. |
 
 **Not run:** a real node. There was no complete kubelet, no container runtime and no hardware. No container was started, so nothing here proves that a container can open the device. The two programs were built, but the tests call their packages and not the binaries. The API server ran without the ServiceAccount admission plugin. The manifests were checked against the API schema and were not deployed. The section on testing lists what you must still check on a real node.
 
@@ -58,7 +58,7 @@ Compare what you have to write and what your users get:
 | Does your program need the API server? | No | Yes, with its own rights |
 | State you have to keep | None | A checkpoint, CDI files, ResourceSlices |
 | What runs before each container start? | `PreStartContainer` | Nothing. Prepare runs once per claim |
-| Code in this chapter, without tests | About 320 lines | About 660 lines plus 90 for the configuration type |
+| Code in this chapter, without tests | About 320 lines | About 670 lines plus 90 for the configuration type |
 | State in v1.38 | Stable since v1.26, API still named `v1beta1` | Core stable since v1.34, extras at different stages |
 
 An honest reading:
@@ -217,7 +217,7 @@ Look at the order of the first four steps. **The kubelet calls you back before i
 | `ListAndWatch` | The kubelet, once after registration | Stays open | When the stream ends, for any reason, your socket counts as gone. If it was the last one for this resource, all devices become unhealthy |
 | `GetPreferredAllocation` | The kubelet, at pod admission, if there is something to choose | None set | **The pod is rejected** |
 | `Allocate` | The kubelet, at pod admission, once per container and resource | None set | The pod is rejected with the reason `UnexpectedAdmissionError` |
-| `PreStartContainer` | The kubelet, before **each** start of the container | 30 s | The container does not start, and the kubelet tries again with back-off |
+| `PreStartContainer` | The kubelet, before **each** start of the container | 30 s | The container does not start. The kubelet tries again at the next sync of the pod, 10 to 15 s later (`pkg/kubelet/pod_workers.go`) |
 
 What follows from the table:
 
@@ -538,6 +538,8 @@ I ran the plugin against the real device manager of v1.38.0. The numbers belong 
 
 During the gap after a kubelet restart, the node reports 0 cards. Running pods are not affected. New pods wait or go to another node. Every second that your plugin needs to notice the restart makes the gap longer.
 
+A **reboot of the node** is worse, and I did not test it. The kubelet admits all pods of the node again, and their containers do not run any more. If it admits a pod before your plugin has registered, it rejects the pod with the message of the last row, and the pod is `Failed`. This is derived from `devicesToAllocate` in `pkg/kubelet/cm/devicemanager/manager.go`. Your plugin is a pod too, so you cannot rule this out. You can only register quickly.
+
 > [!warning] An update with two instances works only with different socket names
 > The kubelet of v1.38.0 keeps several instances of one resource apart by their socket. A plugin with a fixed socket name cannot use this. Older kubelets may handle the overlap differently, and a README in the source still says that it is not supported (see the table under Debugging). If you support older versions, test the update on the oldest one or accept the short gap: with a DaemonSet that has `maxSurge: 0`, the old instance stops first.
 
@@ -612,7 +614,7 @@ You do not write the sockets, the registration or the slice bookkeeping yourself
 | `WatchHealthStatus` | Once per connection of the kubelet | Send health reports until the context ends, or return `ErrHealthNotSupported` |
 | `HandleError` | When something fails in the background | Log it, and end the process if the error is not recoverable |
 
-The kubelet waits 45 seconds for prepare and unprepare. This value is derived from `pkg/kubelet/cm/dra/`. What an error does is different from a device plugin: **the pod is not rejected.** It stays `Pending` with the event `FailedPrepareDynamicResources`, and the kubelet tries again. This is good for a problem that passes, and bad for a wrong configuration, which fails for ever.
+The kubelet waits 45 seconds for prepare and unprepare. This value is derived from `pkg/kubelet/cm/dra/`. What an error does is different from a device plugin: **the pod is not rejected.** It stays `Pending` with the event `FailedPrepareDynamicResources`, and the kubelet tries again without a limit (derived from `pkg/kubelet/kuberuntime/kuberuntime_manager.go`). This is good for a problem that passes, and bad for a wrong configuration, which fails for ever.
 
 ## Publishing devices
 
@@ -703,7 +705,7 @@ func deviceFor(c ember.Card) resourceapi.Device {
 	}
 	// One malformed version, like one text that is too long, makes the API server refuse the whole slice.
 	version, err := semver.Parse(c.Firmware)
-	if err != nil {
+	if err != nil || len(version.String()) > resourceapi.DeviceAttributeMaxValueLength {
 		version = semver.Version{}
 	}
 	d.Attributes["firmware"] = resourceapi.DeviceAttribute{VersionValue: ptr.To(version.String())}
@@ -736,14 +738,14 @@ Details that cost me time or that would cost you time:
 
 - **Names without a prefix belong to your driver.** `model` is read as `device.attributes["ember.example.com"].model`. The library refuses the redundant long form `ember.example.com/model`.
 - **Use the standard names where they exist:** `resource.kubernetes.io/numaNode`, `resource.kubernetes.io/pcieRoot` and `resource.kubernetes.io/pciBusID`. Then a claim can match your card with a network card of another vendor. The package `deviceattribute` has them as constants.
-- **Limits are strict:** 32 attributes and capacities together per device, 64 characters per string, versions must follow semantic versioning 2.0.0.
+- **Limits are strict:** 32 attributes and capacities together per device, 64 bytes per string or version, and versions must follow semantic versioning 2.0.0.
 - **One bad value refuses the whole slice.** I sent a slice with a good device and one with a serial number of 65 characters:
 
 ```text
 ResourceSlice.resource.k8s.io "bad" is invalid: spec.devices[1].attributes[serial].string: Too long: may not be more than 64 bytes
 ```
 
-With 64 cards per slice, one card with a strange serial number would hide 63 good ones. If the slice exists already, the old content stays, and that can be worse: a taint for a failed card would not arrive. So the driver cuts strings and replaces a malformed version by `0.0.0` before it publishes.
+With 64 cards per slice, one card with a strange serial number would hide 63 good ones. If the slice exists already, the old content stays, and that can be worse: a taint for a failed card would not arrive. So the driver cuts strings, and replaces a version that is malformed or too long by `0.0.0`, before it publishes.
 
 ### Two delays you will meet
 
@@ -810,7 +812,7 @@ The function `plan` decides everything and changes nothing:
 ```go
 // plan checks an allocation and turns it into an entry of the checkpoint.
 func (d *Driver) plan(state *checkpoint, claim *resourceapi.ResourceClaim) (*prepared, error) {
-	entry := &prepared{Namespace: claim.Namespace, Name: claim.Name}
+	entry := &prepared{Namespace: claim.Namespace, Name: claim.Name, Allocated: claim.Status.Allocation.AllocationTimestamp}
 	cards, _, _ := d.Monitor.Cards()
 	for _, result := range own(claim) {
 		if result.Pool != d.NodeName {
@@ -853,6 +855,9 @@ This is the heart of the driver. Please read it slowly:
 ```go
 func (d *Driver) prepare(state *checkpoint, claim *resourceapi.ResourceClaim) ([]kubeletplugin.Device, error) {
 	entry, known := state.Claims[claim.UID]
+	if known && !entry.belongsTo(claim) {
+		return nil, fmt.Errorf("ResourceClaim %s/%s has a new allocation, but its cards from the earlier one are not released yet", claim.Namespace, claim.Name)
+	}
 	if !known {
 		// Decide everything before anything is changed.
 		var err error
@@ -914,6 +919,28 @@ The kubelet keeps in memory which claims it has prepared. **After a kubelet rest
 | Write the CDI file | Yes | Yes | `/var/run` is empty after a reboot |
 | Write `ready: true` | Yes | No | From here on, the pod may be running |
 
+One repeat is not a repeat. A claim can live longer than its pods, and then **the same UID comes back with a new allocation**. Normally the kubelet calls unprepare in between, and the entry is gone. But if somebody deletes the pod by force while the kubelet is away, the claim can be allocated again before the kubelet has cleaned up. A driver that looks only at the UID would then answer with the old card, or give the same card to the next pod without a wipe. So the entry also stores the time of the allocation, and prepare compares it:
+
+```go
+// belongsTo says whether the entry was made for the present allocation. A claim can live longer than its pods,
+// so the same UID can come back with other cards, or with the same card for somebody else.
+func (p *prepared) belongsTo(claim *resourceapi.ResourceClaim) bool {
+	same := slices.EqualFunc(p.Cards, own(claim), func(c preparedCard, r resourceapi.DeviceRequestAllocationResult) bool {
+		return c.Name == r.Device && c.Request == r.Request
+	})
+	now := claim.Status.Allocation.AllocationTimestamp // optional in the API
+	return same && (p.Allocated == nil || now == nil || p.Allocated.Equal(now))
+}
+```
+
+The driver refuses such a claim, because containers of the first pod may still run. I tested this with the real kubelet code. After the forced deletion and the restart, the second pod got this error, and the memory of the card was untouched:
+
+```text
+prepare dynamic resources: NodePrepareResources failed for ResourceClaim long-lived: ResourceClaim default/long-lived has a new allocation, but its cards from the earlier one are not released yet
+```
+
+It does not end by itself. The kubelet calls unprepare only when no pod uses the claim any more, and the second pod counts. Delete the second pod too. Then the card is released, and the next pod gets it with a wipe. The API does not guarantee that `allocationTimestamp` is set. Without it, the driver can only compare the cards.
+
 The entry is written **before** the first change. If the driver crashes after the wipe, the next instance finds `ready: false`, knows that the card is taken, and completes the work. If it were written at the end, a crash in the middle would leave a configured card that nobody knows about.
 
 The test `TestFailureHalfWay` makes the CDI folder disappear, so that prepare fails after the wipe. It checks that another claim does not get the card, and that a repeated call completes. The test for the restart sets the `wipe` file back to 0 and prepares again. It must stay 0.
@@ -932,6 +959,7 @@ type prepared struct {
 	Name      string         `json:"name"`
 	Ready     bool           `json:"ready"` // false: the work has begun, nobody knows how far it got
 	Cards     []preparedCard `json:"cards"`
+	Allocated *metav1.Time   `json:"allocated,omitempty"` // tells a new allocation of the same claim from a repeated call
 }
 
 type preparedCard struct {
@@ -1324,7 +1352,7 @@ func (d *Driver) HandleError(ctx context.Context, err error, msg string) {
 - **No state in memory** that the other instance does not see. This driver reads the checkpoint in each call.
 - **The lock is yours for free.** The library takes a file lock around prepare and unprepare, as long as `Serialize` is on, which is the default.
 - **Both instances publish slices.** They have the same pool name. If the new version publishes different attributes, the two write against each other until the old one ends.
-- **End cleanly on `SIGTERM`.** Then the sockets disappear, and the kubelet changes to the other instance at once.
+- **End cleanly on `SIGTERM`.** Then the sockets disappear, and the kubelet changes to the other instance at once. After a `SIGKILL` they stay, and the documentation of the library says that a new instance cannot remove them.
 
 The test against the real plugin watcher: old driver prepares a claim, new driver starts, old driver stops, new driver prepares a second claim and **unprepares the first**, which it had never seen. The slice kept its name, so the scheduler saw no gap.
 
@@ -1383,7 +1411,7 @@ The documentation asks for a liveness probe that uses the gRPC socket. The drive
 // Probe asks both sockets of one instance. The empty prepare call goes through the whole server and the lock, and changes nothing.
 func Probe(ctx context.Context, registryDir string, pod types.UID) error {
 	var info *registration.PluginInfo
-	err := call(filepath.Join(registryDir, fmt.Sprintf("%s-%s-reg.sock", Name, pod)), func(c *grpc.ClientConn) (err error) {
+	err := call(filepath.Join(registryDir, kubeletplugin.RollingUpdateRegistrarSocketFile(registryDir, Name, pod)), func(c *grpc.ClientConn) (err error) {
 		info, err = registration.NewRegistrationClient(c).GetInfo(ctx, &registration.InfoRequest{})
 		return err
 	})
@@ -1400,6 +1428,8 @@ func Probe(ctx context.Context, registryDir string, pod types.UID) error {
 	return nil
 }
 ```
+
+Ask the library for the name of the registration socket, as this code does. For a long driver name it chooses a shorter form, and a probe with a name of its own would then restart a healthy driver again and again.
 
 An empty prepare call passes through the server and the lock. A driver that hangs in prepare with the lock taken fails the probe and is restarted. Give the probe more time than your slowest prepare takes, or it will kill a driver that is only busy.
 
@@ -1559,7 +1589,7 @@ Three levels, from fast to real. Each one finds other mistakes.
 
 | Level | What is real | Finds | Time here |
 |---|---|---|---|
-| 1. Fake kubelet | Your code, gRPC, sockets | Wrong answers, missing idempotency, leaks | 14 s |
+| 1. Fake kubelet | Your code, gRPC, sockets | Wrong answers, missing idempotency, leaks | 16 s |
 | 2. API server, scheduler and kubelet packages | Everything except kubelet main loop, runtime, hardware | Missing rights, wrong field values, wrong assumptions about the kubelet | 36 s |
 | 3. A real node | Everything | Permissions of the device node, CDI in the runtime, SELinux, timing | Your lab |
 
@@ -1831,6 +1861,7 @@ Running pods continue in both cases. The difference matters only if new pods can
 | Changes do not appear in the slice | One invalid value blocks the update | Read the driver's log, check limits before publishing |
 | A taint or other new field is missing in the slice | API server is older or the gate is off (`DroppedFieldsError`) | Upgrade, or do not depend on the field |
 | Pod is bound but `Pending` with `FailedPrepareDynamicResources` | Prepare fails: configuration, hardware, card still in use | The event contains the message of the driver |
+| Prepare says that the claim has a new allocation | A pod was deleted by force, and its claim was allocated again before the node had cleaned up | Delete the new pod as well, so that the kubelet can call unprepare |
 | `DRA driver ... is not registered` | Driver pod is not running, or its registration socket is in the wrong folder | Check the pod and the host path |
 | Pod stays in `Terminating` | Unprepare fails, or the driver was removed first | Bring the driver back. Make unprepare tolerant of missing hardware |
 | Driver logs that changing `status.devices` is forbidden | Rule for `resourceclaims/driver` is missing | Add it with `associated-node:` verbs |
@@ -1885,6 +1916,10 @@ Which pod uses which device? The kubelet's PodResources API answers this for bot
 | `options` in `RegisterRequest` | The API has the field | `pkg/kubelet/cm/devicemanager/plugin/v1beta1/` uses only `GetDevicePluginOptions` | Implement the call. The field alone has no effect |
 | Attribute with the driver's own prefix | The DRA API page shows `dra.example.com/supported-models` in a slice of the same driver | The API server accepts it (tested). The library refuses redundant prefixes before publishing (`resourceslice/resourceslicecontroller.go`) | Publish short names |
 | Origin of `dra_grpc_operations_duration_seconds` | The DRA administration page calls it a metric of the kubelet plugin | The kubelet publishes it, with the label `driver_name` | Scrape the kubelet, not the driver |
+| Time of `Allocate` | "Device Plugins" page: called during container creation | The kubelet calls it when it admits the pod (`pkg/kubelet/cm/devicemanager/manager.go`) | An error rejects the whole pod. A restart of the container does not repeat the call |
+| Pods with devices after a reboot | "What Happens After A Node Restart" page: the kubelet calls the plugin again to confirm the allocation | It compares its checkpoint with the healthy devices. If they are there, it does not call `Allocate` (same file) | Do not wait for a second `Allocate`. Use `PreStartContainer` |
+| Generation of a pool | API reference: the driver must change it in all slices whenever something changes | The library keeps it if one update of one slice is enough (`resourceslice/resourceslicecontroller.go`) | The same generation does not prove that nothing has changed |
+| Length of an attribute | The DRA API page: at most 64 characters | The API server counts bytes (`pkg/apis/resource/validation/validation.go`) | Cut by bytes, and not in the middle of a character |
 | Device plugin versions | The version table ends at v1.26 | `v1beta1` is still the only version (`staging/src/k8s.io/kubelet/pkg/apis/deviceplugin/v1beta1/constants.go`) | Nothing to do |
 
 ## Checklist
@@ -1908,6 +1943,7 @@ DRA driver:
 
 - [ ] Prepare can be repeated while the pod is running, without harm.
 - [ ] The checkpoint is written before the first change, replaced atomically, and has a version.
+- [ ] A new allocation of a known claim is not treated as a repeated call.
 - [ ] Unprepare accepts unknown claims, missing claims and missing hardware.
 - [ ] A card that is still in use is not given away again.
 - [ ] At most 64 devices per slice, values checked before publishing, an empty slice for an empty node.

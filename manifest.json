@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "3cbc15dc49e590361fdd824d1d863b0fef08b17a"
+    "commit": "49ad732709a94dc8e06ba600e93645c220127b63"
   },
   "folders": [
     "posts",
@@ -2196,7 +2196,7 @@
     "learningDocs/Kubernetes/_landing.md": {
       "id": "945481",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/01 Foundations/01 - How Kubernetes Works - From kubectl apply to a Running Container.md": {
       "id": "3215bc",
@@ -2221,7 +2221,7 @@
     "learningDocs/Kubernetes/01 Foundations/05 - kubectl and kubeconfig.md": {
       "id": "b1efb0",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/01 Foundations/06 - Declarative Management and Server-Side Apply.md": {
       "id": "d7a32b",
@@ -2326,7 +2326,7 @@
     "learningDocs/Kubernetes/03 Networking/06 - External Load Balancing - Cloud Controllers, MetalLB and BGP.md": {
       "id": "e85cff",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/03 Networking/07 - Cluster DNS and Service Discovery.md": {
       "id": "0c85f4",
@@ -2381,7 +2381,7 @@
     "learningDocs/Kubernetes/04 Storage/05 - Storage Backends Compared - Cloud Block, Ceph, Longhorn and Local.md": {
       "id": "1839ba",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/04 Storage/06 - Running Stateful Workloads.md": {
       "id": "6d3191",
@@ -2431,7 +2431,7 @@
     "learningDocs/Kubernetes/05 Scheduling and Capacity/08 - Devices, GPUs and Dynamic Resource Allocation.md": {
       "id": "c2db94",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/05 Scheduling and Capacity/09 - Batch and AI Workloads - Kueue, JobSet and Friends.md": {
       "id": "e991d8",
@@ -2451,7 +2451,7 @@
     "learningDocs/Kubernetes/06 Security/02 - Authentication.md": {
       "id": "7ea68c",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/06 Security/03 - Authorization and RBAC.md": {
       "id": "c2707c",
@@ -2466,7 +2466,7 @@
     "learningDocs/Kubernetes/06 Security/05 - Admission Control, Webhooks and CEL Policies.md": {
       "id": "d91771",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/06 Security/06 - Pod Security - Security Contexts and Pod Security Standards.md": {
       "id": "cfced7",
@@ -2506,12 +2506,12 @@
     "learningDocs/Kubernetes/06 Security/13 - Break-Glass and Emergency Access.md": {
       "id": "51fe79",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/06 Security/_landing.md": {
       "id": "1c6e99",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/07 Internals/_landing.md": {
       "id": "f9f9ee",
@@ -2711,22 +2711,22 @@
     "learningDocs/Kubernetes/10 Extending Kubernetes/_landing.md": {
       "id": "216653",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/01 - Custom Resources and CRDs.md": {
       "id": "154bf0",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/02 - Programming Against the API - client-go and Friends.md": {
       "id": "cf42ee",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/03 - Code Generation and Typed Clients.md": {
       "id": "cb36ee",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/04 - Writing Controllers with controller-runtime.md": {
       "id": "ce2384",
@@ -2736,12 +2736,17 @@
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/05 - Advanced Controller Design.md": {
       "id": "fd3654",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/06 - Testing and Debugging Controllers.md": {
       "id": "a9d2a5",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/07 - Controller Performance and Scale.md": {
+      "id": "ee4b4f",
+      "published": "2026-12-31T20:12:45+05:30",
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/08 - Operators - Patterns, Pitfalls and Lifecycle.md": {
       "id": "f1fb32",
@@ -2751,7 +2756,12 @@
     "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/09 - Building an Operator Step by Step.md": {
       "id": "7f7502",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/_landing.md": {
+      "id": "1fb40f",
+      "published": "2026-12-31T20:12:45+05:30",
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/01 - API Aggregation and Other Extension Points.md": {
       "id": "dc3e08",
@@ -2761,52 +2771,77 @@
     "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/02 - Writing Admission Webhooks.md": {
       "id": "7abe95",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/03 - Conversion Webhooks and Moving a Type Through Versions.md": {
       "id": "a84ff6",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/04 - Building an Extension API Server.md": {
       "id": "9c759b",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/02 API Server Extensions/_landing.md": {
+      "id": "638676",
+      "published": "2026-12-31T20:12:45+05:30",
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/01 - Writing a Scheduler Plugin.md": {
       "id": "d16957",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/02 - Writing Device Plugins and DRA Drivers.md": {
       "id": "1125bc",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/03 - Node and Runtime Hooks - NRI, OCI Hooks and Credential Providers.md": {
       "id": "cfd100",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/_landing.md": {
+      "id": "705363",
+      "published": "2026-12-31T20:12:45+05:30",
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/01 - Writing a CNI Plugin.md": {
       "id": "fb9eba",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/02 - Writing a CSI Driver.md": {
       "id": "1bb98b",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/03 - Writing a Cloud Controller Manager.md": {
       "id": "4adf8b",
       "published": "2026-12-31T02:37:16+05:30",
-      "updated": "2026-12-31T02:37:16+05:30"
+      "updated": "2026-12-31T20:12:45+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/04 - Writing kubectl Plugins and Login Plugins.md": {
+      "id": "c23af0",
+      "published": "2026-12-31T20:12:45+05:30",
+      "updated": "2026-12-31T20:12:45+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/_landing.md": {
+      "id": "f7929b",
+      "published": "2026-12-31T20:12:45+05:30",
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/10 Extending Kubernetes/05 The Project/01 - The Kubernetes Project - SIGs, KEPs and Releases.md": {
       "id": "a29421",
       "published": "2026-12-31T02:37:16+05:30",
       "updated": "2026-12-31T02:37:16+05:30"
+    },
+    "learningDocs/Kubernetes/10 Extending Kubernetes/05 The Project/_landing.md": {
+      "id": "66f08a",
+      "published": "2026-12-31T20:12:45+05:30",
+      "updated": "2026-12-31T20:12:45+05:30"
     },
     "learningDocs/Kubernetes/11 Ecosystem/01 - Kustomize.md": {
       "id": "722028",

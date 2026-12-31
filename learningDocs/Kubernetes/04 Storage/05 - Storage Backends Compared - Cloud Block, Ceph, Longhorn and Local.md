@@ -72,7 +72,7 @@ The start of the story is the same everywhere, because Kubernetes tells it and n
 2. After 300 more seconds (the default toleration) its pods are deleted. The kubelet that should confirm this is gone, so the pods stay in `Terminating`.
 3. A Deployment creates a replacement pod at once. A StatefulSet does not, because the old pod name still exists ([[05 - StatefulSets]]).
 4. For storage with an attach step, the VolumeAttachment still points to the dead node. A `ReadWriteOnce` volume is not attached to a second node.
-5. The deadlock ends in one of three ways: the node comes back, somebody adds the taint `node.kubernetes.io/out-of-service` after checking that the machine is off, or the pod is force deleted. The details and timers are in [[03 - CSI and How Storage Drivers Work]].
+5. The deadlock ends in one of three ways: the node comes back, somebody adds the taint `node.kubernetes.io/out-of-service` after checking that the machine is off, or the pod is force deleted. The force delete does not free the volume at once: it only lets the forced detach begin, which waits 6 minutes. The details and timers are in [[03 - CSI and How Storage Drivers Work]].
 
 > [!warning] Confirm the power state first
 > The taint and the force delete both tell Kubernetes "this node is off". If it is only cut off from the network, its containers still run and may still write. The Kubernetes documentation says to verify that the node is shut down or powered off before adding the taint.

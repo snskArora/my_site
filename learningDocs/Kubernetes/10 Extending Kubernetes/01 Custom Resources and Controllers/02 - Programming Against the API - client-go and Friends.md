@@ -84,7 +84,7 @@ func newClient(kubeconfig string) (kubernetes.Interface, error) {
 }
 ```
 
-Create the client once, at start-up, and share it. A clientset is safe to use from many goroutines.
+Create the client once, at start-up, and share it. A clientset is safe to use from many goroutines (derived: it holds only a REST client and a rate limiter around Go's `http.Client`, which is documented as safe for concurrent use).
 
 ### Inside a pod
 

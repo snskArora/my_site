@@ -260,7 +260,7 @@ A **pool** is a set of devices that one driver manages together. For devices ins
 
 A reader must never act on half a pool. Three fields protect it:
 
-- `generation` goes up with every change of the pool. Readers use only the highest generation that they see.
+- `generation` goes up when a change of the pool touches more than one slice. The API documentation asks for a new value at every change, but the driver library keeps the value when a single update of one slice is enough (`resourceslicecontroller.go`). Readers use only the highest generation that they see.
 - `resourceSliceCount` says how many slices belong to this generation. If fewer are visible, the pool is **incomplete** and the scheduler does not allocate from it.
 - Device names must be unique in the pool. If not, the pool is **invalid** and is skipped as well.
 
@@ -449,7 +449,7 @@ This is an exhaustive search with an early exit. In a normal cluster it is fast.
 
 **Why two different fields?** `allocation` says which devices the claim holds. `reservedFor` says who may use the claim now. The kubelet refuses a pod that is not in the list, and nobody may take the devices away while the list is not empty. A claim that several pods share is allocated once and reserved many times.
 
-The update carries the resource version, so two schedulers cannot give the claim to different devices: the second write fails with a conflict. But two schedulers can choose the *same device for different claims*, because each claim is a separate object and no object stands for the device. The API server does not check this. Only one scheduler should allocate the devices of a pool.
+The update carries the resource version, so a write based on an old version of the claim fails with a conflict. That protects a single claim. As a rule of thumb, let only one scheduler allocate the devices of a pool, just as only one scheduler should place pods on a node.
 
 **PostFilter.** If no node fits, and one of the pod's claims is allocated to a place where the pod cannot run, the plugin removes that allocation, provided that nobody else has it reserved. The next attempt is free to choose again. This repairs the situation after a failed binding, which leaves the claim allocated but not reserved.
 

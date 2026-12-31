@@ -36,7 +36,7 @@ Everything in this chapter was compiled and tested. Output is real. Where it is 
 | API server and etcd | kube-apiserver v1.38.0, started by the envtest package of controller-runtime v0.25.3 on 127.0.0.1 |
 | Go | 1.27.4 |
 | Machine | Laptop, AMD Ryzen 7 7445HS (12 hardware threads), 14 GiB of memory, Linux 6.12, shared with other work |
-| Tests | 15 test functions without an API server, 17 with one, all passing. The race detector was on, except for the rate measurement and the test that waits for the 5-minute timer |
+| Tests | 15 test functions without an API server, 19 with one, all passing. The race detector was on, except for the rate measurement and the test that waits for the 5-minute timer |
 
 **Not run:** a real cluster. There was no kubelet and no controller. Nodes were objects without a machine behind them, which is enough, because a binding is only a write to the API server. The container image was not built, and the Deployment was only accepted by the API server, not started. The scheduler binary itself was started as a process, with the rights of its ServiceAccount.
 
@@ -569,6 +569,7 @@ Two sources can contradict each other. These are the orders that the ledger must
 | The pod is deleted, then Reserve is called for it | An entry that nobody removes | `place` ignores pods that it does not know |
 | The API server has bound the pod, but the answer was lost, and Unreserve is called | A pod with a node is counted as homeless | `unplace` ignores pods whose stored copy has a node |
 | A pod changes its job label | It is counted twice | The update handler removes the old entry first |
+| A job is deleted and created again with the same name, and the old pods are still ending | They stand in for pods of the new job, which then starts with too few | A pod with a `deletionTimestamp` is removed at once |
 
 ```go
 // place notes a reservation. A pod that was deleted in the meantime is not brought back.
@@ -700,7 +701,7 @@ func (p *RackPower) PreEnqueue(_ context.Context, pod *v1.Pod) *fwk.Status {
 
 A pod that is refused here is **gated**. It costs no attempt, and it holds no place. It also has a useful side effect. When two jobs are created at the same time and their pods arrive in turns, the pods of each job enter the queue together, as soon as the job is complete. In the test with interleaved jobs `x` and `y`, job `x` started completely and `y` waited completely.
 
-There are three traps.
+There are four traps.
 
 **The method runs under the lock of the queue.** The interface comment asks for a lightweight function, and calls to other services are out of the question. For the same reason the method must not call `Activate`. This needs the same lock, and the scheduler would stand still (derived from `backend/queue/scheduling_queue.go`). Here it reads a counter from the ledger and nothing more. Listing all pods of the namespace would work too, but the cost would grow with the namespace.
 
@@ -715,6 +716,8 @@ Normal WaitingForJob: job train has 1 of 3 pods
 The reason is in `addPodToSchedulingQueue` (`pkg/scheduler/eventhandlers.go`): v1.38.0 sends this event only if the feature gate `GenericWorkload` is on, and it is off by default. So the plugin calls `Activate` itself, in the informer handler shown in stage 4. With this call, all three pods of the test job were bound about a tenth of a second after the third one had been created.
 
 `Activate` also works for gated pods. PreEnqueue is checked again on the way, so a call too many does no harm. But do not call it on every pod **update**. `Activate` skips the backoff, and each failed attempt can write to the pod's status, which is an update again.
+
+**A finished pod no longer counts.** The scheduler's pod informer leaves out pods that are `Succeeded` or `Failed` (`NewInformerFactory` in `pkg/scheduler/scheduler.go`). In the test, one pod of a job of two succeeded, the other was deleted, and its replacement stayed gated with `job train has 1 of 2 pods`. It waits until somebody corrects the annotation or creates another pod. So this plugin suits jobs whose pods start and end together. For other jobs, a pod that arrives after the start needs a rule of its own, for example a label that says "do not wait".
 
 ## Stage 7: EventsToRegister and queueing hints
 
@@ -736,7 +739,7 @@ To find the events, go through every "no" of the plugin and ask what would rever
 | Rejection | What can change it | Event |
 |---|---|---|
 | The rack has no power left | A pod with watts leaves a node | `AssignedPod`, Delete |
-| The rack has no power left | A new rack, or a node that is moved to another rack | `Node`, Add and UpdateNodeLabel |
+| The rack has no power left | A new rack, or a node that is moved to another rack or loses its label, so that its pods no longer count in the old one | `Node`, Add and UpdateNodeLabel |
 | The node has no rack label | The label is set | `Node`, UpdateNodeLabel |
 | The job is incomplete | Another pod of the job is created | `Activate`, see stage 6 |
 | The size annotation is wrong, or the label names the wrong job | The user corrects the pod | `TargetPod`, Update |
@@ -803,6 +806,8 @@ The second function exists because of something that the tests showed. "Delete" 
 | The same, but not if the job itself gave them back | 2, then the job waits for a real change |
 
 `ownPlace` tells the two cases apart. If the pod still exists, it was not deleted, it only lost its reservation. If it is really gone, a replacement pod of the same job may need exactly this power, and the answer must be `Queue`.
+
+This stops a job from waking *itself*. Two blocked jobs still wake each other: in the same test with two jobs that compete for one rack, places were taken 10 times in 20 seconds.
 
 ### Events from your own kinds
 
@@ -1368,7 +1373,7 @@ With weight 9, a full rack against an empty one gives up to 900 points, far more
 | `node(s) in a rack without enough power left`, although a high priority should evict pods | The victims would be on several nodes, or `PreFilterExtensions` is nil | The first is a limit of preemption, the second is a bug |
 | A pod gets its place only after 5 minutes | An event is missing | Go through the table of rejections in stage 7 |
 | `rejected due to timeout after waiting 30s at plugin RackPower`, again and again | A pod of the job fits nowhere | Look at the *other* pods of the job. One of them has the real reason |
-| A job is `Pending` with only the event `WaitingForJob` | Fewer pods exist than the annotation says | Compare the annotation with the replicas of the job. A quota may prevent the rest |
+| A job is `Pending` with only the event `WaitingForJob` | Fewer pods exist than the annotation says | Compare the annotation with the replicas of the job. A quota may prevent the rest. Pods that have already finished do not count |
 | A pod is `Pending` with no event and no condition | Nobody serves its `schedulerName`, or a PreEnqueue plugin holds it silently | Check the name, then the metric for gated pods |
 | `leases.coordination.k8s.io "rack-scheduler" is forbidden` | The Role for the Lease is missing | See the table of bindings |
 | A rack is over its budget | Two schedulers, pods with a preset `nodeName`, or a lowered budget | The plugin only decides about new pods. It never evicts for a rule |
@@ -1426,7 +1431,7 @@ For numbers about your own rule, such as watts per rack, register further metric
 - [ ] A test with priorities shows that preemption works with my Filter.
 - [ ] The weight was calculated on an example with the default plugins.
 - [ ] For each rejection there is an event, and for each event a test that frees something.
-- [ ] A blocked job does not take its places again and again.
+- [ ] A blocked job does not wake itself and take its places again and again.
 - [ ] Everything that Reserve takes comes back after a timeout, a deletion and a failed binding.
 - [ ] PreEnqueue tells the user what it is waiting for.
 - [ ] Wrong arguments stop the start with a clear message.

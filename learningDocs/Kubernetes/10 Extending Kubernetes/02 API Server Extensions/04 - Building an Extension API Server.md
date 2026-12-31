@@ -35,7 +35,7 @@ Everything here was compiled and tested. All output is real. It is shortened onl
 | Libraries | `k8s.io/apiserver`, `apimachinery`, `api`, `client-go`, `component-base`, `kube-aggregator`, `code-generator`: all v0.38.0 |
 | Main API server and etcd | kube-apiserver v1.38.0 and etcd 3.7.3 as local processes on 127.0.0.1, started by envtest from controller-runtime v0.25.3 |
 | Go | 1.27.4 |
-| Tests | 28 test functions with their subtests, all passing, and passing again with the race detector |
+| Tests | 29 test functions with their subtests, all passing, and passing again with the race detector |
 | Machine | Laptop, AMD Ryzen 7 7445HS, 14 GiB of memory, Linux 6.12, shared with other work |
 
 **Not run:** a real cluster. envtest has no Service network, no pods, no kubelet and no built-in controllers. So the Deployment, its probes, the cluster IP and the deletion of a namespace were not exercised. The manifests were only sent to the API server with strict field validation. `kubectl` was not run either; the tests send the same HTTP requests.
@@ -406,7 +406,7 @@ The stages are visible in it. Without etcd and without a broker, it is the serve
 
 ## Stage 2: a resource that is stored nowhere
 
-`namespacereports` has one object per namespace, with the same name. It sums up the CPU and memory requests of the Pods that have not finished. The data comes from an informer cache that the server keeps anyway.
+`namespacereports` has one object per namespace, with the same name. It sums up the CPU and memory requests of the Pods that have not finished. The data comes from an informer cache that the server keeps anyway. To stay short, the example adds up only `spec.containers`. Init containers, sidecars, requests for the whole Pod and the overhead of a RuntimeClass are left out, so the scheduler may count more.
 
 ```go
 // REST serves namespacereports from the informer caches for Namespaces and Pods.
@@ -571,7 +571,7 @@ The installer in `pkg/endpoints/installer.go` asks each storage about each inter
 | `Lister` | GET the collection | 405, the same text | `watch` as well: `?watch=1` is a GET on the collection |
 | `Watcher` | GET with `?watch=1` | 405, `watch is not supported on resources of kind "nowatches.reports.example.com"` | Informers do not work |
 | `Creater` | POST | 405 | But see below: apply can still create |
-| `Updater` | PUT, PATCH | 405 for both | `edit`, `label`, `apply`, `scale` |
+| `Updater` | PUT, PATCH | 405 for both | `edit`, `label`, `apply` |
 | `GracefulDeleter` | DELETE one object | 405 | Objects survive the deletion of their namespace (derived, see below) |
 | `CollectionDeleter` | DELETE the collection | 405 | Little: the namespace controller then deletes one by one (derived) |
 | `TableConvertor` (storage with `get` only) | GET, only a table accepted | 406, `only the following media types are accepted: application/json, ...` | With JSON as second choice, as `kubectl` sends it: 200 and plain JSON |
@@ -590,7 +590,7 @@ The verbs in discovery also decide which controllers look at your type (derived 
 |---|---|---|
 | Namespace deletion | `delete` | Your namespaced objects are skipped and stay |
 | Garbage collector | `delete`, `list`, `watch` | `ownerReferences` on your objects have no effect |
-| Object count quota | `create`, `list`, `watch`, `delete` | `count/<resource>` is not enforced |
+| Object count quota | `create`, `list`, `watch`, `delete` | `count/<resource>` is not even counted. With the verbs it is counted, but still not enforced, because the server has no ResourceQuota admission (see "Admission") |
 
 The remaining interfaces:
 
@@ -794,9 +794,11 @@ type Log struct {
 	ready bool
 	// rev is the revision of the last change. floor is the oldest revision a watch can continue from.
 	rev, floor uint64
-	items      map[string]Object
-	history    []change
-	changed    chan struct{} // closed and replaced at every change
+	// epoch grows when the source begins again with lower numbers.
+	epoch   int
+	items   map[string]Object
+	history []change
+	changed chan struct{} // closed and replaced at every change
 }
 ```
 
@@ -830,10 +832,10 @@ func (l *Log) apply(rev uint64, k string, obj Object) error {
 
 ```go
 // after returns the changes after a revision and a channel that is closed at the next one.
-func (l *Log) after(rev uint64) ([]change, <-chan struct{}, error) {
+func (l *Log) after(epoch int, rev uint64) ([]change, <-chan struct{}, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if rev < l.floor {
+	if epoch != l.epoch || rev < l.floor {
 		return nil, nil, apierrors.NewResourceExpired(fmt.Sprintf("too old resource version: %d (%d)", rev, l.floor))
 	}
 	i, _ := slices.BinarySearchFunc(l.history, rev+1, func(c change, r uint64) int {
@@ -855,20 +857,23 @@ func (l *Log) Watch(ctx context.Context, namespace string, sel storage.Selection
 	if err != nil {
 		return nil, err
 	}
+	w := &watcher{log: l, namespace: namespace, sel: sel, bookmarks: o.AllowWatchBookmarks, cursor: from, result: make(chan watch.Event)}
+	l.mu.Lock()
+	w.epoch = l.epoch
+	l.mu.Unlock()
 	if err := l.waitFor(ctx, from); err != nil {
 		return nil, err
 	}
-	w := &watcher{log: l, namespace: namespace, sel: sel, bookmarks: o.AllowWatchBookmarks, cursor: from, result: make(chan watch.Event)}
 	// The library sets SendInitialEvents for a watch without a version, so this one test is enough.
 	if o.SendInitialEvents != nil && *o.SendInitialEvents {
 		l.mu.Lock()
 		w.initial, err = l.selectLocked(namespace, sel)
-		w.cursor, w.sendInitial = l.rev, true
+		w.cursor, w.epoch, w.sendInitial = l.rev, l.epoch, true
 		l.mu.Unlock()
 		if err != nil {
 			return nil, err
 		}
-	} else if _, _, err := l.after(from); err != nil {
+	} else if _, _, err := l.after(w.epoch, from); err != nil {
 		return nil, err
 	}
 	ctx, w.stop = context.WithCancel(ctx)
@@ -898,7 +903,7 @@ func (w *watcher) run(ctx context.Context) {
 	tick := time.NewTicker(w.log.BookmarkEvery)
 	defer tick.Stop()
 	for {
-		changes, changed, err := w.log.after(w.cursor)
+		changes, changed, err := w.log.after(w.epoch, w.cursor)
 		if err != nil {
 			status := err.(apierrors.APIStatus).Status()
 			w.send(ctx, watch.Error, &status)
@@ -1034,7 +1039,7 @@ func (r *REST) Run(ctx context.Context) {
 }
 ```
 
-`Reset` runs at start and whenever the connection to the broker was lost. The history is unknown then, so `floor` becomes the new revision, and clients that are behind get a 410. The post-start hook in `New` starts `Run`.
+`Reset` runs at start and whenever the connection to the broker was lost. The history is unknown then, so `floor` becomes the new revision, and clients that are behind get a 410. If the new revision is *lower* than the last one, the broker has begun again. Then `epoch` grows, and every open watch ends with a 410, wherever it was. The post-start hook in `New` starts `Run`.
 
 ## What an informer does when you break the rules
 
@@ -1066,7 +1071,7 @@ The second experiment replaces the server by one whose broker counts from 1 agai
 | Still below 24 | `a=7` after 7 seconds | `watch rv=24`: 504, streaming list `rv=24`: 504, streaming list without a version: 200 |
 | Already above 24 | **`a=1 b=1`, for ever** | `watch rv=24`: 200 |
 
-In the first case the server can see that the client comes from a future it does not know. In the second case it *cannot*. The number 24 is valid in both histories, and it means something else in each. No code in your server can detect this. That is why rule 5 is about the source.
+In the first case the server can see that the client comes from a future it does not know. In the second case it *cannot*. The number 24 is valid in both histories, and it means something else in each. A server that was running all the time can notice the step back, as `epoch` does. A new process has nothing to compare with. That is why rule 5 is about the source.
 
 ### An informer on a resource without watch
 
@@ -1080,7 +1085,7 @@ The next test restarts the real binary behind the aggregator. A client watches `
 |---|---|---|
 | SIGTERM | The watch ends at once, without an error | The same |
 | Server is down | Requests get 503 | Three or four attempts with growing pauses |
-| Server is back | **Nothing.** The command has ended | `watch rv=331`: 200, then a new streaming list. Complete again 16 to 32 s after the start |
+| Server is back | **Nothing.** The command has ended | `watch rv=331`: 200, then a new streaming list. Complete again 11 to 32 s after the start |
 
 `kubectl get --watch` does not reconnect (derived from `watch` in `kubectl/pkg/cmd/get/get.go`, which uses `UntilWithoutRetry`). It ends without an error message, and a script that waits for its output waits in vain. Programs should use an informer, or `RetryWatcher` from client-go.
 
@@ -1231,6 +1236,9 @@ func (f *frozen) Validate(ctx context.Context, a admission.Attributes, _ admissi
 	if err != nil {
 		return apierrors.NewInternalError(err)
 	}
+	if ns.DeletionTimestamp != nil {
+		return nil // The namespace controller must be able to empty the namespace.
+	}
 	if ns.Labels[FrozenLabel] == "true" {
 		return admission.NewForbidden(a, fmt.Errorf("budgets in namespace %s are frozen", ns.Name))
 	}
@@ -1239,6 +1247,8 @@ func (f *frozen) Validate(ctx context.Context, a admission.Attributes, _ admissi
 ```
 
 The library looks for methods again. A plugin with `SetExternalKubeInformerFactory` gets the shared informers of the main API server. `ValidateInitialization` runs once at start, so forgotten wiring stops the server and not the first request. `WaitForReady` waits until the cache is filled: the plugin must not say "not frozen" because it knows nothing yet.
+
+The check of `DeletionTimestamp` is easy to forget. A plugin that refuses deletions also refuses the namespace controller, and a frozen namespace would stay `Terminating` for ever.
 
 ## Fairness, audit, metrics and health
 
@@ -1285,7 +1295,7 @@ Three certificates meet at this server. The table names who must act when one ch
 | Certificate | Checked by | When it changes |
 |---|---|---|
 | Serving certificate, for `reports-api.reports-system.svc` | The aggregator, with `spec.caBundle` | Replace the files. The server reloads them |
-| Front-proxy client certificate | This server, with the CA from the ConfigMap `extension-apiserver-authentication` | Nothing to do. The server watches the ConfigMap |
+| Front-proxy client certificate | This server, with the CA from the ConfigMap `extension-apiserver-authentication` | Nothing to do. The server watches the ConfigMap (from the source, not tested) |
 | CA of the main API server | The clients in this server | Comes with the ServiceAccount volume |
 
 **A new leaf from the same CA** was served by the running server within the first check of the test. If the library sees the certificate and the key of different pairs for a moment, it logs `tls: private key does not match public key`, keeps the old pair and tries again. An update of a mounted Secret swaps both files together.
@@ -1293,7 +1303,7 @@ Three certificates meet at this server. The table names who must act when one ch
 **A new CA is the dangerous case, because it fails late.** The test replaced CA and certificate and left the old `caBundle`:
 
 1. 35 seconds later, longer than the interval of the availability check, the APIService was still `True`. The aggregator kept using its open connection, and a certificate is checked only when a connection begins.
-2. The server was restarted. After 1.6 seconds: `FailedDiscoveryCheck`, `tls: failed to verify certificate: x509: certificate signed by unknown authority`.
+2. The server was restarted. After 2 to 18 seconds in several runs: `FailedDiscoveryCheck`, `tls: failed to verify certificate: x509: certificate signed by unknown authority`.
 3. A `caBundle` with both CAs repaired it at once.
 
 So a wrong bundle can wait for days, until some unrelated restart. The order must be: add the new CA to the bundle, change the certificate, **restart the server on purpose and look at the condition**, and only then remove the old CA. cert-manager's CA injector can keep `caBundle` up to date ([[04 - Cluster Add-ons - cert-manager, external-dns and Friends]]). [[02 - Writing Admission Webhooks]] shows the same effect for webhooks.
@@ -1328,7 +1338,7 @@ rules:
     verbs: [get, list, watch]
 ```
 
-If you add an informer or a plugin, this list grows. The symptom of a missing rule is a server that never becomes ready, with `[-]informer-sync failed` in `/readyz`. The fourth grant is for your *users*, because no default role knows your group:
+If you add an informer or a plugin, this list grows. The symptom of a missing rule is a server that never becomes ready, with `[-]informer-sync failed` in `/readyz`. The fourth grant is for your *users*, because no default role for users except `cluster-admin` covers your group:
 
 ```yaml
 # Access for users: joins the default roles view, edit and admin.
@@ -1396,7 +1406,7 @@ In the test, requests failed with 503 at once, first with `error trying to reach
 
 The effect on the rest of the cluster is the subject of "What a dead APIService breaks" in [[01 - API Aggregation and Other Extension Points]]. In short: **no namespace in the cluster can be deleted**, clients print discovery errors, and objects with an owner in your group are not collected. Three things follow for the design:
 
-- **Your backend must not be able to stop discovery.** `/apis/reports.example.com/v1alpha1` is answered from memory. If the broker is down, requests for the most recent `queues` fail, and the APIService stays available. If you made `/readyz` depend on the broker for the whole life of the process, a broker outage would take all pods out of the Service, and with them `budgets` and every namespace deletion.
+- **Your backend must not be able to stop discovery.** `/apis/reports.example.com/v1alpha1` is answered from memory. If the broker is down, requests for the most recent `queues` fail, and the APIService stays available (derived from the code, not run). If you made `/readyz` depend on the broker for the whole life of the process, a broker outage would take all pods out of the Service, and with them `budgets` and every namespace deletion.
 - **Do not depend on yourself.** An admission policy with a parameter of your own type, or a webhook that needs your API, can stop your own start.
 - **Clean up in the right order.** Delete the APIService first, then the server.
 
@@ -1664,4 +1674,4 @@ Other projects: the GitHub repositories `kubernetes-sigs/metrics-server` at tag 
 > 7. No. The watch cache of a new process has no history, so an old version gets a 410. Keep it cheap: few restarts, one replica at a time, small objects, and priority and fairness switched on.
 > 8. `/livez` no: a restart does not repair a broker and cuts all watches. `/readyz` only until the first state has arrived. If it follows the broker for ever, a broker outage removes all pods from the Service. Then the whole group version is unavailable, and no namespace can be deleted.
 
-**Next:** [[::restricted::]]
+**Next:** [[Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/_landing]]

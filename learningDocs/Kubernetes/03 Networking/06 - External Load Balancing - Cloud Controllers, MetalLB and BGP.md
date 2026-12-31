@@ -307,7 +307,7 @@ One speaker answers ARP requests for the address, or for IPv6 the corresponding 
 
 The hash distributes different addresses over different nodes without any coordination. And the loss of a node moves only the addresses of that node.
 
-"A living speaker" is decided by *memberlist*, a gossip protocol between the speakers on port 7946, TCP and UDP. The Kubernetes API is too slow for this: a node becomes `NotReady` only after 50 seconds. When a speaker disappears, the others recompute, and the new winner sends unsolicited ARP announcements, immediately and then about once per second for five seconds, so that neighbours replace the old hardware address.
+"A living speaker" is decided by *memberlist*, a gossip protocol between the speakers on port 7946, TCP and UDP. The Kubernetes API is too slow for this: a node becomes `NotReady` only after about 40 to 60 seconds. When a speaker disappears, the others recompute, and the new winner sends unsolicited ARP announcements, immediately and then about once per second for five seconds, so that neighbours replace the old hardware address.
 
 The limits follow from the design:
 
@@ -600,7 +600,7 @@ n = 20:  log10(20) = 1.30                         -> 5.2 s (minimum)
 
 Together that is about 5 to 7 seconds. From 4 nodes upwards, the timeout starts at six times the minimum and shrinks to the minimum when two other members confirm the suspicion. Normally this happens within the first seconds.
 
-A new connection that then reaches the new node works, if kube-proxy there does not choose a pod on the dead node. Those pods stay in the EndpointSlices as ready for about 50 seconds, until the node counts as unreachable ([[05 - Node Lifecycle, Heartbeats and Failure Handling]]). With one of three pods on the dead node, one third of the new connections with policy `Cluster` still fail during that time. **The failover of the address is only half of the failover.**
+A new connection that then reaches the new node works, if kube-proxy there does not choose a pod on the dead node. Those pods stay in the EndpointSlices as ready for about 40 to 60 seconds, until the node counts as unreachable ([[05 - Node Lifecycle, Heartbeats and Failure Handling]]). With one of three pods on the dead node, one third of the new connections with policy `Cluster` still fail during that time. **The failover of the address is only half of the failover.**
 
 ### Example 4: how many connections does one lost node cost?
 
@@ -815,7 +815,7 @@ Vendor pages, read 2026-12-28:
 > 4. The address is in the Service status with `ipMode: VIP`, so kube-proxy on the pod's node redirects the connection directly to an endpoint. The external path is never used.
 > 5. No `L2Advertisement` matches the pool, all candidate nodes carry the exclude label, the Service has no usable endpoint, or you are not in the same layer 2 segment.
 > 6. The router's hash now has five results instead of four, so most existing connections are sent to a different node, which has no state for them.
-> 7. The address has moved, but the pods of the dead node are still listed as ready until the node counts as unreachable after about 50 seconds. kube-proxy keeps choosing them.
+> 7. The address has moved, but the pods of the dead node are still listed as ready until the node counts as unreachable after about 40 to 60 seconds. kube-proxy keeps choosing them.
 > 8. If the controller crashed between creating the load balancer and adding the finalizer, the Service could be deleted and nobody would know about the load balancer. With the finalizer first, the worst case is a finalizer without a load balancer, which the next sync cleans up.
 
 **Next:** [[07 - Cluster DNS and Service Discovery]]

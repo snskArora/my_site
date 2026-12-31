@@ -24,7 +24,7 @@ This file takes one small controller with eight planted bugs and hunts them. Thr
 4. **A test for "nothing happens" needs a signal, not a pause.** Otherwise it passes because it looked too early.
 5. **In production, start with rates.** A healthy, idle controller does nothing. Most bugs show as something that never stops, or as something that never ends.
 
-The basics of envtest are in [[04 - Writing Controllers with controller-runtime]], and those of client-go's fake clientset in [[02 - Programming Against the API - client-go and Friends]]. Design against these failures is in [[05 - Advanced Controller Design]]. Tuning and benchmarks are in [[::restricted::]].
+The basics of envtest are in [[04 - Writing Controllers with controller-runtime]], and those of client-go's fake clientset in [[02 - Programming Against the API - client-go and Friends]]. Design against these failures is in [[05 - Advanced Controller Design]]. Tuning and benchmarks are in [[07 - Controller Performance and Scale]].
 
 ### What was run
 
@@ -97,7 +97,7 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 	now := r.Clock.Now()
 	left, ends := remaining(p, now)
 	if ends && left <= 0 {
-		err := r.Delete(ctx, p, client.Preconditions{UID: &p.UID})
+		err := r.Delete(ctx, p, client.Preconditions{UID: &p.UID, ResourceVersion: &p.ResourceVersion}) // not if the TTL was changed meanwhile
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
 	if err := r.setFinalizer(ctx, p, controllerutil.AddFinalizer); err != nil {
@@ -700,7 +700,7 @@ func (f *Faults) Step(name string, op func() error) error {
 }
 ```
 
-`Wrap` puts the steps around the client's write methods, again with an interceptor. After a crash, reads fail too, since a dead process reads nothing:
+`Wrap` puts the steps around the client's write methods, again with an interceptor. After a crash, `Get` fails too, since a dead process reads nothing. `List` is not wrapped, because the fixed controller does not use it. If yours does, add it:
 
 ```go
 // Wrap returns a client whose writes are steps.
@@ -1390,7 +1390,7 @@ PASS
 ```
 
 - **The real gain is in the future.** Somebody adds a field to `v1` and forgets the conversion. This test then fails without being touched.
-- `go test` without `-fuzz` runs only the seeds. That took milliseconds and was enough here. `-fuzz FuzzRoundTrip -fuzztime 20s` searches. It never ends by itself, so set the time.
+- `go test` without `-fuzz` runs only the seeds and the files in `testdata/fuzz/`. That took milliseconds and was enough here. `-fuzz FuzzRoundTrip -fuzztime 20s` searches. Without `-fuzztime` it ends only when it finds a failure, so set the time.
 - When the engine finds a failing input, it stores it under `testdata/fuzz/`. Commit this file: it is a regression test from then on.
 - Fuzz the other direction too, from the old version to the new and back.
 
@@ -1530,7 +1530,7 @@ The same method shows the backoff of the queue without waiting:
 ```
 
 > [!info] Limits of synctest
-> Only waiting on channels, timers, `sync.Cond`, wait groups and similar objects of the bubble counts as blocked. Waiting for the network does not. So it works with the fake client, and not with envtest.
+> Only these count as blocked: waiting on channels of the bubble, `time.Sleep`, `sync.Cond.Wait`, and `sync.WaitGroup.Wait` for a group of the bubble. Waiting for a mutex, for the network or for a system call does not. So it works with the fake client, and not with envtest.
 
 ### Waiting for something
 
@@ -1602,9 +1602,9 @@ func TestQuiet(t *testing.T) {
     manager_test.go:51: nobody touched the preview, but it was written: resourceVersion 240, then 254
 ```
 
-No pause, and no luck. The limits are in the comment of the function. Events of other types come through other watches, and nothing orders one watch against another. With several workers, the fence can overtake. Then it is only a good moment to look.
+No pause, and no luck. The limits are in the comment of the function. Events of other types come through other watches, and nothing orders one watch against another. With several workers, the fence can overtake. Then it is only a good moment to look. And "served" can mean "failed": a request that ended with a conflict waits for its backoff, and the fence does not wait for that retry.
 
-The same helper protects tests against *passing* by luck. `TestReady` changes the Deployment only after a fence. Otherwise a reconcile that was still queued could notice the change, although no event had come for it. In 12 runs without the fence this did not happen once. It costs one line to rule it out.
+The same helper protects tests against *passing* by luck. `TestReady` changes the Deployment only after a fence. Otherwise a reconcile that was still queued could notice the change, although no event had come for it. In 12 runs without the fence this did not happen once. It costs one line to make it very unlikely. It is not ruled out: a late event of the Job, or a retry after a conflict, can still come after the fence.
 
 > [!tip] The direction of the error matters
 > If a test for absence looks too early, it misses a bug and stays green. If a test for presence looks too early, it goes red without a bug. The second is annoying. The first is dangerous, and nobody notices.
@@ -2071,11 +2071,11 @@ Showing nodes accounting for 48.94MB, 90.77% of 53.92MB total
    44.66MB 82.83% 82.83%    44.66MB 82.83%  k8s.io/api/core/v1.(*ConfigMap).Unmarshal
 ```
 
-- **`inuse_space`** is what is alive now, by the place that *allocated* it. It does not name who holds it.
+- **`inuse_space`** is what was alive at the last completed garbage collection, by the place that *allocated* it. It does not name who holds it.
 - **`(*ConfigMap).Unmarshal`** means decoded ConfigMaps. The controller reads one. So the cache holds the rest: the first cached `Get` started an informer for the whole type.
 - With `DisableFor` for ConfigMaps, the heap was 9 MB instead of 54 MB, and the process 52 MB instead of 101 MB.
 
-**Rule of thumb:** if a type at the top of a heap profile is one you did not expect, search for a cached read of it. If it is a map or slice in your own package, look for a missing delete. For a leak, compare two profiles with `go tool pprof -base old.pprof new.pprof`. How to size caches is in [[::restricted::]].
+**Rule of thumb:** if a type at the top of a heap profile is one you did not expect, search for a cached read of it. If it is a map or slice in your own package, look for a missing delete. For a leak, compare two profiles with `go tool pprof -base old.pprof new.pprof`. How to size caches is in [[07 - Controller Performance and Scale]].
 
 ### From the symptom to the cause
 
@@ -2094,7 +2094,7 @@ Showing nodes accounting for 48.94MB, 90.77% of 53.92MB total
 | A finalizer or label of somebody else disappears | Audit log, `managedFields` | Merge patch without a lock | `OtherWriter` |
 | Process ends with `concurrent map writes` | Two stacks in the log | Data race | Several workers with `-race` |
 | Longest running processor rises | Goroutine dump | Outside call without a time limit | A router that hangs |
-| All workers active, CPU idle, queue long | Goroutine dump, mutex profile | Lock around a slow call, or a slow outside system | A load test ([[::restricted::]]) |
+| All workers active, CPU idle, queue long | Goroutine dump, mutex profile | Lock around a slow call, or a slow outside system | A load test ([[07 - Controller Performance and Scale]]) |
 | Memory grows with the cluster, not with your objects | Heap profile | Cached read of a large type | Heap check with many foreign objects |
 | Memory grows with time | Two heap profiles, goroutine count | Map without a delete, leaked goroutine | Create and delete in a loop |
 | Works for months, breaks at the upgrade | Age of the affected objects | New default, changed name or ID | Upgrade test |
@@ -2184,4 +2184,4 @@ Go documentation: packages `testing`, `testing/synctest`, `runtime/pprof`, `net/
 > 7. One reconcile hangs, and an event for the same key is waiting. The average counts only finished reconciles. Look at `workqueue_longest_running_processor_seconds`, then fetch a goroutine dump and search for your package.
 > 8. An upgrade test. It starts with the old CRD and with objects as the old release left them, then installs the new CRD and runs the new controller, with a clock that is far ahead.
 
-**Next:** [[::restricted::]]
+**Next:** [[07 - Controller Performance and Scale]]

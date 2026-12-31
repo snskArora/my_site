@@ -470,7 +470,7 @@ aliases:
 `defaults` changes the default value of a flag, and a flag typed on the command line still wins. `aliases` adds new command names; they cannot replace built-in commands, and may contain only letters. The settings above, apart from the alias, are among the defaults the kubectl maintainers suggest.
 
 > [!tip] Scripts should set KUBERC=off
-> Preferences follow the person, not the script. A colleague's `delete --interactive` default would make your cleanup script stop and wait for an answer. Rule of thumb: export `KUBERC=off` at the top of shared scripts. Test it by running the script once with a kuberc that sets an unusual default.
+> Preferences follow the person, not the script. A colleague's `delete --interactive` default would make your cleanup script stop and wait for an answer. Rule of thumb: export `KUBERC=off` at the top of shared scripts. Test it by running the script once with a kuberc that sets an unusual default. One side effect: `KUBERC=off` skips the whole file, so your `credentialPluginPolicy` does not apply either. If you rely on that policy, leave kuberc on and set the flags that matter in every call, because a typed flag wins ([[04 - Writing kubectl Plugins and Login Plugins]]).
 
 ## Plugins and Krew
 
@@ -631,7 +631,7 @@ Work from the outside in:
 | 429 | The server is asking clients to slow down |
 | 5xx | Server side, or a webhook or aggregated API behind it |
 
-4. **Rule out your own settings.** `KUBERC=off` removes preferences. `--kubeconfig` with one file removes merging. A plugin or a shell alias may be standing in for the command you think you are running.
+4. **Rule out your own settings.** `KUBERC=off` removes preferences, and also your policy for credential plugins. `--kubeconfig` with one file removes merging. A plugin or a shell alias may be standing in for the command you think you are running.
 
 `KUBERNETES_EXEC_INFO` is set only for the plugin process, so to debug a credential plugin, run its command by hand and check that it prints valid JSON with a `status`.
 
@@ -655,7 +655,7 @@ Work from the outside in:
 - [ ] I can say which file, context and namespace my next command will use
 - [ ] Cluster, user and context names are unique across all my kubeconfig files
 - [ ] Production is a separate file or context, and my everyday identity there is read-only
-- [ ] Scripts pass `--context` and `--namespace`, and set `KUBERC=off`
+- [ ] Scripts pass `--context` and `--namespace`, and set `KUBERC=off`, or set every flag that matters if a credential plugin policy must stay in force
 - [ ] No kubeconfig of mine has `insecure-skip-tls-verify: true` or a stored password
 - [ ] Kubeconfig files have mode 0600 and are not in version control or container images
 - [ ] Credential plugins are limited by an allowlist

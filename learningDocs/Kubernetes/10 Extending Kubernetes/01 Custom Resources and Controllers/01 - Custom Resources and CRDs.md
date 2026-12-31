@@ -743,7 +743,7 @@ This is the documented procedure, with the reasons and the checks added.
 2. **Move the clients.** Your controller, manifests, Helm charts and GitOps repositories. Mark the old version `deprecated: true`. The metric `apiserver_requested_deprecated_apis` and the audit log show who still uses it.
 3. **Switch the storage version.** Wait until you no longer want to roll the operator back to a release that knows only the old version.
 4. **Migrate** and wait for the condition `Succeeded`. Check that `status.storedVersions` contains only the new version.
-5. **Set `served: false`** for the old version. Clients that you missed now get a 404. If that hurts, set it back to `true`. This is the last step that is easy to undo.
+5. **Set `served: false`** for the old version. First remove the old version from `managedFields` and from the `ownerReferences` of children, because no migration rewrites them: otherwise server-side apply can fail, and the garbage collector can delete children whose owner still exists ([[03 - Conversion Webhooks and Moving a Type Through Versions]]). Clients that you missed now get a 404. If that hurts, set it back to `true`. This is the last step that is easy to undo.
 6. **Remove the version** from `spec.versions`, and then its code from the webhook.
 
 Keep steps 1, 3 and 6 in different releases of your operator. If users skip releases, a CRD that jumps from "old only" to "new only" is refused with `missing from spec.versions; v1beta1 was previously a storage version, ...`. That error protects the data. Do not work around it by patching the status.
@@ -885,7 +885,7 @@ What a type costs the API server:
 - **One watch cache for each served or stored version**, filled with all objects, in every API server. Three versions of 5,000 objects are 15,000 decoded objects. Stop serving versions that nobody uses.
 - **JSON everywhere.** Custom resources have no protobuf form. The binary format CBOR is alpha and off (`CBORServingAndStorage`). Decoding JSON costs more CPU time and memory than decoding protobuf.
 - **Every write is a full write**, and every watcher receives the whole object. A status that changes every few seconds is expensive. Put measurements into a metrics system.
-- **Conversion** adds a network call to reads. KEP-95 reports that types scaled about twice as far without a conversion webhook.
+- **Conversion** by webhook adds network calls: to every write in a version that is not stored, and to reads whenever the API server has to convert objects again. Reads from an up-to-date watch cache need no call. KEP-95 reports that types scaled about twice as far without a conversion webhook.
 - **Large schemas** cost memory in the API server and in every client that downloads the OpenAPI document. Do not copy the complete Pod schema into your type if you need three of its fields.
 
 Sizing the whole cluster is covered in [[08 - Scale Limits and Performance]].
@@ -1138,7 +1138,7 @@ This is the general pattern for a conversion that would lose information. It als
 - **Rule of thumb:** keep a file of valid and invalid objects next to the CRD, and send them with a server-side dry run in your tests. A dry run executes pruning, defaults and all rules.
 - **Rule of thumb:** roll out CRD changes before the controller that needs them. A controller that writes unknown fields loses them to pruning.
 - **Rule of thumb:** keep CRDs out of any automatic pruning or uninstall. To test it, render what your tool would delete.
-- **Rule of thumb:** avoid a conversion webhook as long as identical schemas and `None` are enough. A webhook is on the read path for as long as two versions exist.
+- **Rule of thumb:** avoid a conversion webhook as long as identical schemas and `None` are enough. For as long as two versions are served, writes and reads can depend on the webhook.
 
 ## Failure modes
 
@@ -1159,7 +1159,7 @@ This is the general pattern for a conversion that would lose information. It als
 | The controller runs in a circle | There is no `status` subresource, so its own status write raises `generation` | Turn the subresource on |
 | `metadata.resourceVersion: ... must be specified for an update` | Custom resources refuse a `PUT` without it | Read first, or use server-side apply |
 | 415 on `kubectl patch` | Strategic merge patch is not supported | `--type merge`, `--type json`, or server-side apply |
-| `conversion webhook for ... failed` | The webhook is down, its certificate is wrong, or it returned an error | Repair the webhook. Requests in the stored version still work |
+| `conversion webhook for ... failed` | The webhook is down, its certificate is wrong, or it returned an error | Repair the webhook. Requests in the stored version still work, except when `managedFields` names a manager that wrote in another version: then server-side apply fails too |
 | `missing from spec.versions; v1beta1 was previously a storage version, ...` | A version was removed before the migration | Keep it, migrate, then remove it |
 | `request to convert CR from an invalid group/version` | A version was removed while objects were still stored in it | Put the version back into the CRD |
 | The CRD stays in `Terminating` | An instance has a finalizer that nobody handles | Bring the controller back, or handle the instance as described in [[03 - Object Lifecycle - Finalizers, Owner References and Garbage Collection]] |

@@ -218,7 +218,7 @@ func newManager(cfg *rest.Config, o options) (ctrl.Manager, error) {
 Three settings are decisions:
 
 - **Leader election is on by default.** controller-runtime and the scaffold leave it off unless a flag is set. A Deployment starts the new Pod before it stops the old one, so two processes run during every update.
-- **`LeaderElectionReleaseOnCancel`** hands over the Lease at a normal stop, so an update costs no waiting time. It is safe only because the program ends right after `Start` returns ([[04 - Writing Controllers with controller-runtime]]).
+- **`LeaderElectionReleaseOnCancel`** hands over the Lease at a normal stop, so an update usually costs only a few seconds of waiting. It is safe only because the program ends right after `Start` returns ([[04 - Writing Controllers with controller-runtime]]).
 - **Metrics need a login.** The endpoint asks the API server who the caller is and whether it may read `/metrics`.
 
 ### The test
@@ -551,7 +551,7 @@ var (
 )
 ```
 
-A timeout, a wrong credential, a 500 and an answer that is no JSON are all `ErrUnavailable`. Only a real 404 is `ErrNotFound`. The contract test runs against the fake. If you have a test account at the real service, run the same test there from time to time. A fake that behaves differently is worse than none.
+A timeout, a wrong credential, a 500 and an answer that is no JSON are all `ErrUnavailable`. Only a 404 is `ErrNotFound`. The client cannot see who sent it: a proxy, or a server at a wrong `--gateway-url`, can answer 404 too (see stage 13). The contract test runs against the fake. If you have a test account at the real service, run the same test there from time to time. A fake that behaves differently is worse than none.
 
 What does the operator use as the identity of an account? The UID of the Courier. A second Courier with the same name, created next year, must not inherit the old account.
 
@@ -569,6 +569,9 @@ func (r *CourierReconciler) enforce(ctx context.Context, c *v1beta1.Courier) (se
 		return seen, err
 	}
 	seen.registered = true
+	if err := noNewerKey(account, c.Spec.KeyVersion); err != nil {
+		return seen, err
+	}
 	if err := r.ensureKey(ctx, c, account); err != nil {
 		return seen, err
 	}
@@ -646,8 +649,12 @@ The second is in `retireKeys`. The gateway's own list of keys is the list of wha
 // what is left to do, so an entry disappears from it last.
 func (r *CourierReconciler) retireKeys(ctx context.Context, c *v1beta1.Courier, old []int32) error {
 	for _, version := range old {
-		secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Namespace: c.Namespace, Name: keyName(c, version)}}
-		if err := r.Delete(ctx, secret); client.IgnoreNotFound(err) != nil {
+		secret := &corev1.Secret{}
+		err := r.Get(ctx, client.ObjectKey{Namespace: c.Namespace, Name: keyName(c, version)}, secret)
+		if err == nil && metav1.IsControlledBy(secret, c) { // after a crash, the name can belong to somebody else
+			err = r.Delete(ctx, secret, client.Preconditions{UID: &secret.UID})
+		}
+		if client.IgnoreNotFound(err) != nil {
 			return err
 		}
 		if err := r.Gateway.DeleteKey(ctx, accountID(c), version); err != nil {
@@ -657,6 +664,25 @@ func (r *CourierReconciler) retireKeys(ctx context.Context, c *v1beta1.Courier, 
 	return nil
 }
 ```
+
+It looks before it deletes. If the process dies between the two steps, the name of the old Secret is free, and somebody else may take it before the next pass. The UID in the precondition closes the rest of the gap: the API server refuses the deletion if the name belongs to another object by then.
+
+The last guard is `noNewerKey`, near the start of the pass. Leader election does not guarantee that only one process works ([[05 - Advanced Controller Design]]). A leader that was frozen, or one whose cache is late, can still see `keyVersion: 1` while the gateway already has key 2. To this process, key 2 would be the one to remove. But `keyVersion` can only grow, so a newer key proves that the Courier in its hand is old:
+
+```go
+// noNewerKey stops a pass that works with an old Courier. keyVersion only grows, so a newer
+// key at the gateway means: the cache is late, this leader was frozen, or a backup was restored.
+func noNewerKey(account *gateway.Account, wanted int32) error {
+	for version := range account.Keys {
+		if version > wanted {
+			return blocked{"NewerKey", fmt.Sprintf("The gateway has a newer key than version %d. If this stays, raise keyVersion", wanted)}
+		}
+	}
+	return nil
+}
+```
+
+A process with an old Courier cannot even report this: its status write ends in a conflict, and the queue tries again with a fresher object. The message stays only if etcd was restored from an older backup. Then a person must raise the version. An earlier version of this operator had neither guard. `TestOldCourier` showed that the late process deleted the new key and its Secret, and `TestForeignSecret` that the Secret of a stranger was deleted.
 
 The operator has no memory of its own for all this. There is no phase and no field "rotation in progress". Each pass looks at the gateway, the Secret and the Deployment, and does what is missing ([[05 - Advanced Controller Design]]).
 
@@ -825,7 +851,7 @@ func (r *CourierReconciler) SetupWithManager(mgr ctrl.Manager, o controller.Opti
 
 - **The index** answers "which Couriers name this ConfigMap?" from the cache, without reading all Couriers.
 - **`WatchesMetadata`** receives only the metadata of ConfigMaps. The operator does not keep the content of every ConfigMap of the cluster in memory. When it needs one, it reads it from the API server.
-- **Secrets are not watched at all.** A watch would need the right to read every Secret of the cluster. The price: if somebody deletes a key Secret by hand, the operator notices it at the next look, after 10 minutes at most.
+- **Secrets are not watched at all.** A watch would need `list` and `watch` for all Secrets of the cluster, so anybody with the operator's token could fetch them all at once. (Its `get` is not harmless either: it opens each Secret whose name is known, see [[03 - Authorization and RBAC]].) The price: if somebody deletes a key Secret by hand and nothing else happens, the operator notices it at the next look, after 10 to 11 minutes.
 - **`GenerationChangedPredicate` is only on `For`.** This one word is the mistake of this stage, see below.
 
 The map function is short, and it must never do more than read:
@@ -986,7 +1012,7 @@ func (c collector) Collect(ch chan<- prometheus.Metric) {
 	select {
 	case <-c.leading:
 	default:
-		return // a standby has no cache, and the leader reports the same
+		return // only the leader reports, or each Courier would count twice
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -1326,7 +1352,7 @@ The file `operator.yaml` contains a Namespace, a ServiceAccount, two bindings, a
 
 | Decision | Reason |
 |---|---|
-| Two replicas, a PodDisruptionBudget with `minAvailable: 1`, spread over nodes | From this release on, the program also answers conversions. If no Pod answers, nobody can read a Courier in the version that is not stored. One replica leads, both answer. |
+| Two replicas, a PodDisruptionBudget with `minAvailable: 1`, spread over nodes | From this release on, the program also answers conversions. If no Pod answers, requests in the version that is not stored fail: writes at once, reads after the next write ([[03 - Conversion Webhooks and Moving a Type Through Versions]]). One replica leads, both answer. |
 | Readiness is the start of the webhook server | A Pod gets conversions only when it can answer them. During the update of the operator, the Service leads only to Pods that are ready. |
 | `terminationGracePeriodSeconds: 45` | The manager waits up to 30 seconds for running passes, by default. The kubelet must not kill it before. |
 | No CPU limit, a memory limit | A throttled operator is slow at the worst time. A leak must end somewhere. **Rule of thumb**: start with these values, then measure `container_memory_working_set_bytes` with your real number of objects. |
@@ -1380,7 +1406,7 @@ A chart adds values, a release record and one command for the user. It changes n
 | | Order | Why |
 |---|---|---|
 | **Install** | 1. CRD. 2. Namespace, role, bindings. 3. Gateway credential, certificate. 4. Operator. 5. Couriers. | The program ends if the kind does not exist, and the Pod does not start without its Secrets |
-| **Upgrade** 1.0 to 1.1 | 1. Role. 2. Certificate and Service. 3. **Program**, wait for the rollout. 4. **CRD**. 5. The first user of `v1`. | As soon as the CRD serves `v1`, the API server needs somebody who can convert |
+| **Upgrade** 1.0 to 1.1 | 1. Role. 2. Certificate and Service. 3. **Program**, wait for the rollout. 4. **CRD**, wait until cert-manager has written the CA into it. 5. The first user of `v1`. | As soon as the CRD serves `v1`, the API server needs somebody who can convert |
 | **Back** to 1.0 | 1. All clients back to `v1beta1`. 2. CRD. 3. Program. | The reverse. It works because `v1beta1` is still the stored version. |
 | **Uninstall** | 1. All Couriers, wait until they are gone. 2. Operator. 3. CRD. 4. The rest. | Only the operator can remove the finalizers |
 
@@ -1565,23 +1591,26 @@ This is the central test, and I would not start with it. It needs 37 seconds, fi
 
 ## Stage 13: what is still missing
 
-The operator is finished as a program. For production I would not install it yet. A review asks what happens in the cases that no stage has treated:
+The operator is finished as a program. For production I would not install it yet. A review asks what happens in the cases that no stage has treated. **The answers are reasoning from the code, not test results.** Only the way back from 1.2 to 1.1 was tested:
 
 | Question | Today | What I would do |
 |---|---|---|
 | Can I stop it for one Courier? | No. A manual change is undone within a second. | A pause annotation with a visible condition ([[08 - Operators - Patterns, Pitfalls and Lifecycle]]) |
 | Are mails lost at the deletion? | Yes. The account ends before the workers. | On deletion, first scale to 0 and wait for `settled`, then delete the account |
 | What if somebody deletes a key Secret? | The operator makes a new token, and the gateway accepts only this one. The running workers still have the old token. The Secret is immutable, and the documentation recommends to recreate the Pods after such a replacement. Until then all their mails are refused. | Notice that the gateway knows a key without a Secret, and raise the version internally, or put a hash of the token's fingerprint into the Pod template |
+| What if two leaders work at the same time? | It is rare but possible: a leader that was frozen goes on where it stopped. Kubernetes refuses its old status, and `noNewerKey` protects the keys. The gateway has no such check. It accepts old limits until the next look of the real leader. If the Courier was deleted meanwhile, a late `PUT` creates the account again, and nobody removes it. | A version number that the gateway compares, if it offers one. Otherwise a regular job that lists the accounts whose UID no Courier has. |
+| What if the gateway URL is wrong? | A 404 from a wrong server counts as "no account". A Courier that is deleted at this moment loses its finalizer, and its account stays. | Before the cleanup, ask for something that must exist, for example the operator's own identity at the gateway |
+| Can a Secret be left over? | Yes, until the Courier is deleted. If the process dies after it has stored `key-v2` and before the gateway knows it, and the user goes on to version 3, no list names `key-v2` any more. In release 1.2, `cmd/migrate` then keeps reporting its old owner reference. | Give the Secrets a label, and let a person or a job look for old ones |
 | What if a Courier is restored from a backup? | It has a new UID. The old account still owns the sender, so the condition says `SenderTaken`. | A field to adopt an existing account, used by a person on purpose |
 | What if the gateway is down for a day? | The workers keep running. A manual change of the Deployment is not repaired in this time, because the pass ends at its first step. | Decide whether the repair may run without the gateway, with the last known settings |
 | Who notices that the operator fails? | An unexpected error leaves `Ready` as it was | Alerts on `controller_runtime_reconcile_errors_total`, on `courier_status_condition` that is not `True` for some time, and on a missing leader |
 | May any team use any image and any sender? | Yes, whoever may create a Courier | An admission policy for allowed registries, and a rule which namespace may use which domain ([[05 - Admission Control, Webhooks and CEL Policies]]) |
 | Which rights has a team? | Only what an administrator grants | Roles for viewing and editing Couriers, joined to the built-in roles. The scaffold had them. |
-| Do 2,000 Couriers work? | Unknown. One worker handles one after the other. | More workers, a limit for requests to the gateway, a load test ([[::restricted::]]) |
+| Do 2,000 Couriers work? | Unknown. One worker handles one after the other. | More workers, a limit for requests to the gateway, a load test ([[07 - Controller Performance and Scale]]) |
 | Can `kubectl scale` or an autoscaler use it? | No | The `scale` subresource |
 | Do the workers have resource requests, probes, a disruption budget? | No | Fields in the spec with defaults, or one field with a partial Pod template |
 | Does it work in a real cluster? | Not tested: image, Service, certificates, real kubelet, real network | A test in a disposable cluster for each release. This is the job of the deleted `test/e2e/`. |
-| How does a wrong release come back? | From 1.1: possible. From 1.2: only to 1.1, and with the role of 1.2. | Write it in the release notes, and test it in the same way as the upgrade |
+| How does a wrong release come back? | From 1.1: possible. From 1.2: only to 1.1, with the role of 1.2, and only while `v1beta1` is still served. | Write it in the release notes, and test it in the same way as the upgrade |
 
 You do not need all of it. But each line should be a decision that somebody has written down, not a surprise in the first bad night.
 
@@ -1616,7 +1645,7 @@ The leader renews its Lease every 2 seconds. The Lease lasts 15 seconds. A stand
 | The standby looks again | At once | 4.4 s later |
 | **Gap** | **13 s** | **23.8 s** |
 
-The measured runs gave 15 to 18 seconds, including the work after the takeover. After a normal stop the gap is a few seconds at most, since the old leader releases the Lease and the standby only waits for its next look.
+The measured runs gave 15 to 18 seconds, including the work after the takeover. After a normal stop the gap is usually a few seconds at most, since the old leader releases the Lease and the standby only waits for its next look. Do not count on it: in one of six runs of `TestBack` the change of the leader took about 17 seconds longer, as after a crash. I did not find the cause.
 
 ### Example 3: a new template during an outage
 
@@ -1659,6 +1688,7 @@ So the change is not lost, but late. No event is needed a second time: the pass 
 | Deletion hangs, the log says "does not know this account" | "Not found" is treated as an error in the cleanup | Count it as success |
 | A change of a ConfigMap works only after minutes | A filter drops the event, and a timer repairs it | Predicates only on `For` |
 | `SenderTaken`, but no other Courier has this sender | An account of an old UID, for example after a restore | Find the account at the gateway and decide by hand |
+| `NewerKey` stays in the status | The gateway has a key from the future of this Courier, for example after a restore of etcd | Raise `keyVersion` above the newest key at the gateway |
 | An alert for an object that no longer exists | A gauge that is set and never deleted | A collector |
 | `cannot set blockOwnerDeletion if an ownerReference refers to a resource you can't set finalizers on` | Missing `update` on the `finalizers` subresource of the owner | Add the right |
 | `cannot set an ownerRef on a resource you can't delete` | An owner reference is changed without the right to delete the child | Add `delete` for this type |
@@ -1696,7 +1726,8 @@ If the status looks healthy and the object does nothing, do not trust the status
 **Behaviour**
 
 - [ ] The whole child is applied with force in each pass, by a pure function
-- [ ] Objects with a foreign owner are reported and not touched
+- [ ] Objects with a foreign owner are reported and not touched, also when something is deleted
+- [ ] A process with an old view of the object cannot remove something new
 - [ ] The outside client separates "not there" from "no answer"
 - [ ] The finalizer is stored before the first outside request
 - [ ] Values that cannot be computed again are stored before their use
@@ -1775,4 +1806,4 @@ Each exercise needs the project, and the last one a throwaway cluster that you c
 > 7. The Deployment is applied in each pass, and the apply replaces the entry with the same UID. A key Secret is created once and never applied again, so the pass has to correct its reference explicitly.
 > 8. Start the operator again, with its ServiceAccount, roles and gateway credential. It deletes the account and removes the finalizer, and then the CRD goes too. Without the finalizer the Courier would vanish, but its account and its valid key would stay at the gateway.
 
-**Next:** [[::restricted::]]
+**Next:** [[Kubernetes/10 Extending Kubernetes/02 API Server Extensions/_landing]]

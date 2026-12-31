@@ -37,13 +37,13 @@ Everything marked as Go or YAML here comes from files that were compiled or appl
 
 | Part | Tested with | Result |
 |---|---|---|
-| Store: records, locks, copies | A process killed with `SIGKILL` before every single change on disk, 30 parallel calls, lost storage, hostile IDs | Pass |
+| Store: records, locks, copies | A process killed with `SIGKILL` at each of its marked steps, 30 parallel calls, lost storage, hostile IDs | Pass |
 | Mount code | Real mounts, symbolic links, `..`, mount propagation | Pass |
 | The compiled driver over its socket | Kill and restart after every step of a volume's life, 20 parallel calls per step | Pass |
 | `csi-sanity` v5.7.0 against the compiled driver | 108 specifications: 80 pass, 0 fail, 27 skipped, 1 pending | Pass |
 | The driver in Kubernetes v1.38.0 | Real API server, scheduler, volume controllers, five released sidecars and the snapshot controller, plus the kubelet's volume manager, plugin manager and CSI plugin as a library | Pass |
 
-34 test functions pass, those of the driver also with the race detector. Go was 1.27.4 on Linux 6.12. All mounts were made in private user and mount namespaces with a root file system of their own. **Not run:** a kubelet as a whole, a container runtime, any container, a second node, a system with SELinux, a kernel without `mount_setattr`, and a network file system below the store. No image was built. The section on tests says what follows from that.
+42 test functions pass, those of the driver also with the race detector. Go was 1.27.4 on Linux 6.12. All mounts were made in private user and mount namespaces with a root file system of their own. **Not run:** a kubelet as a whole, a container runtime, any container, a second node, a system with SELinux, a kernel without `mount_setattr`, and a network file system below the store. No image was built. The section on tests says what follows from that.
 
 ## The specification, read as an author
 
@@ -141,7 +141,7 @@ What does the caller do with your error? The specification gives advice. The cod
 | `FAILED_PRECONDITION` | Final | Final | Final. Taken as "cannot grow while in use" |
 | Everything else, such as `INTERNAL` | Final | Final | Final |
 
-Derived from `isFinalError` in `pkg/volume/csi/csi_client.go`, `checkError` in the provisioner's `pkg/controller/controller.go` and the resizer's `pkg/util/util.go`. The external-attacher and the external-snapshotter use the kubelet's list.
+Derived from `isFinalError` in `pkg/volume/csi/csi_client.go`, `checkError` in the provisioner's `pkg/controller/controller.go` and the resizer's `pkg/util/util.go`. The external-attacher and the external-snapshotter use the kubelet's list. In the attacher the difference has no effect: once it has tried to attach, it always calls `ControllerUnpublishVolume` before it lets the attachment go.
 
 **Uncertain** means: something may exist or may still run. **Final** means: nothing exists and nothing runs. Final does not mean that there is no retry. It means what the caller believes in the meantime:
 
@@ -174,9 +174,9 @@ A **pool** is a part of the storage that only some nodes reach. It is the topolo
 
 | Package | Lines | Job |
 |---|---|---|
-| `internal/store` | 805 | The storage system: records, locks, copies. Knows nothing of CSI |
-| `internal/mount` | 288 | Paths and mounts. Knows nothing of CSI |
-| `internal/driver` | 1068 | The three services, codes, metrics |
+| `internal/store` | 857 | The storage system: records, locks, copies. Knows nothing of CSI |
+| `internal/mount` | 303 | Paths and mounts. Knows nothing of CSI |
+| `internal/driver` | 1077 | The three services, codes, metrics |
 | `cmd/shelfd` | 113 | Flags and start |
 
 Real drivers have the same shape. In them, the first package calls the API of a storage system, and the rest stays.
@@ -327,7 +327,10 @@ func (s *Store) reserveIn(ctx context.Context, pool string, spec Spec) (*Object,
 	if err := s.root.Rename(draft, final); err != nil {
 		return nil, err
 	}
-	return o, s.sync(path.Dir(final))
+	if err := s.sync(path.Dir(final)); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrUnsure, err)
+	}
+	return o, nil
 ```
 
 (The closing brace is cut.) The volume is built in a folder whose name begins with `.new-`. Then **one** rename makes it exist. Before that line there is no volume, after it there is a complete one. `sync` makes the rename survive a power failure.
@@ -336,7 +339,7 @@ Three details carry the weight:
 
 - **Capacity is counted under the lock of the pool.** Without it, two calls would both see the last free gigabyte.
 - **The record contains `Ready`.** A volume with a source is reserved first and filled later. A repeated call sees `Ready: false` and continues.
-- **An old draft is removed first.** It can only be from a dead process, because this one holds the lock.
+- **An old draft is removed first.** It can only be from an attempt that has ended, because this one holds the lock.
 
 ### Locks that die with their owner
 
@@ -412,7 +415,7 @@ func (s *Store) Create(ctx context.Context, spec Spec) (*Object, error) {
 	return o, s.save(spec.Kind, o)
 ```
 
-(The closing brace is cut.) Follow the errors. If the copy fails, the driver removes the reservation and returns the error. That is final, and it is true, because nothing is left. If the removal fails too, the error becomes `ErrLeftover`, which turns into `ABORTED`. The caller then keeps asking until it is resolved. And if the driver is being stopped, nothing is removed, because the next process will go on.
+(The closing brace is cut.) Follow the errors. If the copy fails, the driver removes the reservation and returns the error. That is final, and it is true, because nothing is left. If the removal fails too, the error becomes `ErrLeftover`, which turns into `ABORTED`. The caller then keeps asking until it is resolved. The same holds for the last line. If the record cannot be written, perhaps because the copy has filled the disk, the object exists all the same. `save` therefore wraps its error in `ErrUnsure`, which is `ABORTED` too. And if the driver is being stopped, nothing is removed, because the next process will go on.
 
 Deleting works the other way around:
 
@@ -454,11 +457,11 @@ func (s *Store) checkPool(pool string) (poolFile, error) {
 
 This is the most expensive mistake in this chapter. The specification demands `OK` when `DeleteVolume` finds no volume. Suppose the file system of the pool is not mounted after a reboot. The folder is empty, the volume is "not found", and the driver answers `OK`. Kubernetes removes the PersistentVolume, and the data stays for ever without an owner. In `CreateVolume` the same mistake makes a second, empty volume with the same ID.
 
-So the store first reads a file that must be there. If it is missing, the answer is `UNAVAILABLE`, for every call. With a real storage system the same trap has other faces: an API that answers "404" for a wrong region, a permission that hides objects, a list that is not yet up to date.
+So the store first reads a file that must be there. If it is missing, the answer is `UNAVAILABLE`, for every call that needs this pool. With a real storage system the same trap has other faces: an API that answers "404" for a wrong region, a permission that hides objects, a list that is not yet up to date.
 
 ### Killing it at every step
 
-Reading is not enough to get this right, so the test does the worst case for every line. The store calls a hook before each change on disk. The test starts a process that kills itself with `SIGKILL` at step 1, then lets a new process repeat the call, and compares all files with those of an undisturbed run. Then step 2, and so on, until the operation has no more steps.
+Reading is not enough to get this right, so the test does the worst case for every line. The store calls a hook before each step that changes the disk. The test starts a process that kills itself with `SIGKILL` at step 1, then lets a new process repeat the call, and compares all files with those of an undisturbed run. Then step 2, and so on, until the operation has no more steps.
 
 ```go
 			for at := 1; ; at++ {
@@ -477,6 +480,8 @@ Reading is not enough to get this right, so the test does the worst case for eve
 ```
 
 (The comparison follows.) A snapshot has 11 points, a creation 4, everything else 2. On its first run this test failed, in code that looked finished: a crash between writing a temporary file and renaming it left the temporary file for ever, because its name was random. The repair was to give it a fixed name, so that the next writer uses it again. `csi-sanity` cannot find such a fault, because it never kills the driver.
+
+This test has a blind spot of its own: it repeats the same call, and nothing happens in between. In reality the world moves on. An earlier version of this driver looked for the source of a new volume first, and for the volume itself afterwards. Now let a copy be interrupted, and let somebody delete the source before the call is repeated. The driver answered `NOT_FOUND`. That code is final, but the half-filled volume still existed, and nobody would ever delete it. The same happened to a finished snapshot whose answer was lost. Another test now stops a copy, deletes or grows the source, and repeats the call. The rule behind it: **look for your own earlier attempt before you check anything that can change.**
 
 ## The controller service
 
@@ -507,17 +512,8 @@ func (c *Controller) CreateVolume(ctx context.Context, req *csi.CreateVolumeRequ
 		return nil, err
 	}
 	spec := store.Spec{Kind: store.Volumes, Name: req.GetName(), Bytes: bytes, From: from}
-	if from != nil {
-		o, err := c.store.Get(from.Kind, from.ID)
-		if err != nil {
-			return nil, toStatus(err)
-		}
-		if spec.Bytes < o.Bytes {
-			if req.GetCapacityRange().GetRequiredBytes() > 0 || req.GetCapacityRange().GetLimitBytes() > 0 {
-				return nil, status.Errorf(codes.OutOfRange, "the source has %d bytes, the new volume would have %d", o.Bytes, spec.Bytes)
-			}
-			spec.Bytes = o.Bytes
-		}
+	if r := req.GetCapacityRange(); from != nil && r.GetRequiredBytes() == 0 && r.GetLimitBytes() == 0 {
+		spec.Bytes = 0 // as large as the source
 	}
 	if spec.Pools, err = c.pools(req.GetAccessibilityRequirements()); err != nil {
 		return nil, err
@@ -532,7 +528,7 @@ func (c *Controller) CreateVolume(ctx context.Context, req *csi.CreateVolumeRequ
 	return &csi.CreateVolumeResponse{Volume: describe(v)}, nil
 ```
 
-(The closing brace is cut.) The order is: check the request, find out what the volume must be, make it or find it, compare, describe.
+(The closing brace is cut.) The order is: check the request, find out what the volume must be, make it or find it, compare, describe. Whether the source exists and is small enough is not asked here. The store checks that under its locks, after it has looked for an earlier attempt.
 
 **Refuse what you do not know.** An unknown parameter in a StorageClass is usually a typing error. A driver that ignores it creates volumes with the wrong properties for months. The external-provisioner removes its own keys, those with the prefix `csi.storage.k8s.io/`, so what arrives is meant for you. With the flag `--extra-create-metadata`, three such keys do arrive, with the names of the claim and the volume.
 
@@ -699,6 +695,8 @@ func page(all []*store.Object, token string, limit int32) (part []*store.Object,
 
 (The closing brace is cut.) The token is the last ID of the page before, and not a number. If volumes are deleted between two pages, a position in the list would skip some. "Everything after this ID" stays correct.
 
+If one pool is away, both lists fail with `UNAVAILABLE`. A list without its volumes would look complete, and the external-attacher would read from it that they are attached to no node.
+
 `GetCapacity` is asked per StorageClass and topology. The provisioner writes the answer into CSIStorageCapacity objects, and by default it asks again every minute. So it is always a little old, and `CreateVolume` must check for itself. If you serve several pools at once, return `maximum_volume_size` as well: a sum of 100 GiB in ten pools does not hold a volume of 20 GiB.
 
 ### Growing a volume
@@ -818,7 +816,7 @@ func (g *Guard) Bind(src *os.File, path string, flags Flags) error {
 
 A classic read-only bind mount takes two system calls: bind, then remount as read-only. A crash between them leaves a **writable** mount that looks finished. Here the mount is first built where nobody sees it (`open_tree`), gets its options (`mount_setattr`), and then appears at its place in one step (`move_mount`). `mount_setattr` needs Linux 5.12.
 
-`Unmount` removes mounts until none is left at the path. It does not use a lazy unmount. A lazy unmount always reports success, while a process may still write. The controller would then attach the volume to another node.
+`Unmount` removes mounts until none is left at the path. It looks for them in the kernel's mount table before it touches the path. A file system whose server is gone fails or blocks every question, `statx` included, and exactly then the unmount must work. A test mounts a FUSE file system (a file system in user space) without a server and removes it. `Unmount` does not use a lazy unmount. A lazy unmount always reports success, while a process may still write. The controller would then attach the volume to another node.
 
 ## The node service
 
@@ -909,19 +907,39 @@ The second function is the whole idempotency of the node: missing, free, ours, s
 Publishing has one more step at the end:
 
 ```go
-	if err := n.Mounts.Mkdir(req.GetTargetPath()); err != nil {
-		return nil, toStatus(err)
+	if err = n.Mounts.Mkdir(req.GetTargetPath()); err == nil {
+		err = n.bind(data, req.GetTargetPath(), flags)
 	}
-	if err := n.bind(data, req.GetTargetPath(), flags); err != nil {
-		if at, look := n.Mounts.Look(req.GetTargetPath()); look == nil && !at.Mounted {
-			n.Mounts.Rmdir(req.GetTargetPath())
+	if err != nil {
+		if left := n.undo(req.GetVolumeId(), req.GetTargetPath()); left != nil {
+			err = fmt.Errorf("%w: %w (after %v)", store.ErrLeftover, left, err)
 		}
 		return nil, toStatus(err)
 	}
 	return &csi.NodePublishVolumeResponse{}, nil
+}
+
+// undo removes what a failed publish made. It takes only empty folders, so the data of a pod stays.
+func (n *Node) undo(id, target string) error {
+	at, err := n.Mounts.Look(target)
+	switch {
+	case errors.Is(err, mount.ErrPath):
+		err = nil // nothing was made outside
+	case err != nil || at.Mounted:
+		return err // a mount here is from an earlier call, and that call has succeeded
+	default:
+		err = n.Mounts.Rmdir(target)
+	}
+	if ephemeralID.MatchString(id) {
+		if left := n.Scratch.Remove(id); !errors.Is(left, os.ErrNotExist) {
+			err = errors.Join(err, left)
+		}
+	}
+	return err
+}
 ```
 
-If the mount fails, the folder that this call made is removed before the error is returned. The reason is the rule for error codes: the kubelet takes `INTERNAL` as "nothing happened".
+If the mount fails, everything that this call made is removed before the error is returned. The reason is the rule for error codes: the kubelet takes `INTERNAL` as "nothing happened". For an inline volume (below) that includes the volume's new folder on the node, because the kubelet will not call `NodeUnpublishVolume` for it. `undo` removes only empty folders. If there is data from before a restart of the node, it stays, and the code becomes `ABORTED`, so the kubelet cleans up later.
 
 > [!warning] Formatting a disk
 > A driver for disks has to decide in `NodeStageVolume` whether to format. "The tool found no file system" is not enough, because a read error looks the same. Format only when the tool says clearly that the device is empty. The Go module `k8s.io/mount-utils` has this logic in `FormatAndMount`. Do not write it yourself.
@@ -1217,7 +1235,7 @@ The **liveness probe** is written on the driver's container although another con
 | `/csi` | `/var/lib/kubelet/plugins/<driver name>` | The socket. The kubelet opens it from the host, so it cannot be an `emptyDir` |
 | `/registration` | `/var/lib/kubelet/plugins_registry` | Here the **registrar** makes its own socket. The kubelet watches this folder, connects and learns the name and the path of the driver's socket |
 | `/var/lib/kubelet` | the same path | Here you mount. The path must be equal inside and outside, because the kubelet sends absolute paths |
-| `/srv/shelf` | the storage | `HostToContainer`, so that a file system that is mounted on the host later becomes visible inside |
+| `/srv/shelf` | the storage | `HostToContainer`, so that a file system that is mounted on the host later becomes visible inside. This driver opens `/srv/shelf` once, at its start. It sees a later mount on a pool's folder, but one on `/srv/shelf` itself only after a restart |
 | `/ephemeral` | a folder of the driver | Data of inline volumes. It is not next to the socket, because the specification forbids that |
 
 **`--kubelet-registration-path`** is the path of the driver's socket *on the host*. `--csi-address` is the same socket *in the container*. Mixing them up is the most common reason for a driver that runs and is not registered.
@@ -1421,7 +1439,7 @@ The kubelet checks the volume's node affinity itself before it mounts. The label
 
 ### Example 3: the limit that nobody told the scheduler
 
-A driver has a limit of 25 disks per machine and returns `max_volumes_per_node: 0`, because the author did not know the number. The scheduler places pod number 26. `ControllerPublishVolume` answers `RESOURCE_EXHAUSTED`. The pod hangs in `ContainerCreating`, because the scheduler's decision is final. With the right number in `NodeGetInfo`, the pod would have gone to another node. This example is derived from the code and was not run. The driver's own check is tested: with eight parallel attachments and two slots, exactly two succeed.
+A driver has a limit of 25 disks per machine and returns `max_volumes_per_node: 0`, because the author did not know the number. The scheduler places pod number 26. `ControllerPublishVolume` answers `RESOURCE_EXHAUSTED`. The pod hangs in `ContainerCreating`, because the scheduler's decision is final. With the right number in `NodeGetInfo`, the pod would have gone to another node. (If the CSIDriver sets `nodeAllocatableUpdatePeriodSeconds`, the kubelet asks for the limit again and marks the pod as `Failed`, see [[03 - CSI and How Storage Drivers Work]].) This example is derived from the code and was not run. The driver's own check is tested: with eight parallel attachments and two slots, exactly two succeed.
 
 ### Example 4: how large may the claim be?
 
@@ -1493,6 +1511,7 @@ Raise the verbosity of a sidecar to `--v=5` to see each call and answer with sec
 - [ ] Every announced capability has tests, and nothing else is announced.
 - [ ] IDs come from the name, or the name is stored in the same step.
 - [ ] A kill before any change, followed by the same call, gives the same result as no kill.
+- [ ] An earlier attempt is found even if its source is gone.
 - [ ] Work that is longer than a timeout goes on, and is found again.
 - [ ] No final code leaves anything behind.
 - [ ] A missing storage gives `UNAVAILABLE`, never `NOT_FOUND` or `OK`.

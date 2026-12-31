@@ -630,7 +630,7 @@ If you uninstall the server first and the configuration second, every matching r
 4. Stop the tool that restores the configuration, for example a GitOps controller or the engine itself.
 5. After the repair, restore the configuration, and look for objects that were created without the check.
 
-If even this fails, the last resort is to start the API server with `--disable-admission-plugins=ValidatingAdmissionWebhook,MutatingAdmissionWebhook`. It turns off **all** webhooks.
+If even this fails, the last resort is to start the API server with `--disable-admission-plugins=ValidatingAdmissionWebhook,MutatingAdmissionWebhook`. It turns off **all** webhooks. If `--enable-admission-plugins` names one of the two, remove it there first: the API server does not start with a plugin in both lists. [[13 - Break-Glass and Emergency Access]] has the whole procedure.
 
 ## What bypasses admission
 

@@ -36,7 +36,7 @@ Everything here was compiled and tested. All output is real, shortened only wher
 | Go libraries | `k8s.io/api`, `apimachinery`, `client-go` v0.38.0; controller-runtime v0.25.3 |
 | Go | 1.27.4 |
 | Machine | Laptop, AMD Ryzen 7 7445HS, 14 GiB of memory, Linux 6.12, shared with other work |
-| Tests | 25 test functions with their subtests, all passing. A second run with the race detector passed too |
+| Tests | 26 test functions with their subtests, all passing. A second run with the race detector passed too |
 
 controller-runtime v0.25.3 declares `k8s.io/*` v0.37.0. The packages used here compile and pass these tests with v0.38.0. The project does not promise this combination ([[04 - Writing Controllers with controller-runtime]]), so for production keep the versions from its own `go.mod`.
 
@@ -72,7 +72,7 @@ const Registry = "registry.example.com/"
 
 // Ref is one image in a Pod, with the JSON Pointer that leads to it.
 type Ref struct {
-	Container, Image, Path string
+	Name, Image, Path string
 }
 
 // Refs lists the images of all containers, of all three kinds.
@@ -86,6 +86,17 @@ func Refs(spec *corev1.PodSpec) []Ref {
 	}
 	for i, c := range spec.EphemeralContainers {
 		refs = append(refs, Ref{c.Name, c.Image, fmt.Sprintf("/spec/ephemeralContainers/%d/image", i)})
+	}
+	return refs
+}
+
+// VolumeRefs lists the images that are mounted as volumes.
+func VolumeRefs(spec *corev1.PodSpec) []Ref {
+	var refs []Ref
+	for i, v := range spec.Volumes {
+		if v.Image != nil {
+			refs = append(refs, Ref{v.Name, v.Image.Reference, fmt.Sprintf("/spec/volumes/%d/image/reference", i)})
+		}
 	}
 	return refs
 }
@@ -119,21 +130,23 @@ func Check(image string) string {
 // CheckPod checks the images that the request brings in.
 // Images that the stored Pod already has are not judged again.
 func CheckPod(pod, old *corev1.Pod) []string {
-	known := map[string]bool{}
+	var before corev1.PodSpec
 	if old != nil {
-		for _, ref := range Refs(&old.Spec) {
-			known[ref.Image] = true
-		}
+		before = old.Spec
 	}
 	var problems []string
-	for _, ref := range Refs(&pod.Spec) {
-		if known[ref.Image] {
-			continue
-		}
-		if p := Check(ref.Image); p != "" {
-			problems = append(problems, fmt.Sprintf("container %q: %s", ref.Container, p))
+	judge := func(kind string, refs, known []Ref) {
+		for _, ref := range refs {
+			if slices.ContainsFunc(known, func(k Ref) bool { return k.Image == ref.Image }) {
+				continue
+			}
+			if p := Check(ref.Image); p != "" {
+				problems = append(problems, fmt.Sprintf("%s %q: %s", kind, ref.Name, p))
+			}
 		}
 	}
+	judge("container", Refs(&pod.Spec), Refs(&before))
+	judge("volume", VolumeRefs(&pod.Spec), VolumeRefs(&before))
 	return problems
 }
 ```
@@ -141,7 +154,7 @@ func CheckPod(pod, old *corev1.Pod) []string {
 Why it looks like this:
 
 - **`Registry` ends in a slash.** Without it, `registry.example.community/web:1` would pass a prefix check.
-- **`Refs` visits three lists.** Init containers and ephemeral containers also pull images. Forgetting one of them leaves a gap. The `Path` is the JSON Pointer that a patch needs later.
+- **`Refs` visits three lists, and `VolumeRefs` a fourth.** Init containers and ephemeral containers also pull images, and since v1.36 a volume can be an image too (`spec.volumes[].image`, stable and always on, [[01 - Volumes and Ephemeral Storage]]). Forgetting one of them leaves a gap. The `Path` is the JSON Pointer that a patch needs later. Image volumes are only checked and not sent to the mirror, so a Docker Hub image in a volume is refused.
 - **`Mirror` compares the full name.** `Normalize`, not shown, turns `nginx` into `docker.io/library/nginx`, because a short name hides the registry. An image that is already in the mirror starts with `registry.example.com/`, so `Mirror` leaves it alone. That makes the mutation idempotent.
 - **`Check` looks for the tag after the last slash**, since a registry can contain a colon: `registry.example.com:5000/web`.
 - **`CheckPod` does not judge images that the stored Pod already has.** Without this, changing one image of an older Pod would be refused because of another image that was there before. If the webhook is called for every update, even a label change or the removal of a finalizer would fail. A new rule should apply to what a request brings in, not to history.
@@ -303,8 +316,8 @@ func (m *Mutator) Mutate(_ context.Context, req *admissionv1.AdmissionRequest) (
 		rewritten++
 		patch = append(patch,
 			operation{"replace", ref.Path, image},
-			operation{"add", "/metadata/annotations/" + pointer.Replace(OriginalPrefix+ref.Container), ref.Image})
-		resp.Warnings = append(resp.Warnings, fmt.Sprintf("container %q: image %s is pulled from %s", ref.Container, ref.Image, image))
+			operation{"add", "/metadata/annotations/" + pointer.Replace(OriginalPrefix+ref.Name), ref.Image})
+		resp.Warnings = append(resp.Warnings, fmt.Sprintf("container %q: image %s is pulled from %s", ref.Name, ref.Image, image))
 		if m.Prefetch != nil && (req.DryRun == nil || !*req.DryRun) {
 			m.Prefetch(image)
 		}
@@ -742,7 +755,7 @@ webhooks:
       - operations: ["CREATE", "UPDATE"]
         apiGroups: [""]
         apiVersions: ["v1"]
-        resources: ["pods", "pods/ephemeralcontainers"]
+        resources: ["pods", "pods/ephemeralcontainers", "pods/dynamic"]
         scope: Namespaced
     namespaceSelector:
       matchExpressions:
@@ -757,7 +770,9 @@ webhooks:
           object.spec.?initContainers.orValue([]).map(c, c.image) !=
           oldObject.spec.?initContainers.orValue([]).map(c, c.image) ||
           object.spec.?ephemeralContainers.orValue([]).map(c, c.image) !=
-          oldObject.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+          oldObject.spec.?ephemeralContainers.orValue([]).map(c, c.image) ||
+          object.spec.?volumes.orValue([]).filter(v, has(v.image)).map(v, v.image.reference) !=
+          oldObject.spec.?volumes.orValue([]).filter(v, has(v.image)).map(v, v.image.reference)
     admissionReviewVersions: ["v1"]
     sideEffects: None
     failurePolicy: Fail
@@ -769,20 +784,20 @@ The reason for each choice:
 | Field | Choice | Why |
 |---|---|---|
 | `rules`, mutating | Only `CREATE` on `pods` | On an update it would change the image of a running Pod, and the kubelet would restart that container |
-| `rules`, validating | `CREATE` and `UPDATE`, with `pods/ephemeralcontainers` | A Pod's image can be changed later, and `kubectl debug` adds images through the subresource |
+| `rules`, validating | `CREATE` and `UPDATE`, with `pods/ephemeralcontainers` and `pods/dynamic` | A Pod's image can be changed later, and `kubectl debug` adds images through the subresource. `pods/dynamic` adds containers to a running Pod (gate `DynamicContainers`, alpha in v1.38, off). Its documentation asks for this rule. The tests do not cover it, because the gate is off |
 | `namespaceSelector` | Excludes `kube-system` and the webhook's own namespace, by the immutable name label | The cluster's own Pods and the webhook must start without the webhook |
 | `matchConditions`, mutating | Skip Pods that need no change | Fewer calls. An outage does not touch Pods that already use the company registry |
 | `matchConditions`, validating | Skip updates that change no image | See below |
 | `sideEffects` | `NoneOnDryRun` and `None` | The mutating one prefetches |
 | `failurePolicy` | `Ignore`, then `Fail` | Convenience fails open, the check fails closed |
 | `timeoutSeconds` | 1 and 2 | The work takes about a millisecond. The default of 10 seconds only makes an outage slower |
-| `reinvocationPolicy` | `IfNeeded` | Another webhook may add a sidecar with a Docker Hub image |
+| `reinvocationPolicy` | `IfNeeded` | Another webhook may add a sidecar with a Docker Hub image. This works only for Pods that passed `has-foreign-image` the first time, see "Running twice" |
 | `matchPolicy` | Left out: `Equivalent` | See the example with two API versions |
 
 **The condition on updates is worth its length.** Controllers update Pods all the time without touching images. The Job controller, for example, patches each finished Pod to remove its tracking finalizer. Without the condition, an outage of this webhook would stop Jobs from completing, although no new image is involved. The test with a dead server confirms the intended result: a label change passes, a new image and a new Pod do not.
 
 > [!warning] A condition is part of the rule
-> A match condition decides whether the check happens at all, so a mistake in it is a hole. Two principles keep it safe. Compare with *all* places that the handler checks (here three container lists). And prefer conditions that are obviously too wide over clever ones. For the mutating webhook this is less critical, because the validating one sees the result.
+> A match condition decides whether the check happens at all, so a mistake in it is a hole. Two principles keep it safe. Compare with *all* places that the handler checks (here three container lists and the image volumes). And prefer conditions that are obviously too wide over clever ones. For the mutating webhook this is less critical, because the validating one sees the result.
 
 ### When `matchPolicy` matters
 
@@ -865,7 +880,16 @@ The first webhook has `reinvocationPolicy: IfNeeded` and injects something. A se
 | Appends an environment variable without looking | **Silent:** the variable is stored twice |
 | Appends `proxy` only if no container has that name | One `proxy`, as intended |
 
-Note who pays for the first row. The webhook worked for months, then another team installed theirs, and now no Pod can be created. Write a test that applies your handler to its own output, and expect an empty patch.
+**The second call is never a first call.** A webhook that was skipped in the first round, for example by a match condition, is not called in the second one either. This affects the mirror configuration above. In the test, a second webhook added a sidecar from Docker Hub behind it:
+
+| Mirror configuration | The user's own image | Image of the injected sidecar |
+|---|---|---|
+| As published, with `has-foreign-image` | `registry.example.com/web:1` | **Unchanged:** `envoyproxy/envoy:v1`. The guard would refuse this Pod |
+| Without the match condition | `registry.example.com/web:1` | `registry.example.com/mirror/docker.io/envoyproxy/envoy:v1` |
+
+So if an injector in your cluster uses Docker Hub images, remove the match condition and accept one call for each new Pod, or give the injector an image from the company registry.
+
+Note who pays for the first row of the table before. The webhook worked for months, then another team installed theirs, and now no Pod can be created. Write a test that applies your handler to its own output, and expect an empty patch.
 
 ## When the webhook fails
 
@@ -893,7 +917,7 @@ The port in the messages is replaced by 9443. Times come from one run with many 
 What to read from it:
 
 - **A dead process is cheap, a hanging one is expensive.** A refused connection costs milliseconds. A hang costs the whole timeout for every write. A dropped packet, for example by a NetworkPolicy, behaves like a hang.
-- The values around 95 ms are noise from the parallel tests. The same kinds of failure took 5 to 7 ms in other runs.
+- The values around 95 ms are probably an effect of the parallel tests and not of the failure. In other runs, an HTTP 500 and an expired certificate also took 5 to 7 ms. Only the wrong name took more than 90 ms in every run.
 - **With `Ignore`, the only trace is in the API server.** The Pods were created without any message to the client. The audit event had the annotation `failed-open.validating.webhook.admission.k8s.io/round_0_index_0` with the webhook's name.
 - **The third row is the best failure.** The user learns which system is slow, and the API server gets its answer in time.
 
@@ -1012,7 +1036,7 @@ Ask for each object: does the webhook need it in order to start or stay up, and 
 - Another webhook that matches the first one's namespace.
 
 > [!warning] The exempt namespace is a gap
-> Whoever may create Pods in `kube-system` or `image-guard` avoids the check. Limit who can write there with RBAC, and cover both namespaces with a control that needs no server, such as Pod Security levels ([[06 - Pod Security - Security Contexts and Pod Security Standards]]). In the manifest below the namespace itself enforces `restricted`.
+> Whoever may create Pods in `kube-system` or `image-guard` avoids the check. Limit who can write there with RBAC, and cover both namespaces with a control that needs no server, such as Pod Security levels ([[06 - Pod Security - Security Contexts and Pod Security Standards]]). In the manifest below the namespace itself enforces `restricted`. Static Pods are a gap as well: the kubelet starts them from a file, and refusing the mirror Pod only hides them from the API ([[01 - Pods]]).
 
 ## Certificates
 
@@ -1191,6 +1215,7 @@ spec:
         - topologyKey: kubernetes.io/hostname
           maxSkew: 1
           whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
           labelSelector:
             matchLabels: {app: image-guard}
       securityContext:
@@ -1221,9 +1246,10 @@ spec:
 ```
 
 - **`maxUnavailable: 0`** keeps all three replicas while a new one starts. The PodDisruptionBudget covers node drains ([[10 - Disruptions, Eviction and Graceful Shutdown]]).
-- **The spread is `DoNotSchedule`** and needs at least three nodes. With `maxSurge: 1` a fourth Pod still fits, because a difference of one is allowed.
+- **The spread is `DoNotSchedule`** and puts the replicas on three nodes if three can take them. With only two nodes the result is two and one, which the rule allows. With `maxSurge: 1` a fourth Pod still fits, because a difference of one is allowed.
+- **`nodeTaintsPolicy: Honor`** is needed for that. By default, nodes with taints that the Pod does not tolerate count as empty places. With three workers and a tainted control plane node, the fourth Pod would then stay `Pending`, and with `maxUnavailable: 0` the rolling update would never finish. The replacement for a replica on a dead node would wait in the same way ([[03 - Placement - Affinity, Taints and Topology Spread]]).
 - **`terminationGracePeriodSeconds: 45`** is more than the drain of 10 seconds plus up to 30 seconds for running calls.
-- **`automountServiceAccountToken: false`.** The handler never calls the Kubernetes API, so it gets no credential.
+- **`automountServiceAccountToken: false`.** The handler of version 1 never calls the Kubernetes API, so it gets no credential. Version 2 needs the token: the manager loads its client configuration at the start and exits without one (derived from `ctrl.GetConfigOrDie`).
 - **No CPU limit.** Throttling a webhook adds latency to other people's writes.
 - **`priorityClassName`** keeps it from being preempted by the workloads it checks.
 
@@ -1271,7 +1297,7 @@ In the test the Pod was created, and the client saw `will be refused soon: conta
 
 1. Deploy the server and the certificate. Nothing calls it yet.
 2. Create the configurations with `Ignore`, one test namespace, and the server in report-only mode.
-3. Widen the selector to all namespaces. Count the audit annotation `would-refuse` until it stays at zero.
+3. Widen the selector to all namespaces that are not exempt. Count the audit annotation `would-refuse` until it stays at zero.
 4. Turn report-only off, still with `Ignore`.
 5. Switch the validating webhook to `Fail` when `apiserver_admission_webhook_fail_open_total` has been flat for a full release cycle.
 
@@ -1295,7 +1321,7 @@ spec:
       - operations: ["CREATE", "UPDATE"]
         apiGroups: [""]
         apiVersions: ["v1"]
-        resources: ["pods", "pods/ephemeralcontainers"]
+        resources: ["pods", "pods/ephemeralcontainers", "pods/dynamic"]
         scope: Namespaced
   variables:
     - name: known
@@ -1303,11 +1329,17 @@ spec:
         oldObject == null ? [] :
         (oldObject.spec.containers + oldObject.spec.?initContainers.orValue([])).map(c, c.image) +
         oldObject.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+    - name: knownVolumes
+      expression: >-
+        oldObject == null ? [] :
+        oldObject.spec.?volumes.orValue([]).filter(v, has(v.image)).map(v, v.image.reference)
     - name: images
       expression: >-
         ((object.spec.containers + object.spec.?initContainers.orValue([])).map(c, c.image) +
         object.spec.?ephemeralContainers.orValue([]).map(c, c.image))
-        .filter(i, !(i in variables.known))
+        .filter(i, !(i in variables.known)) +
+        object.spec.?volumes.orValue([]).filter(v, has(v.image)).map(v, v.image.reference)
+        .filter(i, !(i in variables.knownVolumes))
     - name: foreign
       expression: "variables.images.filter(i, !i.startsWith('registry.example.com/'))"
     - name: floating
@@ -1340,7 +1372,7 @@ spec:
           values: ["kube-system", "image-guard"]
 ```
 
-The test sent the same 13 image names to the Go function and to the API server with this policy, and both gave the same verdict for each one. It also checked an ephemeral container with a good and a bad image, and a label change. The refusal reads:
+The test sent the same 13 image names to the Go function and to the API server with this policy, and both gave the same verdict for each one. It also checked an ephemeral container and an image volume, each with good and bad images, and a label change. The refusal reads:
 
 ```text
 pods "web" is forbidden: ValidatingAdmissionPolicy 'image-guard.example.com' with binding 'image-guard.example.com' denied request: images not from registry.example.com/: quay.io/example/web:1
@@ -1403,7 +1435,7 @@ It also agreed with the Go function on all 13 names. `ApplyConfiguration` merges
 
 | Question | Policy | Webhook |
 |---|---|---|
-| Lines to maintain | About 50 of YAML | About 450 of Go and 140 of YAML |
+| Lines to maintain | About 60 of YAML | About 470 of Go and 145 of YAML |
 | Can be down | No | Yes |
 | Certificates, replicas, deadlocks | None | This chapter |
 | Report-only mode | Built in: `Warn`, `Audit` | You build it |

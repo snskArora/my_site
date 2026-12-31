@@ -54,7 +54,7 @@ The cloud of this chapter is called Meadow. It is invented, and its HTTP API is 
 
 | Part | Tested with | Result |
 |---|---|---|
-| The provider alone | Wrong project, interrupted deletion, 40 calls at the same time, foreign objects, long rate limits, with the race detector | Pass |
+| The provider alone | Wrong project (Nodes, balancers and the claim), interrupted deletion, 40 calls at the same time, foreign objects, long rate limits, with the race detector | Pass |
 | The compiled manager against a real API server v1.38.0 | Life of a node and of a Service, false "not found" in five forms, a kill after every change in the cloud, an outage, a rate limit | Pass |
 | Two managers | Leader stopped with `SIGTERM`, leader frozen in the middle of a creation | Pass |
 | Rights | A whole life of a node and a Service with the shipped roles only, in both credential modes | Pass |
@@ -68,7 +68,7 @@ Go was 1.27.4, and all `k8s.io` modules were at v0.38.0. **Not run:** a kubelet,
 
 | Method | In v1.38 | Return |
 |---|---|---|
-| `Initialize(clientBuilder, stop)` | Called once, only in the leader, before any controller. It must not block | Start your own goroutines here |
+| `Initialize(clientBuilder, stop)` | Called once, only in the leader, before any controller (a second time with `--enable-leader-migration`, for the second Lease). It must not block | Start your own goroutines here |
 | `InstancesV2()` | The current form | Your nodes |
 | `Instances()`, `Zones()` | The old form. `Zones` is marked as deprecated. Neither is asked if `InstancesV2` is supported | `nil, false` in new code |
 | `LoadBalancer()` | Current | Your load balancers |
@@ -122,14 +122,14 @@ Now the important part. The return values are instructions:
 | Method | Called | What the answer means |
 |---|---|---|
 | `EnsureLoadBalancer` | For each new or changed Service of type `LoadBalancer`, and **for every one after each start of the manager** | Status: written to the Service. Error: event `SyncLoadBalancerFailed`, retry after 5 s, 10 s, up to 300 s. An `api.RetryError`: retry after exactly the time that it names. `nil` status without an error counts as an error |
-| `UpdateLoadBalancer` | For every such Service when the set of usable nodes changes | Error: the Service goes back into the queue and is done with `EnsureLoadBalancer` |
-| `GetLoadBalancer` | Before a deletion, and after a failed update | `exists=false`: **nothing is left to delete.** The finalizer is removed |
+| `UpdateLoadBalancer` | For every such Service when the set of usable nodes changes | Error: the controller calls `GetLoadBalancer`. After `exists=false` it drops the matter. Otherwise the Service goes back into the queue and is done with `EnsureLoadBalancer` |
+| `GetLoadBalancer` | Before a deletion, and after a failed update | `exists=false`: **nothing is left to delete.** Before a deletion, the finalizer is removed |
 | `EnsureLoadBalancerDeleted` | At a deletion or a change of the type, only if `GetLoadBalancer` said `true` | `nil`: the finalizer is removed. Error: retry |
 | `GetLoadBalancerName` | Not called by the controllers of the library | For your own use |
 
 Four consequences follow for your code:
 
-- **`GetLoadBalancer` must say `true` as long as anything exists.** The comment in the interface suggests that `EnsureLoadBalancerDeleted` cleans up parts that a "get" does not see. The controller never lets it: it asks first, and after a "no" it does not call the deletion. If your load balancer is made of an address and a balancer, and only the address is left, the honest answer is `true`.
+- **`GetLoadBalancer` must say `true` as long as anything exists.** The comment in the interface suggests that `EnsureLoadBalancerDeleted` cleans up parts that a "get" does not see. Normally the controller never lets it: it asks first, and after a "no" it does not call the deletion. (It skips the question only for a Service that vanished without its finalizer while it still waited in the queue, or came back with a new UID.) If your load balancer is made of an address and a balancer, and only the address is left, the honest answer is `true`.
 - **`UpdateLoadBalancer` must not create.** It runs in another goroutine than the work on Services, with a copy of the Service that may be old. The Service may be in the middle of its deletion.
 - **`UpdateLoadBalancer` gets a context without an end** (`context.TODO()`). A cloud that never answers would block all node updates for ever. Set your own timeout.
 - **`ImplementedElsewhere` must be returned bare.** The controller compares it with `==`. Wrapped in `fmt.Errorf`, it is an ordinary error.
@@ -138,7 +138,7 @@ A `RetryError` works only in `EnsureLoadBalancer`. On the way of a deletion the 
 
 ### Routes: who asks, and what your answer does
 
-The route controller calls `ListRoutes` every `--route-reconciliation-period` (10 s) and compares. It calls `CreateRoute` for each pod range of a Node without a route, and `DeleteRoute` for each route that lies inside `--cluster-cidr` and matches no Node. It makes up to 200 such calls at the same time.
+The route controller calls `ListRoutes` every `--route-reconciliation-period` (10 s) and compares. It calls `CreateRoute` for each pod range of a Node without a route, and `DeleteRoute` for each route that lies inside `--cluster-cidr` and matches no Node. It makes up to 200 such calls at the same time. With the feature gate `CloudControllerManagerWatchBasedRoutesReconciliation` (beta since v1.38, off) it ignores this period and works when Nodes change, at most every 10 seconds.
 
 - **What you list, it may delete.** Return only routes of this cluster. The filter must be a mark on the route in the cloud, not a guess.
 - A route whose machine does not exist any more is returned with `Blackhole: true`. The controller then deletes it.
@@ -258,7 +258,7 @@ On a good day this works: nodes become usable, Services get an address, a delete
 | "The name needs a time stamp, because names must be unique" | This switches off the one thing that could have prevented the duplicate |
 | "First the address, then the balancer, then remember both" | A kill between two steps leaves an object that nobody knows |
 | "`GetLoadBalancer` looks into the map" | After a restart and before the next "ensure" it says `false`. The finalizer goes, the balancer stays |
-| "An update is the same as an ensure" | Each new node builds one more balancer for each Service |
+| "An update is the same as an ensure" | Each new node builds at least one more balancer for each Service |
 
 Measured with a Service that nobody touched, over three starts of the manager:
 
@@ -297,7 +297,7 @@ type Config struct {
 
 [The regular expression for the cluster name and the function that reads the file follow.] The file is read strictly: an unknown field is an error. Three choices matter:
 
-- **`project` is written down although the token already decides it.** Two sources that must agree are the protection against the wrong token.
+- **`project` is written down although the token already decides it.** Two sources that must agree are the protection against the wrong token. With such a token every list is empty, so the provider would build all balancers again in the wrong project and forget the real ones. The method `rightProject` compares the two before every "no", before a server is matched by its name, and before the first change.
 - **`cluster` must equal `--cluster-name`.** The library passes `--cluster-name` to your load balancer and route methods, and its default is `kubernetes`. Two clusters that both forget the flag share a name. The `main.go` below stops if the two values differ.
 - **The factory makes no call and changes nothing.** It runs in every replica, also in those that never become leader. A cloud that is down must not keep the process from starting either.
 
@@ -390,6 +390,9 @@ func serverID(providerID string) (string, error) {
 // find looks for the server of a Node. By name is only for Nodes that have no ID yet.
 func (c *Cloud) find(ctx context.Context, node *v1.Node) (*meadow.Server, error) {
 	if node.Spec.ProviderID == "" {
+		if err := c.rightProject(ctx); err != nil {
+			return nil, err // a server of the same name in another project would give the Node a wrong ID for life
+		}
 		all, err := c.api.ServersByName(ctx, node.Name)
 		switch {
 		case err != nil:
@@ -504,12 +507,8 @@ func (c *Cloud) InstanceExists(ctx context.Context, node *v1.Node) (bool, error)
 	} else if !meadow.IsNotFound(err) {
 		return false, err
 	}
-	project, err := c.api.Project(ctx)
-	if err != nil {
+	if err := c.rightProject(ctx); err != nil {
 		return false, err
-	}
-	if project != c.cfg.Project {
-		return false, fmt.Errorf("the token belongs to project %q, not %q, so a missing server proves nothing", project, c.cfg.Project)
 	}
 	c.missing.forget(id)
 	return false, nil
@@ -558,7 +557,7 @@ The test breaks the API in five ways while 10 nodes are not ready. All 10 server
 | API lost all servers | 10 | 0 |
 | API lost one server for 2 s | 1 | 0 |
 
-In 8 seconds only the first five walls are tested, because the long waiting time never ends. A second test sets both times to zero. Then the last wall alone keeps the Node when the token is wrong: `the token belongs to project "p-2", not "p-1", so a missing server proves nothing`.
+In 8 seconds the last wall is never reached, because the long waiting time does not end. A second test sets both times to zero. Then the last wall alone keeps the Node when the token is wrong: `the token belongs to project "p-2", not "p-1"`.
 
 **What does it cost?** A server that was really deleted keeps its Node for a minute longer, and Pods on it are replaced a minute later. If you remove 30% of your machines at once, their Nodes stay for 30 minutes unless the tool that removes the machines also deletes the Nodes. That is the right side to be wrong on: a stale Node is an annoyance, a deleted healthy Node is an outage. But choose the numbers yourself, and give the metric `meadow_missing_servers` an alert.
 
@@ -638,8 +637,11 @@ func (c *Cloud) parts(ctx context.Context, cluster string, svc *v1.Service) (*me
 // removes its finalizer and never calls EnsureLoadBalancerDeleted.
 func (c *Cloud) GetLoadBalancer(ctx context.Context, cluster string, svc *v1.Service) (*v1.LoadBalancerStatus, bool, error) {
 	ip, lb, err := c.parts(ctx, cluster, svc)
-	if err != nil || ip == nil && lb == nil {
+	if err != nil {
 		return nil, false, err
+	}
+	if ip == nil && lb == nil {
+		return nil, false, c.rightProject(ctx) // in another project nothing is ever found
 	}
 	return status(ip), true, nil
 }
@@ -737,7 +739,7 @@ func (c *Cloud) EnsureLoadBalancerDeleted(ctx context.Context, cluster string, s
 
 **The order** is fixed: address, balancer. Deletion goes backwards, because the cloud refuses to delete an address that is in use. After a kill at any point, the next call finds the parts by name and continues.
 
-**The version** protects against the second goroutine. `UpdateLoadBalancer` and `EnsureLoadBalancer` can work on the same balancer at the same moment. Without the version, an update that read the old ports writes them back over the new ones. With it, the slower one gets 412, and the controller tries again. In a test, 40 parallel calls led to 26 refusals and one correct balancer at the end.
+**The version** protects against the second goroutine. `UpdateLoadBalancer` and `EnsureLoadBalancer` can work on the same balancer at the same moment. Without the version, an update that read the old ports writes them back over the new ones. With it, the slower one gets 412, and the controller tries again. In one run of a test, 40 parallel calls led to 17 refusals and one correct balancer at the end.
 
 **`wanted`** (not shown) computes the balancer from the Service and the Nodes alone, and refuses what this cloud cannot do: other protocols than TCP and UDP, a Service without node ports, and `spec.loadBalancerIP`. An error is visible as an event of the Service. Silence is not.
 
@@ -812,6 +814,9 @@ func (c *Cloud) Initialize(b cloudprovider.ControllerClientBuilder, stop <-chan 
 	go wait.PollUntilContextCancel(ctx, 5*time.Second, true, func(ctx context.Context) (bool, error) {
 		ns, err := kube.CoreV1().Namespaces().Get(ctx, metav1.NamespaceSystem, metav1.GetOptions{})
 		if err == nil {
+			err = c.rightProject(ctx)
+		}
+		if err == nil {
 			err = c.api.Claim(ctx, c.cfg.Cluster, string(ns.UID))
 		}
 		if err != nil {
@@ -822,6 +827,15 @@ func (c *Cloud) Initialize(b cloudprovider.ControllerClientBuilder, stop <-chan 
 		c.claimErr = err
 		return err == nil, nil
 	})
+}
+
+// rightProject fails if the token belongs to another project. There, "not found" proves nothing.
+func (c *Cloud) rightProject(ctx context.Context) error {
+	project, err := c.api.Project(ctx)
+	if err == nil && project != c.cfg.Project {
+		err = fmt.Errorf("the token belongs to project %q, not %q", project, c.cfg.Project)
+	}
+	return err
 }
 
 // claimed must pass before anything is changed that belongs to a cluster name.
@@ -835,7 +849,7 @@ func (c *Cloud) claimed() error {
 }
 ```
 
-The holder is the UID of the namespace `kube-system`, which is a common way to identify a cluster. The claim is a small object in the cloud. If yours has nothing like it, use a tag on the network or a file in a bucket, as long as "create only if it does not exist" is possible. Every method that changes something calls `claimed` first. The second cluster then says:
+The holder is the UID of the namespace `kube-system`, which is a common way to identify a cluster. The claim is a small object in the cloud. If yours has nothing like it, use a tag on the network or a file in a bucket, as long as "create only if it does not exist" is possible. Every method that changes a balancer calls `claimed` first. For routes, `ListRoutes` does it, because the controller always lists before it changes anything. The second cluster then says:
 
 ```text
 E provider.go:88] "No balancer or route is changed until the cluster name is claimed" err="meadow: 409 claimed: cluster name blue is held by another-cluster" cluster="blue"
@@ -902,7 +916,7 @@ What surrounds the command:
 
 Each controller of the manager is a function that returns three values: an object for health checks, "started" and an error. An error ends the whole process. `false` leads to the log line `Skipping`.
 
-The extra controller here, `meadow-orphan-reporter`, answers a question that the library never asks: **which cloud objects belong to no Service any more?** They appear if somebody removes a finalizer by hand, or deletes a cluster without deleting its Services first.
+The extra controller here, `meadow-orphan-reporter`, answers a question that the library never asks: **which cloud objects belong to no Service any more?** They appear if somebody removes a finalizer by hand, deletes a cluster without deleting its Services first, or if an old leader wakes up too late.
 
 ```go
 // check reports an object that has no Service in two rounds in a row.
@@ -1038,7 +1052,7 @@ The test stops all answers of the cloud for 15 seconds. During that time a node 
 | New node | Keeps its taint | Initialised within 6 s |
 | New Service | Pending, event `SyncLoadBalancerFailed` | Address within 6 s |
 | Deleted Service | Waits at its finalizer | Gone within 6 s |
-| Calls to the cloud | 22 in 15 s | |
+| Calls to the cloud | 22 or 23 in 15 s | |
 
 After a long outage the recovery is slower than here, because the delays of a Service have grown to as much as 300 seconds. A restart of the manager resets them.
 
@@ -1058,12 +1072,12 @@ Two replicas share one Lease. Only the holder calls `Initialize` and runs contro
 | Test | Result |
 |---|---|
 | Leader stopped with `SIGTERM` | The process ends at once and the Lease still names it. A Service created right after that got its address **17 to 20 seconds** later (three runs) |
-| Leader frozen after it created an address, before the balancer | The next leader finished the job after 15 to 17 seconds, with the same address |
+| Leader frozen after it created an address, before the balancer | The next leader finished the job after 15 to 18 seconds, with the same address |
 | The frozen leader wakes up | It logs `leaderelection lost` and exits with status 1. Two Services, two balancers, no duplicate |
 
 Most of the pause is the duration of the Lease, 15 seconds. The rest is the retry period and the start of the controllers. In v1.38, kube-controller-manager has an alpha gate to give the Lease back at its end. The gate appears in the help text of the CCM too, but no code of the library reads it.
 
-**A Lease does not protect the cloud.** Between "I am the leader" and the arrival of a call at the cloud, any time can pass. The library says so in a comment: its new recovery mode blocks late writes to Kubernetes, but "cloud provider API calls are not gated", so the process always exits. Your protection is in the calls themselves: unique names and versions. More in [[02 - Leader Election and Leases]].
+**A Lease does not protect the cloud.** Between "I am the leader" and the arrival of a call at the cloud, any time can pass. The library says so in a comment: its new recovery mode blocks late writes to Kubernetes, but "cloud provider API calls are not gated", so the process always exits. Your protection is in the calls themselves: unique names and versions. They have one gap. If the old leader is frozen before its first call, and the Service is deleted before it wakes up, the late call creates an address that no Service owns. A test shows it: the next leader finds nothing, lets the Service go, and then an address and a balancer appear. Only the orphan report finds them. More in [[02 - Leader Election and Leases]].
 
 ## Rights
 
@@ -1333,7 +1347,7 @@ Note how the providers for bare metal treat existence: **if there is no reliable
 | Provider alone against the fake cloud | Each decision: proof, ownership, repetition | That the library calls it as you think |
 | Compiled manager against a real API server (envtest) | The library, the flags, the rights, the writes to Kubernetes | Anything about kubelets, the scheduler or traffic |
 | Kill after each change in the cloud | No duplicates and no leftovers at any point where a change was made | A crash of the cloud in the middle of a call |
-| Frozen leader | Unique names and versions hold while two leaders overlap | Every possible order of calls |
+| Frozen leader | Unique names and versions hold while two leaders overlap | Every possible order of calls. One order leaves an orphan, see the section about leaders |
 | Fake cloud as a whole | Your assumptions about the cloud, consistently | That the assumptions are true |
 
 The last line is the largest gap. Write a small set of tests that runs against the real API in an empty project: does a second object with the same name fail, how late does a new server appear in the list, what does a wrong token return? Run it regularly, because the API changes without asking you.
@@ -1363,10 +1377,10 @@ A cluster with 300 nodes, 60 Services, a cloud with 100 entries per page, and de
 | Address round, every 5 min | 300 calls | 3 calls |
 | All nodes not ready, per minute | 300 × 12 × 2 = 7,200 | 4 lists × 3 pages = 12 |
 | Restart, Services | 60 × look-ups | 60 × 2 = 120 |
-| Routes, per minute | 6 lists | 6 lists |
-| One node joins | 60 updates of balancers, each with look-ups | the same: 60 × 3 = 180 |
+| Routes, per minute | 6 lists × 3 pages = 18 | the same |
+| One node joins | 2 × 60 updates of balancers | 60 × 2 look-ups, then 60 × 3 = 300 in all |
 
-The last line is the one that people miss: **each new node changes every balancer.** With an autoscaler that adds 20 nodes one by one, this is the largest load of all. The numbers are calculated. Measure your own with the metric of the client.
+The last line is the one that people miss: **each new node touches every balancer, and it does so twice.** The Node first appears without a provider ID, so this provider looks and changes nothing. When the ID is set, it looks again and writes. A test with 10 Services counted 20 calls and then 30. With an autoscaler that adds 20 nodes one by one, this is the largest load of all. The numbers are calculated. Measure your own with the metric of the client.
 
 ### Example 3: a Node vanished. Was it us?
 
@@ -1444,7 +1458,7 @@ cloud_node_lifecycle_controller_cloud_provider_calls_total{operation="instance_e
 
 - [ ] The provider ID format is fixed, documented and contains nothing that can change.
 - [ ] Every path that returns `false, nil` from `InstanceExists` has been read by a second person.
-- [ ] Wrong token, wrong region, proxy error, delayed list: each has a test, and no Node is deleted.
+- [ ] Wrong token, wrong region, proxy error, delayed list: each has a test, and no Node is deleted and no balancer is built or forgotten.
 - [ ] `InstanceMetadata` never returns `nil, nil`.
 - [ ] Load balancer names come from the cluster name and the UID.
 - [ ] `GetLoadBalancer` finds each single part.
@@ -1510,9 +1524,9 @@ The providers of the reading guide are named there with tag and path.
 > 2. The controller deletes the Node at once after `false`. After an error it asks again in 5 seconds. Too much care costs time: Nodes of deleted machines stay longer, and their Pods are replaced later.
 > 3. It must say `true`, because the address is left. After `false` the controller removes the finalizer without calling `EnsureLoadBalancerDeleted`, and the address stays for ever.
 > 4. After a start the manager does not know what the last process finished. It calls the method once for each Service. So the method must change nothing if everything is right.
-> 5. A leader can be frozen after it checked its Lease. Its call then arrives when another leader works. Unique names and versions in the cloud make the second call fail.
+> 5. A leader can be frozen after it checked its Lease. Its call then arrives when another leader works. Unique names and versions in the cloud make the second call fail. They do not help if the Service was deleted in between: then the late call leaves an orphan.
 > 6. Each new attempt began with look-ups. They used all allowed calls, so the creation was always the one that was refused.
 > 7. The addresses are refreshed. The provider ID and the labels are set only for a Node with the `uninitialized` taint. Adding the taint by hand starts the initialisation.
 > 8. `uninitialized`, `control-plane`, `not-ready` and `network-unavailable`. The network plugin may not run yet, or may wait for the manager, so a Pod address may not exist.
 
-**Next:** [[::restricted::]]
+**Next:** [[04 - Writing kubectl Plugins and Login Plugins]]

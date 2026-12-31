@@ -159,7 +159,7 @@ A static token entry with the group `system:masters` behaves like column A in ro
 ### What to read from the matrix
 
 - **E covers every row, and A is the independent second path.** A works from anywhere while the API runs, needs no node login, and leaves a name in the audit log. E is the only way when no API server answers.
-- **B is enough for rows 1, 2, 5a and 7a,** and it can be revoked by deleting its binding. Use it first and keep A for rows 3 and 4a.
+- **B is enough for rows 1, 2a, 2c, 4b, 5a and 7a,** and it can be revoked by deleting its binding. Use it first and keep A for rows 3 and 4a.
 - **C covers row 6a and proxies.** A load balancer that ends TLS drops client certificates but passes tokens on.
 - **The GitOps controller is a seventh way in.** It holds its own ServiceAccount token. If its own binding still exists, reverting a commit repairs the cluster in rows 1 and 3 without any login (my derivation; it does not help in rows 2b, 4a, 5b, 7b and 8).
 
@@ -617,7 +617,7 @@ None of them belongs in the emergency path: each one is a further system that ca
 
 ## Recovery recipes
 
-Each recipe assumes the procedure above: a second person, notes, and saved objects. On a cluster with several API servers, change **one** node, check it, then go on.
+None of these recipes was tested on a cluster. They are built from the documentation and the source, so rehearse them in a drill before you depend on them. Each recipe assumes the procedure above: a second person, notes, and saved objects. On a cluster with several API servers, change **one** node, check it, then go on.
 
 ### 1. The identity provider is down
 
@@ -638,7 +638,7 @@ Each recipe assumes the procedure above: a second person, notes, and saved objec
 
 1. Search the API server's log for `failed to load authentication config`, `failed to validate authentication config` or `failed to update authentication config`.
 2. If a login *succeeds* with the wrong name, compare the output of `kubectl auth whoami` with the claim mapping.
-3. Correct the file. Write a new file beside it and rename it. `# CHANGES STATE` The change is read within a minute, except for the `anonymous` section, which needs a restart.
+3. Correct the file. Write a new file beside it and rename it. `# CHANGES STATE` The change is read within a minute. A file that also changes the `anonymous` section is rejected as a whole; that section needs a restart.
 4. Check `apiserver_authentication_config_controller_automatic_reloads_total` and the login.
 
 **The server does not start.** On that node:
@@ -650,7 +650,7 @@ sudo crictl logs <container-id>
 
 5. Read the last lines. They name the file and the field.
 6. Copy the broken file away, and restore the last good version. `# CHANGES STATE`
-7. The kubelet starts the container again after its backoff, which can be up to 5 minutes. To be faster, move `kube-apiserver.yaml` out of `/etc/kubernetes/manifests`, wait 20 seconds, and move it back. `# CHANGES STATE`
+7. The kubelet starts the container again after its backoff, which can be up to 5 minutes. To be faster, run `sudo systemctl restart kubelet` on this node. `# CHANGES STATE` The kubelet keeps the backoff only in memory, and a restart does not stop running containers. Do this only on the node you are repairing: until an API server answers, a restarted kubelet knows only its static pods and restarts no other container that fails ([[01 - The Kubelet - Architecture and the Sync Loop]]). Moving the manifest out and back is not a sure way here: an unchanged file keeps its pod UID, and while the exited container still exists the old backoff continues (derived from `doBackOff` and `GetBackoffKey` in `pkg/kubelet/kuberuntime`).
 
 *Undo:* put the copy back. Never keep copies inside `/etc/kubernetes/manifests`: the kubelet would treat them as pods.
 
@@ -661,6 +661,7 @@ sudo crictl logs <container-id>
 1. Use the superuser certificate. If you have none, sign one for an hour on a control plane node:
 
 ```bash
+umask 077
 sudo kubeadm kubeconfig user --config cluster-config.yaml \
   --client-name breakglass-now --org system:masters --validity-period 1h > /dev/shm/bg.conf
 ```
@@ -728,11 +729,11 @@ kubectl patch validatingwebhookconfiguration policy.example.com --type=json \
 4. If the object comes back, a policy engine or a GitOps tool restores it. Stop that tool, and repeat step 3. `# CHANGES STATE`
 5. Repair the webhook's server. Test with `Ignore` first.
 
-*Undo:* `kubectl create -f saved-webhook.json`. `# CHANGES STATE` Then look for objects that were created without the check.
+*Undo:* `kubectl create -f saved-webhook.json` if you deleted the object, or `kubectl replace -f saved-webhook.json` if you only changed it, because `create` refuses an object that exists. `# CHANGES STATE` Then look for objects that were created without the check.
 
 **From a file.** On each control plane node, move the faulty manifest out of the directory named by `staticManifestsDir`. `# CHANGES STATE` The API server notices it within about a minute. If the remaining files are invalid, it keeps the old set and logs why.
 
-**Last resort.** Add `--disable-admission-plugins=ValidatingAdmissionWebhook,MutatingAdmissionWebhook` to the API server on the node. `# CHANGES STATE` It turns off all webhooks, the security ones included. If the flag is already there, extend its list. Remove it as soon as the configuration is repaired.
+**Last resort.** Add `--disable-admission-plugins=ValidatingAdmissionWebhook,MutatingAdmissionWebhook` to the API server on the node. `# CHANGES STATE` It turns off all webhooks, the security ones included. If the flag is already there, extend its list. If `--enable-admission-plugins` names one of the two, take it out there: the API server does not start with a plugin in both lists. Remove the flag as soon as the configuration is repaired.
 
 ### 6. Expired certificates
 
@@ -740,14 +741,14 @@ kubectl patch validatingwebhookconfiguration policy.example.com --type=json \
 
 1. If only your own file expired, take another credential, or sign a new one on the node. Nothing in the cluster is broken.
 2. If control plane certificates expired, copy `/etc/kubernetes` to a safe place on the node.
-3. Renew. This needs only the CA files, not a running API:
+3. Renew. This needs only the CA files, not a running API. Without the API, kubeadm cannot read the cluster's configuration and falls back to its defaults for lifetime, key algorithm and certificate directory, so give it your saved file:
 
 ```bash
 # CHANGES STATE
-sudo kubeadm certs renew all
+sudo kubeadm certs renew all --config cluster-config.yaml
 ```
 
-4. Restart etcd, API server, controller manager and scheduler by moving their manifests out and back. `# CHANGES STATE`
+4. Restart etcd, API server, controller manager and scheduler by moving their manifests out, waiting 20 seconds, and moving them back. `# CHANGES STATE`
 5. Repeat on every control plane node. Then check kubelets, which `kubeadm certs renew` does not cover.
 6. Copy the new `admin.conf` to where you use it, and look at your emergency credential: was it created at the same time as the ones that expired?
 
@@ -1020,7 +1021,8 @@ Source code, the GitHub repository `kubernetes/kubernetes` at tag v1.38.0:
 - `staging/src/k8s.io/apiserver/pkg/apis/audit/v1/types.go`, `staging/src/k8s.io/apiserver/pkg/audit/policy/checker.go`
 - `pkg/registry/rbac/escalation_check.go`, `pkg/registry/rbac/rest/storage_rbac.go`, `plugin/pkg/auth/authorizer/rbac/bootstrappolicy/policy.go`, `staging/src/k8s.io/api/rbac/v1/types.go`
 - `plugin/pkg/admission/certificates/subjectrestriction/admission.go`, `pkg/apis/certificates/validation/validation.go`, `pkg/apis/authentication/validation/validation.go`
-- `cmd/kubeadm/app/cmd/kubeconfig.go`, `cmd/kubeadm/app/phases/kubeconfig/kubeconfig.go`, `cmd/kubeadm/app/phases/upgrade/staticpods.go`
+- `pkg/kubelet/kuberuntime/kuberuntime_manager.go`, `pkg/kubelet/kuberuntime/helpers.go`
+- `cmd/kubeadm/app/cmd/kubeconfig.go`, `cmd/kubeadm/app/cmd/certs.go`, `cmd/kubeadm/app/phases/kubeconfig/kubeconfig.go`, `cmd/kubeadm/app/phases/upgrade/staticpods.go`
 - `test/compatibility_lifecycle/reference/versioned_feature_list.yaml`
 
 Other projects and vendors:

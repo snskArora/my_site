@@ -10,9 +10,9 @@
 > - How to secure a cluster from the request to the kernel, and how to share it between teams.
 > - How to build, upgrade, back up, restore and size a cluster, and what each of these does not cover.
 > - How to find the broken layer when a workload, the network or the control plane fails.
-> - How the components work in the source code, and how to add your own API types, controllers and operators.
+> - How the components work in the source code, and how to add your own API types, controllers, operators, webhooks, drivers and plugins.
 
-This is an informational, book-style set of notes on Kubernetes. It has 107 chapters in 13 parts. It begins with the first idea, a stored desired state and the control loops that work towards it, and goes down to the functions that carry it out. Each chapter explains a mechanism first and then the reason for its design, what happens when it fails, and how to find out.
+This is an informational, book-style set of notes on Kubernetes. It has 123 chapters in 13 parts. It begins with the first idea, a stored desired state and the control loops that work towards it, and goes down to the functions that carry it out. Each chapter explains a mechanism first and then the reason for its design, what happens when it fails, and how to find out.
 
 ## Who this is for and how to use it
 
@@ -37,10 +37,12 @@ The sources, in order of trust:
 1. **The official Kubernetes documentation**, in the state of 2026-12-27.
 2. **The design proposals**, called KEPs (Kubernetes Enhancement Proposals), for the reasons behind a feature and its planned stages.
 3. **The source code at tag v1.38.0**, for exact fields, defaults, timers, messages and order of steps.
-4. **Each other project's own documentation, then its code.** This covers, for example, etcd, containerd, Calico, Helm and Karpenter, and the pages of the cloud providers. The versions are stated in each chapter, and the pages were read on 2026-12-28 or 2026-12-29.
+4. **Each other project's own documentation, then its code.** This covers, for example, etcd, containerd, Calico, Helm and Karpenter, and the pages of the cloud providers. The versions are stated in each chapter, and the pages were read between 2026-12-28 and 2026-12-31.
 
-> [!warning] Nothing in this book was run on a cluster
-> Outputs, timings and sizes are derived from the documentation and the source, or calculated from defaults. The chapters label them as illustrative or derived. A derived number tells you what to expect and why. It is not a measurement, so test it before you depend on it.
+> [!warning] Nothing in this book was run on a complete cluster
+> In most chapters, outputs, timings and sizes are derived from the documentation and the source, or calculated from defaults. The chapters label them as illustrative or derived. A derived number tells you what to expect and why. It is not a measurement, so test it before you depend on it.
+>
+> Fifteen chapters of [[Kubernetes/10 Extending Kubernetes/_landing]] are the exception. Their code was compiled and tested, and their outputs and measurements are real. The tests used a real API server v1.38.0 with etcd, single parts of Kubernetes, or the released libraries of other projects, on one machine without a kubelet or a container runtime. Each chapter says what was run and what was not.
 
 > [!warning] Most other projects did not list Kubernetes 1.38 yet
 > v1.38.0 was less than two weeks old when these pages were read. Most ecosystem projects and managed platforms did not yet list 1.38 as supported. There are exceptions, and the chapters name them. For example, cert-manager v1.22.0 lists 1.38, and GKE offered it in its Rapid channel only. A version that a project does not list may still work, but nobody promises it. [[01 - Reference Architectures]] shows how to work out the version that all of your components support.
@@ -181,6 +183,7 @@ How a cluster is attacked and defended, from the request to the kernel, for defe
 | [[10 - Policy Engines - Kyverno and Gatekeeper]] | What an engine adds to the built-in policies, how the two are built, and how each fails when its pods are down. |
 | [[11 - Multi-Tenancy]] | Three tenancy models, which control isolates what, and when namespaces are no longer enough. |
 | [[12 - Cluster Hardening and Benchmarks]] | What is open by default, what kubeadm changes, which hardening steps break something, and what a benchmark result proves. |
+| [[13 - Break-Glass and Emergency Access]] | Which credential still works in which failure, how to prepare and protect an emergency way in, and how to recover from each lockout. |
 
 ### 07 Internals
 
@@ -262,15 +265,62 @@ What a cluster records about itself, and three procedures for finding a fault. R
 
 ### 10 Extending Kubernetes
 
-Your own API types and controllers, the other extension points, and the project itself. Reading order and checks: [[Kubernetes/10 Extending Kubernetes/_landing]].
+Your own API types and controllers, webhooks and API servers, plugins for the scheduler, the nodes, the network, storage, the cloud and the command line, and the project itself, in five sub-parts. Reading order and checks: [[Kubernetes/10 Extending Kubernetes/_landing]].
+
+#### Custom Resources and Controllers
+
+From a new API type to an operator with three releases. Landing page: [[Kubernetes/10 Extending Kubernetes/01 Custom Resources and Controllers/_landing]].
 
 | Chapter | What it covers |
 |---|---|
 | [[01 - Custom Resources and CRDs]] | How to define, validate and version your own API type, and how to remove an old version without losing data. |
 | [[02 - Programming Against the API - client-go and Friends]] | Which client to choose, which limits and retries it applies silently, and how to change objects and follow changes safely. |
+| [[03 - Code Generation and Typed Clients]] | What each generator reads and writes, which marker mistakes are silent, and how to publish Go types for others. |
 | [[04 - Writing Controllers with controller-runtime]] | What a manager does, how an event becomes a `Reconcile` call, the design rules, testing, and how common bugs look. |
+| [[05 - Advanced Controller Design]] | Many child objects, caches that are behind, outside systems, shared objects, sharding, and several clusters. |
+| [[06 - Testing and Debugging Controllers]] | Which test finds which bug, how to break every step of a reconcile, and how to read the metrics and profiles of a sick controller. |
+| [[07 - Controller Performance and Scale]] | What limits a controller, how to measure each limit, and how to turn the results into requests and limits. |
 | [[08 - Operators - Patterns, Pitfalls and Lifecycle]] | When an operator is the right answer, how to design and upgrade one, and how to judge one that somebody else wrote. |
+| [[09 - Building an Operator Step by Step]] | One operator from the first sketch to its third release and a safe uninstall, with the typical mistake at each stage. |
+
+#### API Server Extensions
+
+Code that the API server calls while a client waits. Landing page: [[Kubernetes/10 Extending Kubernetes/02 API Server Extensions/_landing]].
+
+| Chapter | What it covers |
+|---|---|
 | [[01 - API Aggregation and Other Extension Points]] | Every place where your code can be plugged in, how the aggregation layer works, and which extension point fits which need. |
+| [[02 - Writing Admission Webhooks]] | A complete webhook, what a slow or dead one does to writes, and how to rotate its certificates without losing a request. |
+| [[03 - Conversion Webhooks and Moving a Type Through Versions]] | Conversion without loss, the whole way from `v1alpha1` to `v1`, and what remains in stored objects afterwards. |
+| [[04 - Building an Extension API Server]] | Your own API server in four stages, and what clients lose when a list or a watch breaks the rules. |
+
+#### Scheduler and Nodes
+
+From the choice of a node to the start of a container. Landing page: [[Kubernetes/10 Extending Kubernetes/03 Scheduler and Nodes/_landing]].
+
+| Chapter | What it covers |
+|---|---|
+| [[01 - Writing a Scheduler Plugin]] | A placement rule as a plugin in seven stages, how waiting pods wake up, and what it costs per node and pod. |
+| [[02 - Writing Device Plugins and DRA Drivers]] | Both ways to offer hardware to pods, how they survive restarts, and how to move a node from one to the other. |
+| [[03 - Node and Runtime Hooks - NRI, OCI Hooks and Credential Providers]] | Every place where node behaviour can be changed, who calls it, and what happens when it is slow or missing. |
+
+#### Network, Storage, Cloud and CLI
+
+The jobs that Kubernetes leaves to programs from outside. Landing page: [[Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/_landing]].
+
+| Chapter | What it covers |
+|---|---|
+| [[01 - Writing a CNI Plugin]] | A network plugin that leaves nothing behind when it fails, address pools and leaks, and safe installation on nodes. |
+| [[02 - Writing a CSI Driver]] | A storage driver that survives being killed at any step, which error codes mean what, and what the standard test suite misses. |
+| [[03 - Writing a Cloud Controller Manager]] | Connecting your own infrastructure, how a wrong answer deletes healthy nodes, and load balancers without duplicates. |
+| [[04 - Writing kubectl Plugins and Login Plugins]] | Plugins that behave like kubectl, how they are found and distributed, and a login plugin that handles tokens safely. |
+
+#### The Project
+
+How Kubernetes itself changes. Landing page: [[Kubernetes/10 Extending Kubernetes/05 The Project/_landing]].
+
+| Chapter | What it covers |
+|---|---|
 | [[01 - The Kubernetes Project - SIGs, KEPs and Releases]] | How an idea becomes a stable feature, how to read a changelog for upgrade risk, and how security fixes are released. |
 
 ### 11 Ecosystem
@@ -365,8 +415,9 @@ For somebody who builds clusters and is responsible for them afterwards.
 10. [[12 - Cluster Hardening and Benchmarks]]: close what is open by default.
 11. [[02 - Metrics and Monitoring]]: see trouble before the users do.
 12. [[07 - Backup, Restore and Disaster Recovery]]: be able to start again.
-13. [[06 - Upgrades, Version Skew and API Deprecations]]: stay on a supported version.
-14. [[02 - Production Readiness Review]]: check all of it before the first production workload.
+13. [[13 - Break-Glass and Emergency Access]]: be able to get in when the login is broken.
+14. [[06 - Upgrades, Version Skew and API Deprecations]]: stay on a supported version.
+15. [[02 - Production Readiness Review]]: check all of it before the first production workload.
 
 ### Security review of a cluster
 
@@ -383,8 +434,9 @@ For somebody who has to judge how well a cluster is protected.
 9. [[08 - Secrets Management and Encryption at Rest]]: who can read the Secrets.
 10. [[09 - Image and Supply Chain Security]]: where the images come from.
 11. [[11 - Multi-Tenancy]]: what tenants still share, if there are several.
-12. [[03 - Events, Audit Logs and Tracing]]: whether you could reconstruct an incident afterwards.
-13. [[02 - Production Readiness Review]]: how to record a finding and accept a risk.
+12. [[13 - Break-Glass and Emergency Access]]: who holds the emergency credential, and whether its use is noticed.
+13. [[03 - Events, Audit Logs and Tracing]]: whether you could reconstruct an incident afterwards.
+14. [[02 - Production Readiness Review]]: how to record a finding and accept a risk.
 
 ### Troubleshooting on call
 
@@ -427,16 +479,34 @@ For somebody who adds custom resources, controllers or operators.
 
 1. [[04 - The Kubernetes API - Objects, Groups and Versions]]: versions, status and conflicts.
 2. [[06 - Declarative Management and Server-Side Apply]]: field ownership, which every controller has to respect.
-3. [[01 - Custom Resources and CRDs]]: define the type.
-4. [[01 - Controllers, Informers and the Reconciliation Loop]]: understand the loop before you write one.
-5. [[02 - Programming Against the API - client-go and Friends]]: how a program works with objects.
-6. [[04 - Writing Controllers with controller-runtime]]: write the controller.
-7. [[03 - Object Lifecycle - Finalizers, Owner References and Garbage Collection]]: finalizers and owner references done right.
-8. [[02 - Leader Election and Leases]]: run more than one copy.
-9. [[05 - Admission Control, Webhooks and CEL Policies]]: validate and change objects on their way in.
-10. [[03 - Authorization and RBAC]]: give the controller small permissions.
-11. [[08 - Operators - Patterns, Pitfalls and Lifecycle]]: decisions above the code, and life after the first release.
-12. [[01 - API Aggregation and Other Extension Points]]: check whether another extension point fits better.
+3. [[01 - API Aggregation and Other Extension Points]]: the map and the decision guide, to check that you need a controller at all.
+4. [[01 - Custom Resources and CRDs]]: define the type.
+5. [[01 - Controllers, Informers and the Reconciliation Loop]]: understand the loop before you write one.
+6. [[02 - Programming Against the API - client-go and Friends]]: how a program works with objects.
+7. [[04 - Writing Controllers with controller-runtime]]: write the controller.
+8. [[03 - Object Lifecycle - Finalizers, Owner References and Garbage Collection]]: finalizers and owner references done right.
+9. [[06 - Testing and Debugging Controllers]]: find the bugs that a happy path hides.
+10. [[05 - Advanced Controller Design]]: stale caches, outside systems and crashes.
+11. [[03 - Authorization and RBAC]]: give the controller small permissions.
+12. [[05 - Admission Control, Webhooks and CEL Policies]]: validate objects, if possible without a server of your own. If not, continue with [[02 - Writing Admission Webhooks]].
+13. [[08 - Operators - Patterns, Pitfalls and Lifecycle]]: decisions above the code, and life after the first release.
+14. [[09 - Building an Operator Step by Step]]: all of it in one program.
+15. [[03 - Conversion Webhooks and Moving a Type Through Versions]]: the day your type has to change.
+16. [[07 - Controller Performance and Scale]]: when the number of objects grows.
+
+### Connecting your own infrastructure
+
+For somebody who runs Kubernetes on machines, networks or hardware that no existing product supports.
+
+1. [[03 - Cluster Architecture]]: which component talks to whom.
+2. [[01 - API Aggregation and Other Extension Points]]: the map of all extension points.
+3. [[04 - The Built-in Controllers and the Cloud Controller Manager]]: what a cluster expects from its infrastructure.
+4. [[03 - Writing a Cloud Controller Manager]]: machines, zones and load balancers.
+5. [[01 - The Network Model and CNI]] and [[01 - Writing a CNI Plugin]]: the pod network.
+6. [[03 - CSI and How Storage Drivers Work]] and [[02 - Writing a CSI Driver]]: storage.
+7. [[08 - Devices, GPUs and Dynamic Resource Allocation]] and [[02 - Writing Device Plugins and DRA Drivers]]: special hardware.
+8. [[03 - Node and Runtime Hooks - NRI, OCI Hooks and Credential Providers]]: small changes on the node.
+9. [[01 - Writing a Scheduler Plugin]]: placement rules that follow from your hardware.
 
 ### Running stateful workloads
 

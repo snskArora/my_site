@@ -412,7 +412,7 @@ x-kubernetes-list-type: map
 
 **Required or optional** is decided in this order (from `pkg/crd/schema.go`): an explicit `optional` or `required` marker wins. Without one, a field is required unless its `json` tag has `omitempty` or `omitzero`. The package marker `+kubebuilder:validation:Optional` turns the default around. Write the marker always, so that a change of the `json` tag does not change your API.
 
-**The generator validates little.** It accepted `+default="x"` on an `int32` field and wrote `default: x`. It accepted two versions marked as storage version and wrote `storage: true` twice. In both cases it exited with 0, and only the API server refuses the CRD ([[01 - Custom Resources and CRDs]] describes the rules). So a CI job must also *install* the CRD into a real API server, for which envtest is enough.
+**The generator validates little.** It accepted `+default="x"` on an `int32` field and wrote `default: x`. It accepted two versions marked as storage version and wrote `storage: true` twice. In both cases it exited with 0, and only the API server refuses the CRD (derived from `apiextensions/validation/validation.go` of `k8s.io/apiextensions-apiserver`, not run; [[01 - Custom Resources and CRDs]] describes the rules). So a CI job must also *install* the CRD into a real API server, for which envtest is enough.
 
 > [!warning] An error does not mean that no file was written
 > When a generator reports errors, `controller-gen` still emits what it has. In the tests, a field with a type that the generator refused appeared as `ratio: {}` in the YAML, next to exit code 1. A script without `set -e` would go on and commit it.
@@ -453,7 +453,7 @@ The generator does not look at your code. It cannot see that you call `Patch` wi
 // +kubebuilder:webhook:path=/validate-backup-example-com-v1-backuppolicy,mutating=false,failurePolicy=fail,sideEffects=None,groups=backup.example.com,resources=backuppolicies,verbs=create;update,versions=v1,name=vbackuppolicy.backup.example.com,admissionReviewVersions=v1
 ```
 
-`mutating` chooses the kind of object. The other arguments are fields of the webhook entry. The `path` must be the path at which your server really listens. controller-runtime derives its path from group, version and kind, so a typo here gives a webhook that always answers 404. Service name and namespace are placeholders (`webhook-service`, `system`) that an overlay replaces, and `caBundle` is left out. The details are in [[02 - Writing Admission Webhooks]].
+`mutating` chooses the kind of object. The other arguments are fields of the webhook entry. The `path` must be the path at which your server really listens. controller-runtime derives its path from group, version and kind, so a typo here gives a webhook that always answers 404 (derived: the server is a Go `http.ServeMux`, and nothing is registered under the wrong path; not run). Service name and namespace are placeholders (`webhook-service`, `system`) that an overlay replaces, and `caBundle` is left out. The details are in [[02 - Writing Admission Webhooks]].
 
 ### applyconfiguration
 
@@ -1145,7 +1145,7 @@ The fake of the dynamic client could not do it. It answered `unable to find api 
     envtest_test.go:90: Apply {"f:spec":{"f:suspend":{}}}
 === NAME  TestRealAPIServer
     envtest_test.go:105: BackupPolicy.backup.example.com "bad" is invalid: [spec.method: Unsupported value: "Tape": supported values: "Files", "Snapshot", spec.volumes[1]: Duplicate value: {"claimName":"data"}]
---- PASS: TestRealAPIServer (3.81s)
+--- PASS: TestRealAPIServer (3.98s)
 ```
 
 The logged lines are the `managedFields` entries of the program. All three variants own `spec.suspend` and nothing else, so another tool can go on managing the rest of the policy.
@@ -1414,14 +1414,14 @@ The GitHub repository `kubernetes/kubernetes` at tag v1.38.0, under `staging/src
 - `code-generator/cmd/`: the `main.go` and `generators/` of deepcopy-gen, defaulter-gen, conversion-gen, register-gen, client-gen (`generators/util/tags.go`), lister-gen, informer-gen, applyconfiguration-gen; `validation-gen/generators/targets.go`, `validation-gen/validators/customvalidation.go`
 - `code-generator/pkg/apidefinitions/lint.go`, `spec.go`
 - `apimachinery/pkg/runtime/scheme.go`, `scheme_builder.go`; `apimachinery/pkg/util/managedfields/extract.go`; `apimachinery/pkg/apis/meta/v1/types.go` and `validation/`
-- `apiserver/pkg/endpoints/handlers/patch.go`
+- `apiserver/pkg/endpoints/handlers/patch.go`; `apiextensions-apiserver/pkg/apis/apiextensions/validation/validation.go`
 - `sample-controller/hack/`, `sample-controller/pkg/generated/openapi/cmd/models-schema/main.go`
 
 Other repositories:
 
 - The GitHub repository `kubernetes/gengo`, module `k8s.io/gengo/v2` at v2.0.0-20260408192533-25e2208e0dc3: `parser/parse.go`
 - The GitHub repository `kubernetes-sigs/controller-tools` at tag v0.23.0: `pkg/markers/collect.go`, `pkg/crd/schema.go`, `pkg/crd/spec.go`, `pkg/crd/markers/validation.go`, `pkg/applyconfiguration/gen.go`, `pkg/webhook/parser.go`, `go.mod`
-- The GitHub repository `kubernetes-sigs/controller-runtime` at tag v0.25.3: `pkg/client/interfaces.go`, `pkg/client/fake/`, `pkg/webhook/admission/validator_custom.go`
+- The GitHub repository `kubernetes-sigs/controller-runtime` at tag v0.25.3: `pkg/client/interfaces.go`, `pkg/client/fake/`, `pkg/webhook/server.go`, `pkg/webhook/admission/validator_custom.go`
 
 ## Self-check questions
 

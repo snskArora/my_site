@@ -34,7 +34,7 @@ Everything marked as Go, shell or JSON here comes from files that were compiled 
 
 | Part | Tested with | Result |
 |---|---|---|
-| NRI plugin `memhigh` | `github.com/containerd/nri` v0.12.5, the plugin side and the runtime side (`pkg/adaptation`) on a Unix socket in a temporary folder | 11 test functions pass, race detector on |
+| NRI plugin `memhigh` | `github.com/containerd/nri` v0.12.5, the plugin side and the runtime side (`pkg/adaptation`) on a Unix socket in a temporary folder | 12 test functions pass, race detector on |
 | OCI hook `hooklog` | The compiled binary, called with the state type of `opencontainers/runtime-spec` v1.3.0 | Pass |
 | CDI file | `tags.cncf.io/container-device-interface` v1.1.2 | 3 test functions pass |
 | Credential provider `regcred` | The compiled binary with `k8s.io/kubelet` v0.38.0 types, then the kubelet's own package from `k8s.io/kubernetes` v1.38.0 | 1 and 7 test functions pass. The one that takes 65 seconds ran without the race detector |
@@ -151,7 +151,7 @@ There are two ways to be started. A **preinstalled** plugin is a program in `/op
 | Update | Replace the file, restart the runtime | Roll the DaemonSet |
 | Restart after a crash | Only with the runtime | The kubelet restarts it |
 | Survives a node image upgrade | Only if it is part of the image | Yes, the DaemonSet comes with the cluster |
-| Danger | A file with an invalid name in the folder stops the runtime's NRI start with an error | A connection can come from anybody who reaches the socket |
+| Danger | An executable file with an invalid name in the folder stops containerd itself at its next start (derived from `pkg/adaptation/adaptation.go` and containerd's `plugins/cri/cri.go`) | A connection can come from anybody who reaches the socket |
 
 `disable_connections = true` closes the second way.
 
@@ -164,7 +164,7 @@ There are two ways to be started. A **preinstalled** plugin is a program in `/op
 | `PostCreateContainer` | The container is created | Nothing |
 | `StartContainer`, `PostStartContainer` | Around the start of the process | Nothing. An error in the first one fails the start, an error in the second one is only logged |
 | `UpdateContainer`, `PostUpdateContainer` | The kubelet changes resources | Updates of this and of other containers |
-| `UpdatePodSandbox`, `PostUpdatePodSandbox` | The kubelet changes the pod's resources | Nothing |
+| `UpdatePodSandbox`, `PostUpdatePodSandbox` | The kubelet changes the pod's resources | Nothing. An error in the first one fails the change, an error in the second one is only logged |
 | `StopContainer` | The container was stopped or has exited | Updates of others, for example to hand out its cores |
 | `RemoveContainer`, `StopPodSandbox`, `RemovePodSandbox` | Cleaning up | Nothing |
 | `ValidateContainerAdjustment` | After all plugins answered to `CreateContainer` | An error refuses the result |
@@ -202,12 +202,12 @@ The strictness is wise. Two plugins that both choose the cores of a container ca
 | The connection breaks | As for "too slow", but `KeepConnected` does not help | Gone |
 | It is not there | Goes on, nobody notices | None to speak of |
 
-The rows about slow plugins were tested one by one with a time limit of 200 ms. The **failure policy** in the last rows is a wish that the plugin sends when it is configured. It needs a runtime with NRI v0.12.5, so containerd v2.4.4 honours it, and CRI-O v1.37.5 behaves as in the default row.
+The rows about slow plugins were tested one by one with a time limit of 200 ms. The **failure policy** in the last rows is a wish that the plugin sends when it is configured. The policy does not cover `Synchronize`: a plugin that is too slow there is always disconnected. The policy needs a runtime with NRI v0.12.4 or later (the field first appears in the `api.proto` of that tag), so containerd v2.4.4 honours it, and CRI-O v1.37.5 behaves as in the default row.
 
 The default is the surprise: **one slow answer, and the plugin is out for good**, while pods keep starting without it. The library's `Run` then returns. If your program does not connect again, the node stays without the plugin until somebody looks.
 
 > [!danger] A FailRequest plugin can lock a node
-> `FailRequest` applies to all events that the plugin asked for. If the plugin hangs, no container on the node can start, and that includes the CNI agent and the plugin's own replacement. The policy also covers only connected plugins. A plugin that is gone cannot fail anything. To demand presence, use the validator below.
+> `FailRequest` applies to all events that the plugin asked for. Alone, it fails one request, and then the plugin is out until it connects again. Together with `KeepConnected`, a plugin that hangs fails every request. No container on the node can start, and that includes the CNI agent and the plugin's own replacement. The policy also covers only connected plugins. A plugin that is gone cannot fail anything. To demand presence, use the validator below.
 
 ### One lock for the node
 
@@ -283,6 +283,7 @@ const (
 type plugin struct {
 	minPercent int64
 	heartbeat  string
+	every      time.Duration // between two heartbeats
 	log        *slog.Logger
 }
 
@@ -342,9 +343,12 @@ Three outcomes: an error, nothing, or an adjustment. A wrong annotation gives an
 
 ```go
 func (p *plugin) UpdateContainer(_ context.Context, pod *api.PodSandbox, c *api.Container, r *api.LinuxResources) ([]*api.ContainerUpdate, error) {
-	percent, err := p.percent(pod)
 	limit := r.GetMemory().GetLimit().GetValue()
-	if err != nil || percent == 0 || limit <= 0 {
+	if limit <= 0 {
+		return nil, nil
+	}
+	percent, err := p.percent(pod)
+	if err != nil || percent == 0 {
 		return nil, err
 	}
 	return []*api.ContainerUpdate{update(c, threshold(limit, percent))}, nil
@@ -353,7 +357,7 @@ func (p *plugin) UpdateContainer(_ context.Context, pod *api.PodSandbox, c *api.
 
 I needed two readings of the source to get this right.
 
-- **Not every update is about memory.** The CPU manager also updates containers, with nothing but a list of cores. The memory limit is then 0, which means "unchanged". Without the test for `limit <= 0` the plugin would write a threshold of 0.
+- **Not every update is about memory.** The CPU manager also updates containers, with nothing but a list of cores. The memory limit is then 0, which means "unchanged". Without the test for `limit <= 0` the plugin would write a threshold of 0. The test comes before the annotation is read. Otherwise a wrong annotation on a container that is older than the plugin would block the CPU manager.
 - **The kubelet may write the same key.** With `MemoryQoS` off, the kubelet sends `memory.high: "max"` with each update, to clean up old values (`pkg/kubelet/kuberuntime/kuberuntime_container_linux.go`, about line 272). A plugin that handles only `CreateContainer` loses its setting at the first resize. NRI calls the plugin after the kubelet has decided, so the plugin's value wins.
 
 ### Catching up
@@ -427,7 +431,7 @@ func runOnce(ctx context.Context, p *plugin, opts ...stub.Option) error {
 	if p.heartbeat != "" {
 		ctx, stop := context.WithCancel(ctx)
 		defer stop()
-		go p.beat(ctx, 10*time.Second)
+		go p.beat(ctx)
 	}
 	return s.Run(ctx)
 }
@@ -447,21 +451,21 @@ func runForever(ctx context.Context, p *plugin, socket, index string, wait time.
 	}
 }
 
-func (p *plugin) beat(ctx context.Context, every time.Duration) {
+func (p *plugin) beat(ctx context.Context) {
 	for {
-		if err := os.WriteFile(p.heartbeat, nil, 0o644); err != nil {
-			p.log.Warn("heartbeat", "error", err)
-		}
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(every):
+		case <-time.After(p.every):
+		}
+		if err := os.WriteFile(p.heartbeat, nil, 0o644); err != nil {
+			p.log.Warn("heartbeat", "error", err)
 		}
 	}
 }
 ```
 
-`runForever` is as important as the handlers. The connection ends when the runtime restarts, and when the plugin was too slow once. After each new connection the runtime calls `Synchronize`, so the plugin repairs what it missed. The heartbeat file is for the check with node problem detector near the end of this chapter.
+`runForever` is as important as the handlers. The connection ends when the runtime restarts, and when the plugin was too slow once. After each new connection the runtime calls `Synchronize`, so the plugin repairs what it missed. The heartbeat file is for the check with node problem detector near the end of this chapter. `beat` waits before it writes, 10 seconds in the real program. A connection that fails at once therefore leaves no heartbeat. My first version wrote first, and the file stayed fresh although no runtime was there.
 
 I chose `KeepConnected` without `FailRequest`. If the plugin is late, the pod starts without the soft limit, as it did before the plugin existed. For a comfort feature that is right. For a security rule it would be wrong.
 
@@ -558,7 +562,7 @@ func startRuntime(t *testing.T, dir string, f *fakeRuntime, extra ...adaptation.
 	if own.Unified[memoryHigh] != "1717985280" || own.Memory.Limit.GetValue() != 2*gib {
 ```
 
-The other tests check order and conflict, the four failure policies, the lock, the validator, the start by the runtime from a plugin folder, and a restart. For the last one the test binary starts *itself* as a second process with the runtime side in it, and kills it. That was necessary. `Stop` of the adaptation closes the socket for new plugins but leaves the connected ones alone, so a restart inside one process proves nothing.
+The other tests check order and conflict, the four failure policies, the lock, the validator, the start by the runtime from a plugin folder, the heartbeat, and a restart. For the last one the test binary starts *itself* as a second process with the runtime side in it, and kills it. That was necessary. `Stop` of the adaptation closes the socket for new plugins but leaves the connected ones alone, so a restart inside one process proves nothing.
 
 One more test applies the adjustment to an OCI spec with the library's `pkg/runtime-tools/generate`, which both runtimes use for the same step. The result:
 
@@ -614,6 +618,7 @@ spec:
             limits:
               memory: 64Mi
           securityContext:
+            runAsUser: 0
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:
@@ -637,7 +642,7 @@ spec:
 ```
 
 - **The folder is mounted, not the socket.** The runtime makes a new socket when it restarts. A mounted socket file would stay the old, dead one.
-- **It runs as root, but not privileged.** The runtime creates the folder with access only for its own user. The container needs user ID 0 to pass, and no capability (derived from the file permissions, not tested on a node). On nodes with SELinux the policy may refuse the connection, and you need a type that allows it. The NRI README speaks of a privileged container. Try without first.
+- **It runs as root (`runAsUser: 0`), but not privileged.** The runtime creates the folder with access only for its own user. The container needs user ID 0 to pass, and no capability (derived from the file permissions, not tested on a node). On nodes with SELinux the policy may refuse the connection, and you need a type that allows it. The NRI README speaks of a privileged container. Try without first.
 - **The namespace needs the `privileged` Pod Security level**, because of `hostPath`. Give this namespace to nobody else.
 - **`type: Directory`** makes the pod wait if the folder is absent, for example because NRI is off. `DirectoryOrCreate` would hide that.
 - **No API token**, because the plugin does not need one.
@@ -1541,4 +1546,4 @@ Read on 2026-12-30 and 2026-12-31.
 > 7. It holds for every container, also for that of the DaemonSet that brings the plugin. The plugin cannot start because it is missing.
 > 8. The DaemonSet comes back. The CDI file comes back if a driver on the node writes it again. The credential provider does not. It must be part of the image or the boot configuration.
 
-**Next:** [[::restricted::]]
+**Next:** [[Kubernetes/10 Extending Kubernetes/04 Network, Storage, Cloud and CLI/_landing]]

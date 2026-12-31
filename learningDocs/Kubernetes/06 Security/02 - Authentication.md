@@ -515,6 +515,8 @@ rules:
 
 Bind the first with a ClusterRoleBinding and the second with a RoleBinding in `shop`. The client sends the same headers as before.
 
+A client that sends the right path itself needs no more than this. `kubectl` first asks the API which resources exist, and it does so with the same headers. If its discovery cache is empty, it also needs a ClusterRole with the verb `impersonate-on:user-info:get` on the `nonResourceURLs` `/api`, `/api/*`, `/apis` and `/apis/*` (derived from the filter; in a test for [[05 - Advanced Controller Design]], in `serviceaccount` mode, discovery was refused without such a rule).
+
 Details that matter in practice (derived from `mode.go`, `cache.go` and `constrained_impersonation.go` in the impersonation filter):
 
 - **The old permission still wins.** If the constrained checks fail, the API server tries the plain `impersonate` verb. A subject that still has it is not limited at all. To constrain somebody, you must also remove the old grant.

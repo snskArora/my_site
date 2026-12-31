@@ -209,7 +209,7 @@ The Job's name contains a hash of the image. This gives one Job for each version
 during the migration: image=registry.example.com/web:1, Available=Waits for Migrated
 ```
 
-Two limits. The proof breaks if somebody else sets the image by hand. And a way back from version 2 to version 1 starts the Job for version 1 only if the old Job is gone, which is an accident and not a design. If going back needs its own migration, model it as its own step. If no natural evidence exists, write the fact into an object that lives as long as the data, for example a table in the migrated database.
+Three limits. The proof is only as durable as the Deployment. It breaks if somebody else sets the image by hand, or deletes the Deployment after the Job has been cleaned up. It also has a gap at the start: a Job with a very short `ttlSecondsAfterFinished` can be gone before the controller has updated the Deployment, or before its cache shows the update. In these cases the migration runs again, so it must be able to run twice. (A Job can start its program twice anyway.) The third limit is the way back. A way back from version 2 to version 1 starts the Job for version 1 only if the old Job is gone, which is an accident and not a design. If going back needs its own migration, model it as its own step. If no natural evidence exists, write the fact into an object that lives as long as the data, for example a table in the migrated database.
 
 ### A value that cannot be computed again
 
@@ -239,6 +239,8 @@ func (r *Reconciler) ensureSecret(ctx context.Context, sf *shopv1.Storefront) (O
 	return Observed{Ready: true}, r.create(ctx, sf, secret)
 }
 ```
+
+This evidence has the same limits. If the Deployment is gone too, or does not exist yet because the migration is still running with the first password, the step creates a new password. If the Job writes the password into the database, look for the Job as well. And read this evidence with `GetAPIReader()`: a decision that cannot be repaired should not depend on a cache.
 
 In the test, the Secret and the Service are deleted together. The Service comes back. The Secret does not, and the status says why:
 
@@ -270,6 +272,8 @@ func (r *Reconciler) create(ctx context.Context, sf *shopv1.Storefront, child cl
 	return nil
 }
 ```
+
+The Service and the Deployment go through `controllerutil.CreateOrUpdate`, and there the check is weaker. `SetControllerReference` refuses an object that has *another* controller, but an object without any controller is taken over and changed. If users can have objects with such names, look at the owner before you update.
 
 ### Status from one pass
 
@@ -400,9 +404,9 @@ Each variant went through the same three scenarios: a second pass before the cac
 | Read-your-writes client | 3 | 3 | **6** | The worker *waits* for the cache |
 | Consistency store | 3 | 3 | **6** | An error and a retry for each early pass |
 
-Read the last three rows together. They all answer the question "have I seen my own writes?", and they answer it from the memory of one process. Another process has another memory. **Only the first two move the decision to the API server**, and therefore hold with two leaders. The column "new process" is harmless for all, since a new process begins with a new list.
+Read the last three rows together. They all answer the question "have I seen my own writes?", and they answer it from the memory of one process. Another process has another memory. And a creation whose answer was lost, for example in a timeout, is in no memory at all. The object exists, but its UID and its version never arrived, so these three can create one Pod too many even with a single leader (derived from the code, not tested). **Only the first two move the decision to the API server**, and therefore hold with two leaders. The column "new process" is harmless for all, since a new process begins with a new list. With client-go v0.38.0 this first list is a consistent read. Only the fallback for servers without streaming lists asks for `resourceVersion=0`, and can be a moment old (`reflector.go`).
 
-**Computed names.** The names are `web-worker-0` to `web-worker-2`, and `AlreadyExists` counts as success. Use this whenever you can. A name can also contain a hash of the content, as for the migration Job, or a scheduled time, as for the Jobs of a CronJob.
+**Computed names.** The names are `web-worker-0` to `web-worker-2`, and `AlreadyExists` counts as success. The test code leaves out the owner check of `create` above. Keep it in your own code. Use computed names whenever you can. A name can also contain a hash of the content, as for the migration Job, or a scheduled time, as for the Jobs of a CronJob.
 
 **Names claimed in status.** If names must be random, choose them first, store them on the parent, and create afterwards:
 
@@ -789,10 +793,10 @@ func (r *Reconciler) ensureDatabase(ctx context.Context, sf *shopv1.Storefront) 
 |---|---|
 | Error | `Unknown`. Change nothing. An error never means "there is none". |
 | More than one | Report. A machine should not choose which database to delete. |
-| None, although an ID is in the status | `Lost`. A new, empty database would hide the loss. This is the second exception to "status is only a report": here it is evidence that a thing once existed. |
+| None, although an ID is in the status | `Lost`. A new, empty database would hide the loss. If you clear the status to get a new one, a provider that still remembers the key answers with the old, dead ID. This is the second exception to "status is only a report": here it is evidence that a thing once existed. |
 | None, and no ID | Create |
 
-**With an ID, ask for the ID.** A search that lags behind would report a database as lost that was created a second ago. For the same reason, the cleanup deletes the ID from the status as well as everything the search finds. One gap remains: the answer of the create was lost, the search still lags, and the user deletes the object at that moment. If your provider's search is known to lag, wait for a while after the last create before you remove the finalizer.
+**With an ID, ask for the ID.** A search that lags behind would report a database as lost that was created a second ago. For the same reason, the cleanup deletes the ID from the status as well as everything the search finds. Two gaps remain. In the first, the ID never reached the status and the search still lags when the object is deleted. The answer of the create was lost, or the user deleted the object while the create was running, so that the status write got a 409. If your provider's search is known to lag, wait for a while after the last create before you remove the finalizer. The second gap needs an old leader that is frozen between its search and its create. The new leader finds nothing to clean, removes the finalizer, and then the old one creates a database for an object that no longer exists. No key prevents a *first* creation. Against both, list the provider's databases from time to time, and report those whose owner UID no longer exists.
 
 **The key is the UID.** It stays the same for all attempts and differs for an object that is created again with the same name. Do not put the size into the key. If the user changes the size while the first answer is missing, a key that contains the size is a new key, and you get a second database. With the UID alone, the next search finds the database, and the resize follows. If the search still lags, the provider sees a known key with other parameters. The fake one answers with 422, and Stripe documents an error for this case too. The retry then finds the database.
 
@@ -1033,6 +1037,8 @@ func Options(base ctrl.Options, shard, shards int) (ctrl.Options, error) {
 	base.Cache.ByObject = map[client.Object]cache.ByObject{
 		&corev1.ConfigMap{}: {Label: labels.SelectorFromSet(labels.Set{shardLabel: strconv.Itoa(shard)})},
 	}
+	forever := time.Duration(-1)
+	base.GracefulShutdownTimeout = &forever // Start must not return while a reconcile is running
 	return base, nil
 }
 ```
@@ -1040,7 +1046,7 @@ func Options(base ctrl.Options, shard, shards int) (ctrl.Options, error) {
 The fallback keeps the result correct with an older API server, but each replica then receives the full stream again. The only hint in the client is a log line at verbosity 2. On the server, `apiserver_watch_shards_total` counts the sharded watches (alpha metric).
 
 > [!warning] Children are in another shard than their owner
-> A child has its own UID, and so its own hash. In the test, with 4 shards, 15 of 60 children were in the shard of their owner, which is what chance gives (14 to 18 in other runs). With the same selector on `Owns`, the controller would not see three quarters of its own children. It would then try to create them for ever.
+> A child has its own UID, and so its own hash. In the test, with 4 shards, 15 of 60 children were in the shard of their owner, which is what chance gives (14 to 24 in other runs). With the same selector on `Owns`, the controller would not see three quarters of its own children. It would then try to create them for ever.
 
 There are three ways to bring children to their owner:
 
@@ -1202,7 +1208,7 @@ func (m *Member) release(ctx context.Context, h *holding) {
 }
 ```
 
-The work of one shard is a complete manager with the options shown before, without leader election. When its context ends, `Start` returns after its reconciles have stopped. Several managers in one process need `SkipNameValidation`, and they share one metrics registry. Put the shard into the controller's name if you want to tell them apart.
+The work of one shard is a complete manager with the options shown before, without leader election. When its context ends, `Start` waits for the running reconciles, but by default only for 30 seconds. Then it returns with an error, although a reconcile may still run, and the Lease would be released under a living worker. That is why the options above set `GracefulShutdownTimeout` to a negative value, which means "wait for ever". Several managers in one process need `SkipNameValidation`, and they share one metrics registry. Put the shard into the controller's name if you want to tell them apart.
 
 ### The gap
 
@@ -1578,7 +1584,7 @@ The code and tests of this chapter are the way to test most of these points.
 - **Share one limiter between all reconcilers that use one account**, and let it wait longer than workers divided by rate. Rule of thumb. Compare the requests with the finished objects.
 - **Transfer a field by sharing it first.** Documented on the Server-Side Apply page.
 - **Give each controller its own field manager name, and never change it.** Rule of thumb: an apply under a new name leaves the old name as a second owner, and removed fields then stay.
-- **Shard late.** Rule of thumb: first raise the workers, strip `managedFields` and use metadata-only watches. [[02 - Metrics and Monitoring]] shows how to see what is scarce.
+- **Shard late.** Rule of thumb: first raise the workers, strip `managedFields` (which saves less than it used to, see [[07 - Controller Performance and Scale]]) and use metadata-only watches. [[02 - Metrics and Monitoring]] shows how to see what is scarce.
 - **Give a controller no right to read Secrets as itself** if it can act as the tenant. Rule of thumb. `kubectl auth can-i --list --as=...` for its ServiceAccount shows what it holds.
 
 ## Failure modes

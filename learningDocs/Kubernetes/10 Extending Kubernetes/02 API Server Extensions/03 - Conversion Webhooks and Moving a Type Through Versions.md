@@ -20,7 +20,7 @@ The results that matter most:
 1. **A conversion must be lossless in both directions, and it must also be right.** Lossless means that a round trip returns the same object. Right means that the reader in the middle sees the true value. A test for the first does not prove the second.
 2. **What the other version cannot hold waits in an annotation.** The annotation counts only as long as it still agrees with the visible fields. If an old client changed the field, the field wins.
 3. **Reads come from the watch cache, writes pay for the conversion.** On v1.38.0 a warm `get` or `list` in any served version called the webhook 0 times. One patch called it 8 times.
-4. **An outage has two phases.** At first everything can still be read. After the next write, reads in the other version wait 3 seconds and fail. A client that asks for cached data gets old data without an error.
+4. **An outage has phases.** At first everything can still be read. After the next write, reads in the other version wait 3 seconds and fail. A client that asks for cached data gets old data without an error.
 5. **The garbage collector and the namespace controller read in the preferred version.** The moment you serve a newer version, they depend on your webhook, even if no user has touched that version.
 6. **`status.storedVersions` is not the last trace of a version.** `managedFields` and `ownerReferences` name versions too, and no migration rewrites them. Remove a version without cleaning them, and server-side apply fails or children are deleted wrongly.
 7. **The way back ends at the storage switch, not at the removal.** From then on, the old CRD is refused until all objects are migrated back.
@@ -595,7 +595,9 @@ func (l *Lab) Stored(t testing.TB, prefix string) map[string][]byte {
 
 This works in envtest because its etcd listens on localhost without authentication. On a real cluster, treat access to etcd as access to everything ([[02 - etcd for Kubernetes - Data, Sizing and Operations]]).
 
-**How to spread the steps over releases** is the subject of [[08 - Operators - Patterns, Pitfalls and Lifecycle]]. Here only the rule: each of the steps 1, 2 and 5 belongs in a different release, and the webhook must know a version one release before the CRD serves it.
+**One task is missing in the table**, because it leaves no trace in these columns: before steps 4 and 9, clean the `managedFields` and `ownerReferences` that still name the old version. The sections on both show why.
+
+**How to spread the steps over releases** is the subject of [[08 - Operators - Patterns, Pitfalls and Lifecycle]]. Here only the rule: each of the steps 1, 2 and 5 (and in the same way 6, 7 and 10) belongs in a different release, and the webhook must know a version one release before the CRD serves it.
 
 ### Rewriting the objects by hand
 
@@ -619,7 +621,7 @@ func rewrite(t *testing.T, w *lab.World, version string) {
 }
 ```
 
-The `resourceVersion` in the patch turns a concurrent change into a conflict. A 409 or 404 is not a problem here: somebody else has already written or deleted the object. (The test has no other writers and treats every error as fatal.) For many objects, list in pages.
+The `resourceVersion` in the patch turns a concurrent change into a conflict. A 409 or 404 is not a problem here: somebody else has already written or deleted the object. (The test has no other writers and treats every error as fatal.) With several API servers this is true only when all of them know the new storage version, so wait before you start, as described for the built-in migration below. For many objects, list in pages.
 
 ### The built-in migration
 
@@ -647,11 +649,12 @@ after:  f0=v1 f1=v1 f2=v1 [v1]
 CRD: StorageMigrating=False (MigrationSucceeded: The migration has succeeded and the stored versions have been updated)
 ```
 
-How it works inside is in [[03 - Storage, Resource Versions and the Watch Cache]]. Three points for your release plan:
+How it works inside is in [[03 - Storage, Resource Versions and the Watch Cache]]. Four points for your release plan:
 
 - **Do not change the CRD while it runs**, not even `caBundle`. It is part of `spec`, so it raises the `generation`, and `storedVersions` is then left alone.
 - **Wait between the storage switch and the migration if you have several API servers** (**rule of thumb**, a minute). Each API server learns about the new CRD through its own watch. The migration skips objects with a newer `resourceVersion` than its starting point, because it assumes that they were written in the new version. A server that lags behind could still write the old one. I derived this from `storageversionmigrator.go` and could not test it with one API server. The documentation shows both objects in one manifest.
 - **It does not touch `managedFields` and `ownerReferences`.** See below.
+- **Admission can stop it.** The migration sends an ordinary merge patch for every object, so mutating and validating webhooks and policies see an update. If one of them refuses an old object, the migration ends as `Failed` at that object, and the ones after it are not migrated. Before you start, find objects that break your current rules, or let the rules accept an update that changes nothing A webhook with `failurePolicy: Fail` that cannot be reached is less harmful: the server answers 500, and the controller tries again (derived from `runMigration` and `isRetriableError` in `storageversionmigrator.go`, not tested).
 
 ### Removing a version too early
 
@@ -676,7 +679,7 @@ One forgotten object makes every list of the type fail, in all namespaces. The e
 
 ### Rolling back
 
-From each step the test went back in two ways: to the CRD of the step before, and to the CRD of the first release.
+From each step the test went back in two ways: to the CRD before the present one, and to the CRD of the first release. A rewrite (steps 3 and 8) does not change the CRD, so from there "one step back" means the CRD of step 1 or step 6, with the old storage version.
 
 | From step | One step back | To the first CRD |
 |---|---|---|
@@ -734,7 +737,7 @@ Three mechanisms explain the table:
 - **A write converts for storage, converts the answer back, and updates the cache of every other version.**
 - **`managedFields` needs conversions too.** To see which manager owns what, the server converts the old and the new object into the version of every manager. That is why the patch in `v1` is so expensive: all managers were in `v1beta1`. It also makes writes in the *stored* version call the webhook, as soon as one manager has written in the other.
 
-**When the caches are filled, every object is converted once per served version.** That happens when an API server starts and after *every* change of the CRD's `spec`. With 50 objects, three served versions and one single `get` in the stored version after a change of a short name, the webhook got 100 calls: 50 to `v1` and 50 to `v1alpha1`.
+**When the caches are filled, every object is converted once for each served version in which it is not stored.** That happens when an API server starts and after *every* change of the CRD's `spec`. With 50 objects, three served versions and one single `get` in the stored version after a change of a short name, the webhook got 100 calls: 50 to `v1` and 50 to `v1alpha1`.
 
 ### Three phases of an outage
 
@@ -747,7 +750,9 @@ The test stops the webhook and repeats the same requests. `v1beta1` is stored. T
 | `list` | ok | 500 after 3 s | 429, client-go retried for 10 s |
 | New watch | ok | Opens, then the event `ERROR` after 3 s | 429, client-go retried for 28 s |
 | Open watch | Silent | **Silent: open, no event, no error** | Closed by the server |
-| Create, patch, status, delete | 500 at once | 500 at once | 500 at once |
+| Create | 500 at once | 500 at once | 500 at once |
+| Patch, status | 500 at once | 500 at once | 500 after 3 s |
+| Delete | 500 at once | 500 after 3 s | 500 at once |
 
 **In `v1beta1`, all reads worked in all three phases**, and so did create, patch, status and delete. There is one exception, which depends on the history of the object:
 
@@ -922,10 +927,10 @@ An `ownerReference` also contains an `apiVersion`, and no migration rewrites it 
 | Created before | Alive | Kept |
 | Created just after `v1beta1` was no longer served | **Alive** | **Deleted by the garbage collector** |
 | Created 35 seconds later, same owner | **Alive** | **Deleted** |
-| Created later, another owner | Deleted afterwards | **Never collected**, until the reference was corrected |
+| Created later, another owner | Deleted afterwards | **Not collected** in the 20 seconds that the test waited. Gone 16 seconds after the reference was corrected |
 
 > [!danger] The garbage collector can delete the children of a living owner
-> The collector sees that the version in the reference differs from the version in which it watches the owner, and checks with a `get` in the version of the reference. If its table of versions is still the old one, the API server answers 404, because the version is not served. The collector reads this as "the owner does not exist" and deletes the child. It also remembers the answer, which explains the third row. kube-controller-manager refreshes the table every 30 seconds. Once it is new, the lookup fails with an error instead, and the child is never deleted, not even when the owner goes (fourth row).
+> The collector sees that the version in the reference differs from the version in which it watches the owner, and checks with a `get` in the version of the reference. If its table of versions is still the old one, the API server answers 404, because the version is not served. The collector reads this as "the owner does not exist" and deletes the child. It also remembers the answer, which explains the third row. kube-controller-manager refreshes the table every 30 seconds, and the test did the same. Once it is new, the lookup fails with an error instead, and the collector retries without end. By the code, the child is then never deleted, not even when the owner goes (fourth row).
 
 I reproduced this with the code of v1.38.0 run as a library (`isDangling` in `garbagecollector.go`), not in a real cluster. I found no documentation that mentions it.
 
@@ -962,7 +967,7 @@ An object is validated only in the version of the request. `v1` demands at least
 
 The first two rows are **ratcheting**: an invalid value is tolerated as long as the update does not change it. The last row shows that a stricter rule in `v1` protects nothing while `v1alpha1` is served. A `v1` controller must be able to handle 10.
 
-The same holds for the unreadable target, which arrives in `v1` with an empty `host` and `protocol`. Finalizers and labels can be written, and somebody can repair the endpoint field by field. This works only because the converter writes the fields as empty strings. Values are ratcheted, missing fields are not, as the next test shows.
+The same holds for the unreadable target, which arrives in `v1` with an empty `host` and `protocol`. Finalizers and labels can be written, and somebody can repair the endpoint field by field. This works only because the converter writes the fields as empty strings. A missing required field is worse: it blocks every change beside it, as the next test shows.
 
 ### The new required field
 

@@ -44,7 +44,7 @@ Everything marked as Go, shell or JSON here comes from files that were compiled 
 | Pod lookup in the API | The fake clientset of `client-go` v0.38.0 | Pass |
 | Installer | Real files in a temporary folder, with the file watcher library that containerd uses | Pass |
 
-33 test functions pass, also with the race detector. Go was 1.27.4 on Linux 6.12. The manifests were checked against the v1.38.0 schema. **Not run:** containerd, CRI-O, a kubelet, a cluster, the daemon's connection to a real API server, and the DaemonSet. No image was built. Statements about the runtimes come from reading their source at the versions named.
+38 test functions pass, also with the race detector. Go was 1.27.4 on Linux 6.12. The manifests were checked against the v1.38.0 schema. **Not run:** containerd, CRI-O, a kubelet, a cluster, the daemon's connection to a real API server, and the DaemonSet. No image was built. Statements about the runtimes come from reading their source at the versions named.
 
 ## Who calls you, and when
 
@@ -565,6 +565,7 @@ func (r rollback) run(cause error) error {
 		if err := r[i].do(); err != nil {
 			fmt.Fprintf(os.Stderr, "podlink: rollback: %s: %v\n", r[i].name, err)
 			errs = append(errs, fmt.Errorf("rollback: %s: %w", r[i].name, err))
+			break // the earlier steps are not safe while this one is still in place
 		}
 	}
 	if len(errs) == 1 {
@@ -574,7 +575,7 @@ func (r rollback) run(cause error) error {
 }
 ```
 
-It keeps the first error in front, because that is the one that a person needs. A failed undo is added and not hidden.
+It keeps the first error in front, because that is the one that a person needs. A failed undo is added and not hidden. It also ends the rollback: if the interface cannot be deleted, its address stays reserved, and the `DEL` that follows tries both again.
 
 ### The two sides of the link
 
@@ -752,7 +753,7 @@ It never opens the namespace. If one end of a pair is deleted, the kernel delete
 The order is deliberate: **first the interface, then the address.** In the other order there is a moment when the address is free while the node still has a route to the old pod. A parallel `ADD` could receive it, and would then fail on the existing route.
 
 > [!tip] Do not write "not found" into a DEL error
-> `go-cni` v1.1.14 treats every `DEL` error that contains the text "not found" as success, and continues (derived from `Remove` in `cni.go`). That is meant kindly, for plugins that complain about missing things. If your error is real, such as a socket or a binary that is missing, choose other words, or the runtime will forget the pod while your resources stay.
+> `go-cni` v1.1.14 treats every `DEL` error that contains the text "not found" as success, and continues (derived from `Remove` in `cni.go`). That is meant kindly, for plugins that complain about missing things. The text "no such file or directory" has the same effect when the namespace is gone. If your error is real, such as a socket or a binary that is missing, choose other words, or the runtime will forget the pod while your resources stay. Go's own errors contain exactly these words: `executable file not found in $PATH` for a missing program, and `no such file or directory` for a missing socket. `nodeipam` therefore reports a missing socket in its own words.
 
 The tests call `DEL` three times in each of these states, and expect success and an empty node: never added, namespace gone, `CNI_NETNS` not set, interface deleted by hand, and the reservation deleted by hand.
 
@@ -1018,8 +1019,8 @@ The rules are written again by each `ADD`:
 func ruleset(tx *knftables.Transaction, deny []netip.Prefix) {
 	tx.Add(&knftables.Table{})
 	tx.Add(&knftables.Set{Name: podSet, Type: "ifname"})
-	tx.Add(&knftables.Set{Name: "deny4", Type: "ipv4_addr", Flags: []knftables.SetFlag{knftables.IntervalFlag}})
-	tx.Add(&knftables.Set{Name: "deny6", Type: "ipv6_addr", Flags: []knftables.SetFlag{knftables.IntervalFlag}})
+	tx.Add(&knftables.Set{Name: "deny4", Type: "ipv4_addr", Flags: []knftables.SetFlag{knftables.IntervalFlag}, AutoMerge: knftables.PtrTo(true)})
+	tx.Add(&knftables.Set{Name: "deny6", Type: "ipv6_addr", Flags: []knftables.SetFlag{knftables.IntervalFlag}, AutoMerge: knftables.PtrTo(true)})
 	tx.Flush(&knftables.Set{Name: "deny4"})
 	tx.Flush(&knftables.Set{Name: "deny6"})
 	for _, p := range deny {
@@ -1049,12 +1050,14 @@ table inet podguard-testnet {
 	set deny4 {
 		type ipv4_addr
 		flags interval
+		auto-merge
 		elements = { 192.0.2.10 }
 	}
 
 	set deny6 {
 		type ipv6_addr
 		flags interval
+		auto-merge
 		elements = { 2001:db8:bad::/48 }
 	}
 
@@ -1066,14 +1069,22 @@ table inet podguard-testnet {
 }
 ```
 
-One set holds the pods, and two rules hold the logic. The number of rules does not grow with the number of pods. The comment of each element carries the attachment, so `DEL` finds it without `prevResult`:
+One set holds the pods, and two rules hold the logic. The number of rules does not grow with the number of pods. `AutoMerge` lets the list contain a range and an address inside it. Without it, `nft` refuses the whole transaction with `conflicting intervals specified`, and no pod starts. The comment of each element carries the attachment, so `DEL` finds it without `prevResult`:
 
 ```go
 // del finds its element by the comment, because prevResult may be missing.
 func del(args *skel.CmdArgs) error {
-	return remove(args.StdinData, func(comment string) bool { return comment == args.ContainerID+"/"+args.IfName })
+	err := remove(args.StdinData, func(comment string) bool { return comment == args.ContainerID+"/"+args.IfName })
+	if errors.Is(err, exec.ErrNotFound) {
+		// Without nft, an element with the name of a dead interface may stay. An error would stop the whole chain.
+		fmt.Fprintln(os.Stderr, "podguard: del:", err)
+		return nil
+	}
+	return err
 }
 ```
+
+`DEL` succeeds even when the program `nft` is missing. In that state `ADD` fails, the runtime calls `DEL`, and an error here would keep `podlink` from releasing the address. What may stay behind is an element with the name of an interface that is gone, and `GC` finds it later.
 
 There are three limits to know. The table belongs to the plugin alone and does not touch the rules of others, but a `drop` in any table is final. The hook is `forward`, so packets to the node itself are not covered. And `podguard` runs the program `nft`, which must be installed on the node.
 
@@ -1139,16 +1150,20 @@ An address leaks when `ADD` reserved it and no `DEL` ever comes, or when `DEL` f
 
 | Way | Who starts it | Finds | Limits |
 |---|---|---|---|
-| `DEL` again | The runtime, for sandboxes it knows | Failed or missed `DEL` | Not what the runtime itself forgot |
+| `DEL` again | The runtime, for sandboxes it knows | Failed or missed `DEL` | Not what the runtime itself forgot. containerd v2.4.4 also ignores a failed `DEL` when the `ADD` before it never succeeded (`sandbox_run.go`, `sandbox_stop.go`) |
 | `GC` | The runtime, with the list of the living | Everything that is not in the list | Only if the runtime calls it. containerd's CRI code does not, in v2.4.4 |
 | Look at the node | Your own daemon, on a timer | Reservations whose pod has left no trace | Needs a rule for "no trace" that is never wrong |
 
-For the third way, `nodeipamd` stores the path of the namespace with each reservation. Its rule asks for two proofs of death:
+For the third way, `nodeipamd` stores the path of the namespace with each reservation. Its rule asks for two proofs of death, and for a minimum age:
 
 ```go
 // alive says no only when both traces of the pod are gone: the runtime's namespace
-// file and the node's end of the pair. Every doubt means yes.
+// file and the node's end of the pair. Every doubt means yes. A young reservation
+// may belong to an ADD that has not made the interface yet.
 func alive(r *ipamd.Reservation) bool {
+	if time.Since(r.Since) < *settle {
+		return true
+	}
 	if _, err := os.Stat(r.NetNS); !errors.Is(err, os.ErrNotExist) {
 		return true
 	}
@@ -1158,7 +1173,7 @@ func alive(r *ipamd.Reservation) bool {
 }
 ```
 
-Every other answer means "alive". An error is not a proof. In the test, a pod loses only its interface, and its address stays reserved, because the namespace file still exists. When the file disappears too, the address comes back within one round.
+Every other answer means "alive". An error is not a proof. The age (`-settle`, five minutes by default) protects an `ADD` that is still running. Between the reservation and the interface, the namespace file is the only trace of the pod. If the daemon looks for it in the wrong folder, the timer would release the address in that moment, and the next pod would get it too. In the test of the rule, the age is set to zero: a pod loses only its interface, and its address stays reserved, because the namespace file still exists. When the file disappears too, the address comes back within one round of the timer.
 
 > [!warning] Do not guess from the API
 > It is tempting to release every address whose pod is not in the API. But a pod can be deleted from the API with force while its containers still run on a node that lost contact. The kernel of the node knows better than the API server what runs on the node.
@@ -1589,7 +1604,7 @@ The remaining volumes follow the same pattern: `/etc/cni/net.d`, `/run/podnet` a
 | No `maxSurge` | Two daemons cannot share the state and the socket. The default is 0 |
 | `capabilities: drop: [ALL]` | The daemon only reads interfaces and writes files that belong to root. The plugins do the privileged work, but the *runtime* starts them, with its own rights. Many products need far more here |
 | `/run/podnet` at the same path | The configuration names this path, and the plugin runs on the node |
-| `/var/run/netns`, read only | For the rule about living pods. This is containerd's default folder. Check yours. If it is wrong, the daemon has only the interface as proof |
+| `/var/run/netns`, read only | For the rule about living pods. This is containerd's default folder. Check yours. If it is wrong, the daemon has only the interface and the age of the reservation as proof |
 | Namespace with the label `enforce: privileged` | `hostNetwork` and `hostPath` are forbidden in the stricter levels of [[06 - Pod Security - Security Contexts and Pod Security Standards]] |
 
 Keep the write access to `/opt/cni/bin` in the init container only. Whoever can write there runs code as root on the node.
@@ -1741,7 +1756,7 @@ Tests like these say nothing about SELinux or AppArmor rules for the plugin, abo
 5. containerd calls `DEL` for `c1`. `podguard` finds no element. `podlink` finds no interface. `nodeipamd` releases `10.77.0.2`.
 6. The kubelet tries again. The new sandbox is `c2`. The pool's cursor stands on `.2`, so `c2` gets `10.77.0.3`.
 
-If containerd itself had died in step 4, no `DEL` would come at that moment. As long as the namespace file exists, the timer in the daemon does not touch the address. When somebody removes the unfinished sandbox, `DEL` or the timer releases it. In the worst case the address stays reserved until the next reboot. That is one lost address, and never one that is given out twice.
+If containerd itself had died in step 4, no `DEL` would come at that moment. As long as the namespace file exists, the timer in the daemon does not touch the address. When somebody removes the unfinished sandbox, `DEL` releases it, or the timer does once the reservation is five minutes old. In the worst case the address stays reserved until the next reboot. That is one lost address, and never one that is given out twice.
 
 ### Example 2: one wrong character in the configuration
 
@@ -1839,6 +1854,8 @@ When the input itself is in doubt, put a wrapper script in place of the binary o
 - [ ] A failure to print the result is a failure of `ADD`.
 - [ ] `DEL` works three times in a row, without `CNI_NETNS`, without `prevResult` and without state.
 - [ ] `DEL` and `GC` do not validate options that only `ADD` uses.
+- [ ] No `DEL` error contains "not found" or "no such file or directory".
+- [ ] A timer that looks for leaks leaves young reservations alone.
 - [ ] The plugin checks that `CNI_NETNS` is not the node's own namespace.
 - [ ] `GC` refuses a missing list and accepts an empty one.
 - [ ] `CHECK`, `STATUS`, `GC` and `DEL` reach the IPAM plugin.
@@ -1902,7 +1919,7 @@ Read on 2026-12-31.
 > 3. An empty list says that no attachment is valid. A missing key says nothing, because the caller did not pass a list. Treating it as empty would remove the network of all running pods.
 > 4. The configuration tells the runtime that pods can start, so binaries and daemon must work before. It stays because the runtime needs it for `DEL` of running pods, and because each update would otherwise make the node `NotReady`.
 > 5. The runtime does not get a valid result, so it does not know the pod's address. The specification demands a result equivalent to `prevResult`.
-> 6. `DEL` from the runtime after the failed `ADD`, `GC` with the list of valid attachments, and the daemon's own timer once the namespace and the interface are gone. The check for a cancelled request prevents most such cases before they happen.
+> 6. `DEL` from the runtime after the failed `ADD`, `GC` with the list of valid attachments, and the daemon's own timer once the namespace and the interface are gone and the reservation is old enough. The check for a cancelled request prevents most such cases before they happen.
 > 7. Policies change after `ADD`, and depend on the labels of other pods. Somebody must watch and change rules while no plugin process exists.
 > 8. `libcni` calls `STATUS` only from 1.1.0 on. A plugin or daemon that fails it now makes the runtime report that the network is not ready.
 
