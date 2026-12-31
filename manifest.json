@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "49ad732709a94dc8e06ba600e93645c220127b63"
+    "commit": "336138cdccb3b8cd6d1d5bce368f01864dceac05"
   },
   "folders": [
     "posts",
@@ -3277,6 +3277,201 @@
       "id": "b372b7",
       "published": "2026-12-01T03:02:53+05:30",
       "updated": "2026-12-01T03:02:53+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/_landing.md": {
+      "id": "a64efc",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/01 - The Machine as a Black Box.md": {
+      "id": "a3f2cb",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/02 - Units, Estimates and Growth.md": {
+      "id": "94f3b0",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/03 - Number Formats.md": {
+      "id": "d8260b",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/04 - Shapes and the Price of a Matrix Product.md": {
+      "id": "b15460",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/05 - Counting a Whole Model.md": {
+      "id": "487c02",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/06 - Rooflines, Utilisation and Memory Levels.md": {
+      "id": "6f9949",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/07 - Latency, Throughput and Little's Law.md": {
+      "id": "ba7975",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/08 - Queues and Pipelines.md": {
+      "id": "149baa",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/09 - Parallel Work and the Cost of a Message.md": {
+      "id": "c75bae",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/10 - Collectives and Splitting a Model.md": {
+      "id": "788707",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/11 - Percentiles, Benchmarks and Noise.md": {
+      "id": "1ecf57",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/12 - Failures and How Often to Save.md": {
+      "id": "8396f1",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/13 - From Scores to the Next Token.md": {
+      "id": "71ada1",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/14 - Memory Sizing.md": {
+      "id": "901bb2",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/15 - Speed, Fleet and Token Cost.md": {
+      "id": "5c7ef6",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/16 - A First Estimate for Training.md": {
+      "id": "b87609",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/17 - Debugging by Numbers.md": {
+      "id": "9690fe",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/01 Maths 1 - Sizing and Debugging/_landing.md": {
+      "id": "9ad8ce",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/01 - Maths 1 - Sizing and Debugging.md": {
+      "id": "aeba75",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/02 - How AI Models Work.md": {
+      "id": "a4d97d",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/03 - GPU and Accelerator Hardware.md": {
+      "id": "0d78e0",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/04 - The GPU Software Stack.md": {
+      "id": "4dbb5a",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/05 - GPU Programming with CUDA.md": {
+      "id": "70b7b0",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/06 - Inference Engineering.md": {
+      "id": "1d343d",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/07 - GPUs on Kubernetes.md": {
+      "id": "5abc39",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/08 - The Inference Platform.md": {
+      "id": "40ea38",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/09 - Networks for AI.md": {
+      "id": "a12abb",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/10 - Storage and Data for AI.md": {
+      "id": "1a0f5a",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/11 - Training and Fine-Tuning.md": {
+      "id": "319bcd",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/12 - Slurm and HPC Clusters.md": {
+      "id": "5f3924",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/13 - Reliability and Observability.md": {
+      "id": "b1eef0",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/14 - The ML Platform.md": {
+      "id": "5d0888",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/15 - LLM Applications and Agents.md": {
+      "id": "b4b595",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/16 - AI Security.md": {
+      "id": "da5d44",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/17 - Data Centres, Capacity and Cost.md": {
+      "id": "1c0136",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/18 - Maths 2 - Reading Research Papers.md": {
+      "id": "ccd9a2",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/19 - Putting It Together.md": {
+      "id": "f0e0c6",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
+    },
+    "learningDocs/WIP - AI Models and GPUs/plan/_landing.md": {
+      "id": "1c098d",
+      "published": "2026-12-31T22:21:18+05:30",
+      "updated": "2026-12-31T22:21:18+05:30"
     }
   }
 }
