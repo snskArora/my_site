@@ -16,6 +16,7 @@ import {
   newHeadingSlugger,
   normalizeTags,
   parseTagLine,
+  parseWikilink,
   inlineText,
   safeDecode,
   slugify,
@@ -45,6 +46,7 @@ export interface Note {
   headings: Heading[];
   description: string;
   words: number;
+  links: string[];
 }
 
 export interface Series {
@@ -150,13 +152,14 @@ function display(node: Nodes, resolves: Resolves): string {
   return displayText(node, resolves).replace(/\s+/g, ' ').trim();
 }
 
-export function analyse(body: string, resolves: Resolves = always): { headings: Heading[]; description: string; words: number } {
+export function analyse(body: string, resolves: Resolves = always): { headings: Heading[]; description: string; words: number; links: string[] } {
   const tree = processor.parse(body);
   const slug = newHeadingSlugger();
   const headings: Heading[] = [];
   let description = '';
   let fallback = '';
   let words = 0;
+  const links = new Set<string>();
   visit(tree, (node, index, parent) => {
     if (node.type === 'heading') {
       const text = headingText(node, resolves).trim();
@@ -168,11 +171,20 @@ export function analyse(body: string, resolves: Resolves = always): { headings: 
       if (!fallback && text) fallback = text;
       if (text.length >= 60) description = text;
     }
+    if (node.type === 'link' || node.type === 'image' || node.type === 'definition') {
+      const target = node.url.split('#')[0].trim();
+      if (target && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(target)) links.add(target);
+    } else if (node.type === 'text') {
+      for (const match of node.value.matchAll(/\[\[([^\n]+?)\]\]/g)) {
+        const { target } = parseWikilink(match[1]);
+        if (target) links.add(target);
+      }
+    }
     if (node.type === 'text' || node.type === 'inlineCode') {
       words += node.value.split(/\s+/).filter(Boolean).length;
     }
   });
-  return { headings, description: truncate(description || fallback, 180), words };
+  return { headings, description: truncate(description || fallback, 180), words, links: [...links] };
 }
 
 function truncate(text: string, max: number): string {
@@ -288,6 +300,7 @@ function build(found: Walk): Site {
       headings: [],
       description: '',
       words: 0,
+      links: [],
     };
     bodies.push([note, body]);
     site.notes.push(note);
@@ -320,6 +333,7 @@ function build(found: Walk): Site {
       headings: [],
       description: '',
       words: 0,
+      links: [],
     });
     bodies.push([site.landings.get(key)!, splitFrontmatter(source).body]);
   }

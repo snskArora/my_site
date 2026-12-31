@@ -133,7 +133,7 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 ## Site features
 
 - Dark theme by default with a toggle that remembers the choice; no flash on load.
-- Header and footer link both sites (Blogs, Notes); the footer also links RSS, dev.to, Airflow, Grafana and the SSO account page.
+- Header and footer link both sites (Blogs, Notes); both also link the SSO console (auth.sanskararora.in, sign-in and account management). The footer also links RSS, dev.to, Airflow and Grafana.
 - Sort control on the post tree, series and tag pages (see Ordering).
 - Search (press `/` or Ctrl+K): Pagefind index built with the site, loaded only when the search opens, covering post bodies.
 - Expressive Code for code blocks (copy button, light and dark themes).
@@ -148,12 +148,24 @@ Private links arrive as `[[::restricted::]]` (`:` cannot appear in an Obsidian n
 ## Pipeline
 
 1. **Vault** (`site-sync.yml`, on pushes touching `posts/`, `learningDocs/` or the sync code): runs the sync tests, builds the tree with `--strict`, mints a GitHub App token, mirrors the tree onto `my_site`'s `content` branch and, if anything changed, dispatches `content-updated`.
-2. **Sites** (`sites.yml`, on pushes to `main`, pull requests, `content-updated` and manual runs): a prepare job pins the `content` commit and one version for the run and decides which sites to build (D84): a site is rebuilt when its code (`site/`, `sites.yml`, `.github/scripts/`) or its folder (`posts/` or `learningDocs/`) changed since the commits named in its live `/version.txt`, when that file cannot be read, on pull requests, or when a manual run ticks "rebuild everything"; the reasons are in the run summary. Then, for each site to build, in parallel: unit tests and fixture build (main only), real build (`STRICT=1`), link check, headless Chrome check, stamps `dist/version.txt`. Without a `content` branch it builds and checks the fixture instead, and stops there. Runs on `main` queue rather than cancel each other; pull request runs cancel older ones.
+2. **Sites** (`sites.yml`, on pushes to `main`, pull requests, `content-updated` and manual runs): a prepare job pins the `content` commit and one version for the run and decides which sites to build (D84): a site is rebuilt when its code (`site/`, `sites.yml`, `.github/scripts/`) or its folder (`posts/` or `learningDocs/`) changed since the commits named in its live `/version.txt`, when that file cannot be read, on pull requests, or when a manual run ticks "rebuild everything"; the reasons are in the run summary. A site set to incremental builds on its published image when only its content changed (see [Incremental builds](#incremental-builds)). Then, for each site to build, in parallel: unit tests and fixture build (main only), real build (`STRICT=1`), link check, headless Chrome check, stamps `dist/version.txt`. Without a `content` branch it builds and checks the fixture instead, and stops there. Runs on `main` queue rather than cancel each other; pull request runs cancel older ones.
 3. **Images** (main only, when `DEPLOY_ENABLED` is `true`, both builds passed and used the real content): `ghcr.io/snskarora/my_site/main_site` and `.../notes_site`, same tag `<yyyymmddHHMMSS>-<sha7>`. The site files go into 6 layers, least changing first (D91): originals, `_astro`, `og`, `devto`, `pagefind`, then the pages and everything else. File times are pinned to 1970 (BuildKit in a container builder, `rewrite-timestamp`, `SOURCE_DATE_EPOCH=0`), so a layer whose files did not change has the same digest as last time and is not uploaded again. The upload is tried 3 times, 20 seconds apart, and one site's image failing does not cancel the other.
    The image job then deletes all but the newest 5 versions of each package (D76).
 4. **Deploy** (once `FLUX_RECEIVER_URL` is set, D70 to D72): calls the Flux Receiver (HMAC + Cloudflare Access headers). Flux scans GHCR, commits the newest tag to both HelmReleases in lab and rolls them out. The job waits until every site's `/version.txt` returns the new version five times in a row, calls the Receiver once more if nothing changed after 3 minutes, and fails after 10 minutes (GitHub emails you). Then it purges the site hostnames from the Cloudflare cache twice, 30 seconds apart (everything, if purge by hostname is refused). Flux also checks GHCR every 12 hours in case a call is lost. Rolling back by hand is described in `lab/apps/homelab/exposed_sites/README.md`.
 5. **dev.to** (job `crosspost`, after a successful deploy on `main`; D81 to D83): see [dev.to cross-posting](#devto-cross-posting).
 6. **Worker** (`worker.yml`, when `worker/` changes): tests, then `wrangler deploy`.
+
+### Incremental builds
+
+`build` in `site/sites.json` is `full` (the default) or `incremental` per site (D92). With `incremental`, a run that has only content changes renders just the affected notes and copies the other note pages from the published image, `ghcr.io/snskarora/my_site/<site>:<live tag>`.
+
+- **Rendered:** every note in a top-level series with a changed file (sub-series count as part of it), a changed note outside any series on its own, and every note that links to one of those or to an added, renamed or deleted file. Changed means `git diff` between the live and the new `content` commits, plus notes whose id or dates changed in `manifest.json`.
+- **Copied:** the page, social image and `_astro` files of every other note.
+- **Always written again:** index, series and tag pages, home page, feed, sitemap, search index and dev.to export.
+- **Full build instead:** any code change (`site/`, `sites.yml`, `.github/scripts/`), a pull request, "rebuild everything", an unreadable live version, an unknown content commit, the first build of a new year (the footer shows the year), or a published image that cannot be fetched (a warning in the run).
+- Changing a repository variable such as `GOATCOUNTER_URL` is not a code change: tick "rebuild everything" after it.
+
+Files: `.github/scripts/plan-sites.sh` decides, `site/scripts/fetch-base.sh` fetches the image and lists the changes, `site/src/lib/incremental.ts` picks the notes and copies the rest.
 
 ### Caching
 
@@ -227,6 +239,7 @@ One codebase builds every site; `site/sites.json` holds a profile per site and `
 | Vault folder | `posts/` | `learningDocs/` |
 | Title, noun | Blogs, post | Notes, note |
 | Default order | dates (see Ordering) | title A to Z |
+| Build | full | incremental (see [Incremental builds](#incremental-builds)) |
 | Image | `ghcr.io/snskarora/my_site/main_site` | `ghcr.io/snskarora/my_site/notes_site` |
 | Cluster | HelmRelease `main-site` | HelmRelease `notes-site` |
 

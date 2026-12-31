@@ -28,6 +28,7 @@ The Astro code behind both sites: the main site (home page `/` and the blog `/bl
 | `SITE_URL` | from profile | Canonical origin |
 | `CHROME_PATH` | system Chrome | Browser used to render Mermaid diagrams at build time and for `verify` |
 | `GOATCOUNTER_URL` | empty | Public GoatCounter origin; analytics script is only added when set |
+| `INCREMENTAL_BASE` | unset | Folder made by `scripts/fetch-base.sh`; note pages not affected by the changes are copied from it (set by CI for sites with `"build": "incremental"`) |
 | `STRICT` | unset | `1` fails the build when a post has no manifest entry (used in CI) |
 
 ## Layout
@@ -38,5 +39,5 @@ The Astro code behind both sites: the main site (home page `/` and the blog `/bl
 - `src/routes/home.astro` the main site's home page, registered at `/` only when the section has a base path
 - `src/routes/section/` section index, notes, series, tags and RSS, registered under `SECTION_BASE` in `astro.config.ts`
 - `deploy/nginx.conf`, `Dockerfile` the runtime image (copies `dist/`)
-- `scripts/` link checker, browser verification, static server, vault preview, sync checker
+- `scripts/` published site fetcher for incremental builds, link checker, browser verification, static server, vault preview, sync checker
 - `test/` unit tests and a fixture vault

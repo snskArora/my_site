@@ -27,3 +27,4 @@ pnpm-debug.log*
 .fixture-dist/
 .verify/
 .preview-content/
+.base/

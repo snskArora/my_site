@@ -5,6 +5,7 @@ import type { APIContext } from 'astro';
 import satori from 'satori';
 import { config } from '../../lib/config';
 import { loadSite, type Note } from '../../lib/content';
+import { isReused } from '../../lib/incremental';
 import { formatDate } from '../../lib/format';
 
 const require = createRequire(import.meta.url);
@@ -21,7 +22,7 @@ export function getStaticPaths() {
   const site = loadSite();
   return [
     { params: { slug: 'default' }, props: { key: undefined } },
-    ...site.notes.map((note) => ({ params: { slug: `${note.slug}-${note.id}` }, props: { key: note.key } })),
+    ...site.notes.filter((note) => !isReused(note)).map((note) => ({ params: { slug: `${note.slug}-${note.id}` }, props: { key: note.key } })),
   ];
 }
 

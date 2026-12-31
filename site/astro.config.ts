@@ -1,9 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import expressiveCode from 'astro-expressive-code';
 import type { AstroIntegration } from 'astro';
 import { defineConfig } from 'astro/config';
 import { config } from './src/lib/config';
+import { copyReused, reusedNotes } from './src/lib/incremental';
 import { closeMermaid } from './src/lib/mermaid';
 import { rehypeExtras } from './src/plugins/rehype-extras';
 import { remarkCallouts } from './src/plugins/remark-callouts';
@@ -39,6 +41,13 @@ const mermaidBrowser: AstroIntegration = {
   },
 };
 
+const reusedPages: AstroIntegration = {
+  name: 'reused-pages',
+  hooks: {
+    'astro:build:done': ({ dir }) => copyReused(fileURLToPath(dir)),
+  },
+};
+
 const goatcounterOrigin = config.goatcounter ? new URL(config.goatcounter).origin : '';
 const extra = (value: string) => (value ? [value] : []);
 
@@ -60,6 +69,7 @@ export default defineConfig({
   integrations: [
     sectionRoutes,
     mermaidBrowser,
+    reusedPages,
     expressiveCode({
       themes: ['github-dark-dimmed', 'github-light'],
       themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
@@ -71,7 +81,10 @@ export default defineConfig({
         borderRadius: '0.5rem',
       },
     }),
-    sitemap({ filter: (page) => !page.includes('/og/') && !page.includes('/devto/') && !page.includes('/originals/') }),
+    sitemap({
+      filter: (page) => !page.includes('/og/') && !page.includes('/devto/') && !page.includes('/originals/'),
+      customPages: reusedNotes().map((note) => new URL(note.url, config.siteUrl).href),
+    }),
   ],
   security: {
     csp: {

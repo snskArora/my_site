@@ -36,6 +36,7 @@ jobs:
       content-sha: ${{ steps.probe.outputs.sha }}
       version: ${{ steps.version.outputs.version }}
       sites: ${{ steps.plan.outputs.sites }}
+      bases: ${{ steps.plan.outputs.bases }}
       urls: ${{ steps.plan.outputs.urls }}
       hosts: ${{ steps.plan.outputs.hosts }}
     steps:
@@ -120,8 +121,22 @@ jobs:
           SITE: ''
         run: npm test && npm run test:fixture
 
+      - name: Fetch the published site to build on
+        if: fromJSON(needs.prepare.outputs.bases)[matrix.site] != null
+        env:
+          BASE_TAG: ${{ fromJSON(needs.prepare.outputs.bases)[matrix.site].tag }}
+          BASE_CONTENT: ${{ fromJSON(needs.prepare.outputs.bases)[matrix.site].content }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${GITHUB_REPOSITORY#*/}/${SITE}:${BASE_TAG}"
+          if scripts/fetch-base.sh "$image" "$BASE_CONTENT" ../content .base; then
+            echo "INCREMENTAL_BASE=.base" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Could not prepare ${image}; doing a full build"
+          fi
+
       - name: Build the site
         env:
+          NODE_OPTIONS: --max-old-space-size=8192
           CONTENT_DIR: ${{ needs.prepare.outputs.real-content == 'true' && '../content' || 'test/fixtures/content' }}
           STRICT: ${{ needs.prepare.outputs.real-content == 'true' && '1' || '0' }}
           GOATCOUNTER_URL: ${{ matrix.site == 'main_site' && vars.GOATCOUNTER_URL || '' }}

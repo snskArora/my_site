@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Decides which sites this run builds (D84). Env: EVENT, FORCE, CODE_SHA, CONTENT_SHA (empty without a content branch).
-# Writes sites (JSON list), urls (space separated) and hosts (JSON list, for the cache purge) to $GITHUB_OUTPUT, or stdout.
+# A site with "build": "incremental" whose code is unchanged since the live version gets an entry in bases (D92).
+# Writes sites (JSON list), bases (JSON object: site -> image tag and content commit to start from), urls (space separated) and hosts (JSON list, for the cache purge) to $GITHUB_OUTPUT, or stdout.
 set -euo pipefail
 profiles=${PROFILES:-site/sites.json}
 code_paths=(site .github/workflows/sites.yml .github/scripts)
@@ -15,13 +16,19 @@ changed() {
   local old=$1 new=$2
   shift 2
   if ! git rev-parse -q --verify "${old}^{commit}" > /dev/null; then echo "unknown commit ${old}"; return; fi
-  git diff --no-renames --name-only "$old" "$new" -- "$@" | head -n 1
+  git diff --no-renames --name-only "$old" "$new" -- "$@" | sed -n 1p
 }
 
 selected=()
+bases='{}'
 for site in $(jq -r 'keys[]' "$profiles"); do
   url=$(jq -r --arg s "$site" '.[$s].siteUrl' "$profiles")
   folder=$(jq -r --arg s "$site" '.[$s].section' "$profiles")
+  mode=$(jq -r --arg s "$site" '.[$s].build // "full"' "$profiles")
+  case "$mode" in
+    full | incremental) ;;
+    *) echo "::error::$site: \"build\" in $profiles must be full or incremental, got \"$mode\""; exit 1 ;;
+  esac
   if [ "$EVENT" = pull_request ] || [ "${FORCE:-false}" = true ] || [ -z "${CONTENT_SHA:-}" ]; then
     say "$site: build ($EVENT$([ "${FORCE:-false}" = true ] && echo ', rebuild everything ticked')$([ -z "${CONTENT_SHA:-}" ] && echo ', no content branch'))"
     selected+=("$site")
@@ -43,7 +50,13 @@ for site in $(jq -r 'keys[]' "$profiles"); do
   fi
   content=$(changed "$old_content" "$CONTENT_SHA" "$folder/")
   if [ -n "$content" ]; then
-    say "$site: build (content changed since ${old_content}: ${content})"
+    base=$(git rev-parse -q --verify "${old_content}^{commit}" || true)
+    if [ "$mode" = incremental ] && [ -n "$base" ] && [ "${live:0:4}" = "$(date -u +%Y)" ]; then
+      bases=$(jq -c --arg s "$site" --arg t "${live%-*}" --arg c "$base" '. + {($s): {tag: $t, content: $c}}' <<< "$bases")
+      say "$site: incremental build on ${live} (content changed since ${old_content}: ${content})"
+    else
+      say "$site: full build (content changed since ${old_content}: ${content})"
+    fi
     selected+=("$site")
     continue
   fi
@@ -62,6 +75,7 @@ done
 out=${GITHUB_OUTPUT:-/dev/stdout}
 {
   echo "sites=$sites"
+  echo "bases=$bases"
   echo "urls=$urls"
   echo "hosts=$hosts"
 } >> "$out"

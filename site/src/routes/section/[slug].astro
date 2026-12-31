@@ -8,11 +8,12 @@ import Zoom from '../../components/Zoom.astro';
 import Base from '../../layouts/Base.astro';
 import { config } from '../../lib/config';
 import { loadSite, neighbours, type Note } from '../../lib/content';
+import { isReused } from '../../lib/incremental';
 import { slugify } from '../../lib/obsidian';
 import { formatDate, readingMinutes, sameDay } from '../../lib/format';
 
 export function getStaticPaths() {
-  return loadSite().notes.map((note) => ({ params: { slug: `${note.slug}-${note.id}` }, props: { key: note.key } }));
+  return loadSite().notes.filter((note) => !isReused(note)).map((note) => ({ params: { slug: `${note.slug}-${note.id}` }, props: { key: note.key } }));
 }
 
 const site = loadSite();

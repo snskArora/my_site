@@ -41,12 +41,13 @@ export const config = {
     href: key === siteKey ? basePath || '/' : new URL(profiles[key].base, profiles[key].siteUrl).href,
   })),
   goatcounter: process.env.GOATCOUNTER_URL?.trim() || '',
+  incrementalBase: process.env.INCREMENTAL_BASE?.trim() ? path.resolve(siteRoot, process.env.INCREMENTAL_BASE.trim()) : '',
   strict: process.env.STRICT === '1',
   links: {
     devto: 'https://dev.to/snskarora/',
     airflow: 'https://airflow.sanskararora.in/',
     grafana: 'https://grafana.sanskararora.in/',
-    account: 'https://auth.sanskararora.in/',
+    sso: 'https://auth.sanskararora.in/',
   },
 };
 
