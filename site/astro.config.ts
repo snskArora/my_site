@@ -57,6 +57,7 @@ export default defineConfig({
   build: { format: 'file' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   image: { layout: 'constrained', responsiveStyles: true },
+  experimental: { collectionStorage: 'chunked' },
   markdown: {
     syntaxHighlight: false,
     processor: unified({
