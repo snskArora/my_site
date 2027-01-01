@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "commit": "336138cdccb3b8cd6d1d5bce368f01864dceac05"
+    "commit": "be4cc1bced943f41c4d1512ce61a33f5ce35338a"
   },
   "folders": [
     "posts",
@@ -93,6 +93,11 @@
       "published": "2026-10-29T11:09:09+05:30",
       "updated": "2026-10-29T11:09:09+05:30"
     },
+    "posts/HomeLab Chronicles/🔐 Episode 19 - IAM Platform.md": {
+      "id": "70e14d",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
     "posts/HomeLab Chronicles/🔒 Episode 7 - Locked Out of My Own House.md": {
       "id": "505a87",
       "published": "2026-10-29T11:09:09+05:30",
@@ -132,6 +137,71 @@
       "id": "d02940",
       "published": "2026-12-12T01:18:41+05:30",
       "updated": "2026-12-13T18:25:21+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/_landing.md": {
+      "id": "aae3b1",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/☁️ Part 11 - A Small GCP at Home.md": {
+      "id": "cfd1b4",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/✉️ Part 10 - Invite Only.md": {
+      "id": "68b8a4",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/📜 Part 6 - The Login Page That Kept a Diary.md": {
+      "id": "36a610",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🔎 Part 8 - The Audit That Wouldn't End.md": {
+      "id": "188f54",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🔐 Part 3 - One Gate to Rule Them All.md": {
+      "id": "cd2c05",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🕒 Part 9 - Thirty Days in Airflow.md": {
+      "id": "d8326c",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🖥️ Part 2 - One Node, Public Login.md": {
+      "id": "4706f0",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🚪 Part 5 - Logout Is a Lie.md": {
+      "id": "3bf5e2",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🛠️ Part 12 - The API That Says Yes.md": {
+      "id": "6bb527",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🧪 Part 7 - Green Is Not a Proof.md": {
+      "id": "291c1a",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🧭 Part 1 - Two Hours of Questions.md": {
+      "id": "40312a",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
+    },
+    "posts/HomeLab Chronicles/IAM Platform/🪲 Part 4 - Four Bugs in an Hour.md": {
+      "id": "9a6c02",
+      "published": "2027-01-01T10:40:34+05:30",
+      "updated": "2027-01-01T10:40:34+05:30"
     },
     "posts/haulpass/_landing.md": {
       "id": "51009c",
